@@ -94,4 +94,58 @@ function firstWeekday(locale) {
 /** A tone is a short lowercase token that becomes a __mark--<tone> modifier. */
 const isTone = v => typeof v === 'string' && /^[a-z][a-z0-9-]*$/.test(v);
 
-export { firstWeekday as a, parseJsonObject as b, addDays as c, isTone as d, formatters as f, isoDate as i, parseIso as p, resolveLocale as r, weekdayShort as w };
+// ── Since 1.44.0: the month logic of <glk-month>, shared ──
+// The rules <glk-calendar> follows inline, as helpers: what a month
+// attribute accepts, the first day of the week, where a six-week grid
+// starts, PageUp and PageDown.
+
+/** Local Date → "YYYY-MM". */
+const isoMonth = d => isoDate(d).slice(0, 7);
+
+/** Whether text is a month of the element API, "YYYY-MM", 01 to 12. */
+const isMonth = text => /^\d{4}-(0[1-9]|1[0-2])$/.test(String(text ?? ''));
+
+/**
+ * The first day of the week, 0 = Sunday … 6 = Saturday: a week-start
+ * attribute where it holds one, else the locale's (firstWeekday). attr is
+ * the attribute's value, null where it is absent.
+ */
+function resolveWeekStart(attr, locale) {
+  const n = attr === null || attr === undefined ? NaN : Number(attr);
+  return Number.isInteger(n) && n >= 0 && n <= 6 ? n : firstWeekday(locale);
+}
+
+/** The place of a day in its week, 0 … 6, for a week that starts on weekStart. */
+const weekdayIndex = (d, weekStart) => (d.getDay() - weekStart + 7) % 7;
+
+/** The first day a month's six-week grid shows: the start of the week of its 1st. */
+const gridStart = (month, weekStart) => {
+  const first = parseIso(month);
+  return addDays(first, -weekdayIndex(first, weekStart));
+};
+
+/** The same day n months on, the last of that month where it is shorter. */
+function addMonths(d, n) {
+  const last = new Date(d.getFullYear(), d.getMonth() + n + 1, 0).getDate();
+  return new Date(d.getFullYear(), d.getMonth() + n, Math.min(d.getDate(), last));
+}
+
+// One Intl.DateTimeFormat per locale and set of options, as formatters().
+const formats = new Map();
+
+/** A kept Intl.DateTimeFormat for the locale and options; English where the tag is unknown. */
+function dateFormat(locale, options) {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let f = formats.get(key);
+  if (!f) {
+    try {
+      f = new Intl.DateTimeFormat(locale, options);
+    } catch {
+      return dateFormat('en', options);   // an unknown locale tag throws a RangeError
+    }
+    formats.set(key, f);
+  }
+  return f;
+}
+
+export { parseJsonObject as a, resolveWeekStart as b, addDays as c, dateFormat as d, weekdayShort as e, formatters as f, gridStart as g, isoMonth as h, isoDate as i, addMonths as j, isMonth as k, firstWeekday as l, isTone as m, parseIso as p, resolveLocale as r, weekdayIndex as w };

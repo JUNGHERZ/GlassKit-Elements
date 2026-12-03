@@ -1,5 +1,5 @@
 import { GlkFormElement } from './base.js';
-import { i as isoDate, r as resolveLocale, f as formatters, p as parseIso, a as firstWeekday, b as parseJsonObject, w as weekdayShort, c as addDays, d as isTone } from './shared/dates-D4JTqoiG.js';
+import { i as isoDate, r as resolveLocale, f as formatters, p as parseIso, l as firstWeekday, a as parseJsonObject, e as weekdayShort, c as addDays, m as isTone } from './shared/dates-DKTSft7C.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 
 // One month with a day to pick. Came back from EhrenPfoten in 1.16.0.

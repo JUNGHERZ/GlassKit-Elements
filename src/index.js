@@ -18,6 +18,7 @@ export { GlkSteps } from './components/navigation/glk-steps.js';
 export { GlkDateStrip } from './components/navigation/glk-date-strip.js';
 export { GlkBreadcrumbs } from './components/navigation/glk-breadcrumbs.js';
 export { GlkBreadcrumb } from './components/navigation/glk-breadcrumb.js';
+export { GlkPager } from './components/navigation/glk-pager.js';
 
 // Content
 export { GlkCard } from './components/content/glk-card.js';
@@ -27,6 +28,10 @@ export { GlkTitle } from './components/content/glk-title.js';
 export { GlkDivider } from './components/content/glk-divider.js';
 export { GlkStatus } from './components/content/glk-status.js';
 export { GlkEmpty } from './components/content/glk-empty.js';
+export { GlkCode } from './components/content/glk-code.js';
+export { GlkDistribution } from './components/content/glk-distribution.js';
+export { GlkMeter } from './components/content/glk-meter.js';
+export { GlkColumns } from './components/content/glk-columns.js';
 
 // Buttons
 export { GlkButton } from './components/buttons/glk-button.js';
@@ -45,6 +50,7 @@ export { GlkSegmented } from './components/forms/glk-segmented.js';
 export { GlkCalendar } from './components/forms/glk-calendar.js';
 export { GlkImagePicker } from './components/forms/glk-image-picker.js';
 export { GlkFilePicker } from './components/forms/glk-file-picker.js';
+export { GlkChipField } from './components/forms/glk-chip-field.js';
 
 // Feedback
 export { GlkProgress } from './components/feedback/glk-progress.js';
@@ -66,3 +72,5 @@ export { GlkListItem } from './components/containers/glk-list-item.js';
 export { GlkTree } from './components/containers/glk-tree.js';
 export { GlkTreeItem } from './components/containers/glk-tree-item.js';
 export { GlkTable } from './components/containers/glk-table.js';
+export { GlkMonth } from './components/containers/glk-month.js';
+export { GlkSplit } from './components/containers/glk-split.js';

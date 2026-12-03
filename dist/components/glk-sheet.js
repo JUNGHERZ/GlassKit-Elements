@@ -219,8 +219,8 @@ class GlkSheet extends GlkElement {
   _show() {
     const dialog = this._overlay;
     this._settle();
+    let places = [];
     if (!dialog.open) {
-      let places = [];
       if (this.modeless) {
         // In the page, not over it: where the focus was, it goes back to.
         this._returnFocus = deepActive();
@@ -252,6 +252,12 @@ class GlkSheet extends GlkElement {
     }
     void dialog.offsetHeight; // reflow, so the transition starts from the closed state
     requestAnimationFrame(() => {
+      // WebKit scrolls to show()'s first focus a frame later, past the
+      // restore above: a contained sheet moved the page by its pane's
+      // offset (since 1.44.0 it goes back before the frame is drawn).
+      for (const [el, top, left] of places) {
+        if (el.scrollTop !== top || el.scrollLeft !== left) el.scrollTo({ top, left, behavior: 'instant' });
+      }
       if (this.open && !this.inline) dialog.classList.add('is-active');
     });
   }

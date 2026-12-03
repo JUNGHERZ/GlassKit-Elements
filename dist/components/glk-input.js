@@ -1,4 +1,5 @@
 import { GlkFormElement, CONTROL_NAME_ATTRS, fieldLabelSheet, applyControlName } from './base.js';
+import { C as COPY_ICON, c as copyButton } from './shared/clipboard--FCojlIa.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 
 // Attributes that belong to the inner <input> and are handed down unchanged:
@@ -45,14 +46,12 @@ affixSheet.replaceSync(`
 // characters, "•••• 3f9a", while value, the form and the copy keep the
 // whole of it. locked shows dots only, no buttons, and slot="reason" in
 // their place — GlassKit's .glass-input-wrap__reason: a value someone may
-// not see. Parts: reveal, copy, reason.
+// not see. Parts: reveal, copy, reason. The copy and its confirmation are
+// clipboard.js since 1.44.0, shared with <glk-code copy>.
 const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.7 17.7 0 0 1-2.6 3.5M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
-const COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
-const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
 const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const DOTS = '\u2022\u2022\u2022\u2022';
-const COPIED_MS = 2000;
 
 // A name without a visible label (since 1.36.0), for fields in a table
 // under one shared header: label-hidden keeps the label the field's name,
@@ -113,12 +112,13 @@ class GlkInput extends GlkFormElement {
     // The field's own buttons and the reason of a locked one (since 1.43.0).
     this._revealBtn = this.createElement('button', ['glass-input-wrap__button'], { type: 'button', part: 'reveal', 'aria-pressed': 'false', hidden: '' });
     this._copyBtn = this.createElement('button', ['glass-input-wrap__button'], { type: 'button', part: 'copy', hidden: '' });
-    this._copyBtn.innerHTML = COPY;
+    this._copyBtn.innerHTML = COPY_ICON;
     this._reason = this.createElement('span', ['glass-input-wrap__reason'], { part: 'reason', hidden: '' });
     this._reason.innerHTML = LOCK;
     this._reason.appendChild(this.createElement('slot', [], { name: 'reason' }));
     this._suffix.append(this._reason, this._revealBtn, this._copyBtn);
     this._live = this.createElement('span', ['glk-hidden-text'], { role: 'status' });
+    this._copier = copyButton(this._copyBtn, this._live, { onEnd: () => this._applySecret() });
     this._box.append(this._prefix, this._input, this._suffix, this._live);
 
     // Hint — read out with the field as its description
@@ -158,7 +158,7 @@ class GlkInput extends GlkFormElement {
     this._revealBtn.setAttribute('aria-pressed', String(Boolean(this._shown)));
     this._revealBtn.innerHTML = this._shown ? EYE_OFF : EYE;
     this._revealBtn.setAttribute('aria-label', this.getAttribute('reveal-label') || 'Show password');
-    if (!this._copied) this._copyBtn.setAttribute('aria-label', this.getAttribute('copy-label') || 'Copy');
+    if (!this._copier?.copied) this._copyBtn.setAttribute('aria-label', this.getAttribute('copy-label') || 'Copy');
     this._input.readOnly = locked || this.getBoolAttr('readonly');
     // What the field shows: the value, or dots in its place.
     const hides = this._hidesValue() && !(this._shown && !locked);
@@ -178,25 +178,7 @@ class GlkInput extends GlkFormElement {
   _value() { return this._masked ? this._secret : this._input.value; }
 
   async _copy() {
-    let copied = false;
-    try {
-      await navigator.clipboard.writeText(this._value());
-      copied = true;
-    } catch { copied = false; }
-    if (copied) {
-      const label = this.getAttribute('copied-label') || 'Copied';
-      this._copied = true;
-      this._copyBtn.innerHTML = CHECK;
-      this._copyBtn.setAttribute('aria-label', label);
-      this._live.textContent = label;
-      clearTimeout(this._copiedTimer);
-      this._copiedTimer = setTimeout(() => {
-        this._copied = false;
-        this._copyBtn.innerHTML = COPY;
-        this._live.textContent = '';
-        this._applySecret();
-      }, COPIED_MS);
-    }
+    const { copied } = await this._copier.copy(this._value(), () => this.getAttribute('copied-label') || 'Copied');
     this.emit('glk-copy', { copied });
   }
 
@@ -265,7 +247,7 @@ class GlkInput extends GlkFormElement {
     this._copyBtn?.removeEventListener('mousedown', this._keepFocus);
     this._revealBtn?.removeEventListener('click', this._onReveal);
     this._copyBtn?.removeEventListener('click', this._onCopy);
-    clearTimeout(this._copiedTimer);
+    this._copier?.stop();
   }
 
   onAttributeChanged(name) {

@@ -7,6 +7,76 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.44.0] – 2026-12-03
+
+Versions stay aligned with GlassKit at 1.44.0, which this release is built against (peer dependency `>=1.44.0`).
+
+### Added
+
+- **A new element: `<glk-code>`, a code block with a copy button.** Text to read and to copy — what a webhook sends, the names of its signature headers, a command — had no place of its own: `.glass-prose pre` has no caption, no copy, no wrap and no keyboard access to a block that scrolls. GlassKit 1.44.0's `.glass-code`: a `<figure>` named by its `caption`, the text in the fixed-width font in a well.
+  - The text is the element's own, whitespace kept, the line break after the opening tag and the indent before the closing one left out; or a `<pre>` the page highlighted itself, slotted with its markup and colours. `language` is passed on as `data-lang` on the `pre` part; the element highlights nothing.
+  - Long lines scroll sideways inside the block, never the page; `wrap` breaks them and keeps their indent. Above `max-height` the block scrolls down and its last 16 px fade. A block that scrolls is a tab stop, a group named by the caption, and the arrow keys move it.
+  - `copy` adds a button at the caption's end, "Copy: Example payload": a check, and "Copied" in its name and in a polite live region for two seconds (`copy-label`, `copied-label`). `glk-copy { copied, text }` after every press; where the browser refuses the clipboard also `glk-error { name, message }`.
+  - `inline` is one value on a row: the caption above it, the value in a small well, the button at the row's end.
+
+  ([#98](https://github.com/JUNGHERZ/GlassKit-Elements/issues/98))
+- **One copy behaviour for `<glk-input copy>` and `<glk-code copy>`: `src/clipboard.js`.** The clipboard, the check, the name and the live region are one module now; `<glk-input>` keeps its behaviour, events and texts, the same in all three engines as in 1.43.0. ([#98](https://github.com/JUNGHERZ/GlassKit-Elements/issues/98))
+- **A new element: `<glk-pager>`, the foot of a long list or table.** Tables of thousands of rows had no way to say where the user is and move them on. GlassKit 1.44.0's `.glass-pager`, a `<nav>` landmark named by `label`. The page loads the rows; the pager shows the state and reports the user's wish.
+  - At its start the range, "1–50 of 1,238" (`range-label`), a polite status: a new page is said once. `total-approx` makes the total a lower bound, "more than 10,000" (`approx-label`): no last page, next stays on.
+  - Previous, the page numbers and next: at most `numbers` slots (7), the gaps counted, and once there are more pages always that many — "1 2 3 4 5 … 25", "1 … 11 12 13 … 25" — so the row keeps its width and next stays under the pointer while paging. The current page carries `aria-current="page"`; previous and next stay in the tab order at the ends, with `aria-disabled`. Numbers follow `locale`, else the `lang` around the element.
+  - `jump` adds "Go to page" and a field — from that many pages on, when it holds a number: Enter goes, Escape restores the current page, a number out of range goes to the first or the last page, and the field selects its content when it takes the focus. `page-sizes` adds "50 per page", a button that opens a `<glk-menu>` of the sizes.
+  - `glk-page-change { page, via }` and `glk-page-size-change { pageSize, page }` come first and are cancelable: not cancelled, the element sets `page` itself; cancelled, the page loads the rows and then sets it. A smaller total that leaves the page beyond the last one sends `glk-page-change` with `via: "total"`.
+  - Below `narrow-below` (600 px) of its own width it keeps the range, previous and next, measured on a probe without height, so its own height never starts a ResizeObserver loop. `size="lg"` makes the buttons 44 px, as a coarse pointer does.
+
+  ([#101](https://github.com/JUNGHERZ/GlassKit-Elements/issues/101))
+- **Three new elements for small figures: `<glk-distribution>`, `<glk-meter>` and `<glk-columns>`.** A summary row under a table, a list of groups or a tile needed marks for what the records add up to, drawn by hand or with a chart library. GlassKit 1.44.0's `.glass-distribution`, `.glass-meter` and `.glass-columns`, marks without text beside the figure in GlassKit's `.glass-figure-line`; each element is the mark, named from its data in the page's language.
+  - `<glk-distribution>`: a bar split into `parts` (`{ label, value, tone? }`) in proportion to their counts, an image named "Status of 1,238 records: Open 980, Pending 221, Done 37". The first three take GlassKit's categorical palette by their place in the list, never their rank, further ones the grey (`colored`); a part at zero draws nothing and the others keep their colours; past `max-parts` (20) the rest is one part "Other" (`other-label`). `variant="list"` shows the detail rows: the name in a tinted badge, a bar as long as the share of the largest, the count and the share in tabular figures.
+  - `<glk-meter>`: one share against its whole, `role="meter"` with `aria-valuenow`, `-min`, `-max` and `-valuetext` (`value-text`, else the percentage); a fill in `--gl-palette-1` or a `tone` — `success`, `warning`, `error`, `info`, `neutral`, a colour — in a track tinted in it; `size="sm"`.
+  - `<glk-columns>`: one column per period (`values`, `period-labels`), the current one in colour (`current`, negative from the end), an image named "Records per week: W38 84, …, W49 41 (current)"; `axis` adds the scale, 0, the half and a round top (94 → 100), and the first and the last period.
+  - `interactive` turns parts, rows and columns into buttons with GlassKit's focus ring, named by `part-label` and `column-label` ("Open, 980 records, filter"): `glk-part { index, label, value, share }` and `glk-column { index, period, value, current }`. Without it the marks take no focus.
+
+  ([#97](https://github.com/JUNGHERZ/GlassKit-Elements/issues/97))
+- **A new element: `<glk-month>`, records per day in a month.** A page that shows tickets by due date or orders by the day they ship had a picker, `<glk-calendar>`, and no place for the records themselves. GlassKit 1.44.0's `.glass-month`: a view, not a picker, with the same `month`, `locale`, `week-start` and `today` as the calendar, and the same date code.
+  - `items` takes the records by day, `{"2026-11-05": [{ id, label, tone, href }]}`, or as an array with a `date` each. An item with `href` is a link, else a button; `tone` is a GlassKit tone or any CSS colour. A day shows `max-items` of them, 2 unless set, then a button "+2", named "2 more on 5 November", that opens all of them in a popover; `glk-more` can stop it. Children with `slot="2026-11-05"` are a day's own markup.
+  - The days are a `role="grid"` with one tab stop: the arrows by a day or a week, Home and End, PageUp and PageDown; each day a gridcell named "Thursday 5 November, 4 items", today with `aria-current="date"`. Enter moves into a day's items, Escape goes back. `glk-day { date }` for a day's free space, `glk-item { date, id, item }`, cancelable, for an item; `glk-month { month, from, to }` when the user moves to another month, with the six weeks to load.
+  - The head has the arrows, "Today", `slot="meta"` for a line such as "by due date", `slot="head-actions"`, and a switch between month and week (`view`, `glk-view`; `switch-hidden`). `view="week"` shows a week with all its items. Narrower than `list-below`, 640 px of its own width unless set, the days stand one below the other. `slot="empty"` holds a `<glk-empty>` in place of the grid. `labels` words it in the page's language.
+
+  ([#99](https://github.com/JUNGHERZ/GlassKit-Elements/issues/99))
+- **A new element: `<glk-split>`, a surface for wide tools that gives way by its own width.** Wide admin editors — sections, a form, the chosen field — sat in a layout that asked the window, and folded too late when a pane opened beside them. GlassKit 1.44.0's `.glass-split`: a rail of navigation, the work area and a column of details on three panes of glass. The element measures its own width, never the window's, and its parts give way in a fixed order.
+  - Below `rail-below` (1460 px) the rail folds into a button, first in the work area's head (`slot="head"`). It names where the user is, `rail-label` and `slot="rail-button-label"`: "Sections: Projects", and opens the rail in a `<glk-popover>`; a link or a button chosen there closes it.
+  - Below `aside-below` (1040 px) the details become a modeless `<glk-sheet>` inside the element, over the end of the work area, which keeps its width; below `aside-bottom-below` (900 px) a sheet from below, 12 px from the sides and the foot. `aside-open` is the sheet's state; Escape or its close button closes it, and `glk-split-aside { open: false }` tells the page to clear the choice.
+  - From `cap` (2240 px) on the surface is capped and centred, and the columns take their wide widths; below `aside-narrow-below` (1160 px) the details take their narrow one.
+  - The content moves, not a copy: only the element's own slots change places. A focus in the rail when it folds goes to the button; when the rail comes back while its popover is open, the popover closes and the focus stays on the same row. A focus in the details stays where it is, the caret too, when the column becomes a sheet — the sheet opens for it — and when it becomes a column again. A change of layout swaps column and sheet in place, without a slide.
+  - The rail is a navigation landmark named by `rail-label`, the details a complementary region and, as a sheet, a modeless dialog named by `aside-label`. `layout` is `{ rail, aside, width }`; `glk-split-layout` goes out once measured and after each change of layout, not on every resize. Slots `rail`, `rail-foot`, `head`, `aside-head`, `aside`, `aside-foot` and the default one for the work area.
+
+  ([#100](https://github.com/JUNGHERZ/GlassKit-Elements/issues/100))
+- **A new element: `<glk-chip-field>`, chosen values as chips inside a field.** A record that links to several others, a choice that allows several values, tags: `<glk-input>` holds one text, `<glk-select>` one choice. GlassKit 1.44.0's `.glass-chip-field`, with a list of suggestions while typing.
+  - The input is an ARIA 1.2 combobox, `aria-expanded`, `aria-controls`, `aria-autocomplete="list"` and `aria-activedescendant` into a `role="listbox"`: Down and Up move through the list, Enter adds, Escape closes the list and then clears the text. A chosen value shows a check and stays in the list; with `multiple`, choosing it again removes it. No match is a row of its own (`empty-label`, `slot="empty"`), and `loading` shows two skeleton rows while the page fetches.
+  - Typing emits `glk-input { query }`. The element filters `options` by label and detail; with `filter="none"` the page filters or fetches them. `options` are `{ value, label, detail?, tone?, href?, icon?, disabled? }`, and `selected` gives the labels of chosen values that are not among them.
+  - The chips are a list named "Linked orders, 3 chosen". Left at the start of the input moves onto the last chip, Left and Right move between them, Backspace or Delete removes the focused chip and moves to its neighbour, and Backspace in the empty input removes the last one. The × of each chip, "Remove Order 2988", shows while the field has the focus, on a 24 px target. Additions and removals are said politely.
+  - `kind="link"` draws records that follow their `href` and emit `glk-chip { value, option }`, cancelable; `kind="choice"` pills in each value's tone, as `<glk-badge tone>` draws them; `tag`, the default, plain pills. `free` makes typed text a value, with a row "Create “…”"; `slot="footer"` holds rows of the page's own, reached by Tab.
+  - `fold` folds the chips past the first line into "+n" while the field has no focus, a button named "2 more" that opens it. The element measures once per change of its width, its chips or its state, through a probe of no height, so a fold starts no ResizeObserver loop. `max-rows` caps the rows of a focused field.
+  - The list opens in the top layer, as wide as the field, below it or above it where the window leaves no room: a card with `overflow: hidden` and a `<glk-sheet>` do not cut it off, and in a sheet Escape closes the list before the sheet.
+  - Form-associated, with one entry per value under `name`. `required` reports `valueMissing` and, after a submit or once the last chip goes, shows the field's error edge and "Choose at least one" (`required-label`); `readonly` keeps the chips and their links without × and input; `disabled` and a disabled fieldset stop everything. A page that marks changed fields uses `::part(field)` and `slot="label-end"`.
+
+  ([#102](https://github.com/JUNGHERZ/GlassKit-Elements/issues/102))
+
+### Fixed
+
+- **`--gl-list-trailing-shrink: 1` on a `<glk-list>` works (#91), with GlassKit 1.44.0.** The trailing slot gives way before the title does, as far as it can: text in it wraps, while a badge or a button keeps its width. In 1.43.0 the token had no effect. A list at 360 px with a title that needs 163 px and a trailing text of 265 px: the title kept 41 px; now it has all 163, and the text wraps over two lines.
+- **`<glk-badge>` and `<glk-button size="… auto">` keep their text on one line, with GlassKit 1.44.0.** In a row that gave way, they broke it over two or three lines.
+- **A contained sheet opened in WebKit no longer scrolls the page.** `<glk-sheet modeless contained>` restored the page's scroll position after `show()`, but WebKit then scrolled a frame later to the first focus inside the sheet, which was still waiting to slide in. On the page of [#95](https://github.com/JUNGHERZ/GlassKit-Elements/issues/95) the page moved by its pane's offset of 120 px. The element now restores the position once more before the frame is drawn. Chromium and Firefox did not scroll.
+
+### Compatibility
+
+- **`<glk-badge>` and `<glk-button size="… auto">` no longer break their text,** with GlassKit 1.44.0: a long label in a narrow place runs out of its pill instead.
+- **`<glk-input copy>` takes its copy from `src/clipboard.js` now,** shared with `<glk-code>`. Its events, texts and timing are those of 1.43.0: the same steps print the same lines with both bundles.
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151 with the issues' own pages and the elements themselves. Each behaviour above works in all three engines: the copy and its confirmation, a block that scrolls by the keyboard; the pager's buttons, its jump field and its menu of sizes by keyboard and pointer, its narrow row; the marks' names and the meter's values, interactive parts by Tab, Enter and Space; the month's grid by the arrows, Home, End, PageUp and PageDown, into a day's items and back, "+n" and its list; the split's folding at its thresholds with the focus kept, its sheet at the end and from below; the chip field's combobox, its chips by the arrows, Backspace and Delete, folding, the form, and its list in the top layer inside a card, a modal and a side sheet. No console errors and no ResizeObserver loop errors.
+**Unchanged:** the regression pages of 1.35 to 1.43 print the same lines, but for the timing of animation frames; the pages of 1.43.0 look the same with this release, but for the text smoothing of a few badges in Chromium, a pixel at most.
+
+---
+
 ## [1.43.0] – 2026-12-03
 
 Versions stay aligned with GlassKit at 1.43.0, which this release is built against (peer dependency `>=1.43.0`).
@@ -1778,6 +1848,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.44.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.0
 [1.43.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.43.0
 [1.42.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.42.1
 [1.42.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.42.0

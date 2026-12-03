@@ -3,15 +3,15 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/@jungherz-de/glasskit-elements"><img src="https://img.shields.io/npm/v/@jungherz-de/glasskit-elements?style=flat-square&color=f5a623&label=version" alt="Version"></a>
   <a href="#"><img src="https://img.shields.io/badge/vanilla_JS-no_dependencies-44cc11?style=flat-square" alt="Vanilla JS"></a>
-  <a href="#"><img src="https://img.shields.io/badge/components-48-7ec8e3?style=flat-square" alt="48 Components"></a>
+  <a href="#"><img src="https://img.shields.io/badge/components-56-7ec8e3?style=flat-square" alt="56 Components"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.43.0-lightgrey?style=flat-square" alt="Changelog"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.44.0-lightgrey?style=flat-square" alt="Changelog"></a>
   <a href="https://www.npmjs.com/package/@jungherz-de/glasskit-elements"><img src="https://img.shields.io/badge/npm-%40jungherz--de%2Fglasskit--elements-cb3837?style=flat-square&logo=npm" alt="npm"></a>
 </p>
 
 <p align="center">
   <strong>Drop-in Web Components for <a href="https://github.com/JUNGHERZ/GlassKit">GlassKit CSS</a></strong><br>
-  48 vanilla JavaScript custom elements wrapping GlassKit's glassmorphism components.<br>
+  56 vanilla JavaScript custom elements wrapping GlassKit's glassmorphism components.<br>
   Shadow DOM &middot; Native form participation &middot; Zero dependencies.
 </p>
 
@@ -26,7 +26,7 @@
 
 ## ✨ What is GlassKit Elements?
 
-GlassKit Elements is a companion library to [GlassKit CSS](https://github.com/JUNGHERZ/GlassKit). It provides **48 Web Components** (incl. the iOS 26-style floating Tab-Bar + Accessory) that encapsulate the verbose HTML markup required by GlassKit into simple, declarative custom elements.
+GlassKit Elements is a companion library to [GlassKit CSS](https://github.com/JUNGHERZ/GlassKit). It provides **56 Web Components** (incl. the iOS 26-style floating Tab-Bar + Accessory) that encapsulate the verbose HTML markup required by GlassKit into simple, declarative custom elements.
 
 It is the **app layer** of the GlassKit family — three layers, one design language: [GlassKit](https://glasskit.jungherz.com) is the pure-CSS foundation, GlassKit Elements wraps it into web components for application UIs, and [GlassKit Web](https://glasskit-web.jungherz.com) is the official Astro template for complete websites on top of the same foundation.
 
@@ -51,7 +51,7 @@ It is the **app layer** of the GlassKit family — three layers, one design lang
 | Feature | Details |
 |---|---|
 | 🔌 **Shadow DOM** | Style encapsulation via `adoptedStyleSheets` — no CSS leaking |
-| 🧩 **48 Components** | Buttons, cards, toggles, modals, accordions, lists, popovers, tab bars (incl. floating + accessory), tooltips, menus, trees, breadcrumbs, tables, and more |
+| 🧩 **56 Components** | Buttons, cards, toggles, modals, accordions, lists, popovers, tab bars (incl. floating + accessory), tooltips, menus, trees, breadcrumbs, tables, and more |
 | 🪶 **Lightweight** | 273 KB minified / 52 KB gzipped (IIFE bundle, GlassKit's component rules included), no external dependencies |
 | 📦 **Three bundle formats** | IIFE for `<script>`, minified IIFE for production, ESM for bundlers & tree-shaking |
 | 🎛️ **Form Participation** | Input, toggle, checkbox, radio, select — all work natively with `<form>` via `ElementInternals`: value, reset and, since 1.20.0, validity; `<glk-button type="submit">` submits |
@@ -69,7 +69,7 @@ It is the **app layer** of the GlassKit family — three layers, one design lang
 
 ```html
 <!-- 1. GlassKit CSS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.43/glasskit.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.44/glasskit.min.css">
 
 <!-- 2. GlassKit Elements -->
 <script src="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"></script>
@@ -107,7 +107,7 @@ The per-component files leave `@jungherz-de/glasskit/glasskit-styles.js` as an e
 <!DOCTYPE html>
 <html data-theme="dark">
 <head>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.43/glasskit.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.44/glasskit.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"></script>
 </head>
 <body>
@@ -135,6 +135,7 @@ The per-component files leave `@jungherz-de/glasskit/glasskit-styles.js` as an e
 | `<glk-steps>` | Progress through a short flow; a state per step since 1.35.0 | `steps` (labels, or JSON with `state`), `current`, `label`, `done-label` |
 | `<glk-date-strip>` | Scrolling row of day chips with tone dots; arrow keys, chosen chip centred | `start`, `days`, `value`, `today`, `marks`, `locale`, `label` |
 | `<glk-breadcrumbs>` | The path through nested levels; folds the middle into a "…" menu, crumbs as drop targets — for a sorter of the page's own too, `dropTargetAt()` / `markDrop()` since 1.34.0 —, a cancelable `glk-navigate` | `label`, `collapse`, `drop-target`, `group`, `more-label` |
+| `<glk-pager>` | The foot of a long list or table: "1–50 of 1,238" as a polite status, previous, page numbers with an ellipsis that keep their count while paging, next, a jump to a page and a menu of page sizes; cancelable `glk-page-change`; narrow, the range and the arrows only (since 1.44.0) | `page`, `page-size`, `total`, `total-approx`, `page-sizes`, `jump`, `numbers`, `label`, `locale`, `size`, `narrow-below`, `range-label`, `approx-label`, `jump-label`, `size-label`, `prev-label`, `next-label`, `page-label` |
 | `<glk-breadcrumb>` | One level of the path | `href`, `value`, `current` |
 
 ### Content
@@ -148,6 +149,10 @@ The per-component files leave `@jungherz-de/glasskit/glasskit-styles.js` as an e
 | `<glk-divider>` | Horizontal divider | — |
 | `<glk-status>` | Status notice; the message as content with markup since 1.35.0, without the paragraph margins since 1.36.0; tones, a small one-line size and slot `action` (since 1.43.0) | `message`, `tone`, `size` (since 1.43.0) |
 | `<glk-empty>` | Empty state: icon, title, text, one action | `title`, `text` |
+| `<glk-code>` | A code block: text to read and copy in the fixed-width font, with a caption and a copy button; scrolls sideways or wraps, scrolls down above a height and is a tab stop then; one value on a row; the page's own highlighted `<pre>` (since 1.44.0) | `caption`, `copy`, `copy-label`, `copied-label`, `wrap`, `max-height`, `inline`, `language` |
+| `<glk-distribution>` | A bar split into parts in proportion to their counts, named from its data; the first three in GlassKit's categorical palette by their place, never their rank; `variant="list"` for the detail rows; parts and rows as buttons with `interactive` (since 1.44.0) | `parts`, `label`, `colored`, `max-parts`, `other-label`, `variant`, `interactive`, `part-label`, `size`, `locale` |
+| `<glk-meter>` | One share against its whole, `role="meter"`: a fill in a track tinted in its tone (since 1.44.0) | `value`, `min`, `max`, `label`, `value-text`, `tone`, `size`, `locale` |
+| `<glk-columns>` | A small column per period, the current one in colour, named from its data; a scale with `axis`; columns as buttons with `interactive` (since 1.44.0) | `values`, `current`, `period-labels`, `max`, `axis`, `interactive`, `label`, `current-label`, `column-label`, `locale` |
 
 ### Buttons
 
@@ -174,6 +179,7 @@ All form components support `name`, `value`, `disabled` and participate in nativ
 | `<glk-calendar>` | One month with a day to pick; keyboard navigation, `Intl` names; form-associated; a span of days with preset chips (since 1.43.0) | `month`, `value`, `today`, `min`, `max`, `marks`, `locale`, `week-start`, `label`, `name`, `range`, `presets`, `preset-labels` (since 1.43.0) |
 | `<glk-image-picker>` | One image with preview, resized on the client, EXIF rotation applied; not form-associated; takes a dropped file and checks its kind (since 1.43.0) | `src`, `label`, `hint`, `round`, `max`, `type`, `quality`, `accept` |
 | `<glk-file-picker>` | A place to drop a file or to choose one, checked against `accept`; states for a wrong file, one being read and one taken; not form-associated (since 1.43.0) | `label`, `hint`, `accept`, `state`, `message`, `progress`, `choose-label`, `retry-label`, `disabled` |
+| `<glk-chip-field>` | Chosen values as chips in a field, with suggestions while typing, an ARIA 1.2 combobox: links to records, toned pills of a choice, tags; "+n" for what does not fit; form-associated, one entry per value (since 1.44.0) | `label`, `name`, `value`, `options`, `kind` (link, choice, tag), `multiple`, `free`, `fold`, `max-rows`, `filter`, `loading`, `placeholder`, `hint`, `error`, `required`, `readonly` |
 
 ### Feedback & Notifications
 
@@ -199,6 +205,8 @@ All form components support `name`, `value`, `disabled` and participate in nativ
 | `<glk-tree>` | Levels that open and close, the WAI-ARIA tree view; children that load on opening, with an error state and a retry; `sortable` | `label`, `selection`, `sortable`, `group` |
 | `<glk-tree-item>` | One level of a tree, with its children nested | `label`, `value`, `expanded`, `selected`, `disabled`, `has-children` |
 | `<glk-table>` | Around a native `<table>`: sortable headers, a sticky header, row actions, an empty state, cards below a width; a fixed first column and rows to choose (since 1.42.0); several sort keys, an action beside a header, `sticky-footer` (since 1.43.0) | `sort`, `direction`, `sticky-header`, `list-below`, `sticky-first`, `selectable`, `select-label`, `select-all-label`, `sticky-footer`, `rank-label` (since 1.43.0) |
+| `<glk-month>` | A month of records by day: a few items per day, "+2" opening the rest, today marked, the neighbouring months dimmed; a week, a list below a width of its own; the keyboard of a grid (since 1.44.0) | `month`, `view`, `today`, `items`, `max-items`, `locale`, `week-start`, `labels`, `list-below`, `switch-hidden` |
+| `<glk-split>` | A surface for wide tools: a rail, the work area and the details on three panes of glass, which give way by the element's own width — the rail into a button with a popover, the details into a modeless sheet at the end or from below; the content moves, not a copy (since 1.44.0) | `rail-below`, `aside-below`, `aside-bottom-below`, `aside-narrow-below`, `cap`, `rail-label`, `aside-label`, `close-label`, `aside-open` |
 
 ---
 
@@ -558,7 +566,7 @@ One refinement does not fall back quietly: GlassKit's `--gl-label-hidden` (since
 
 ## 🤖 AI / LLM Reference
 
-[`SKILL.md`](SKILL.md) is a tag-based, machine-readable reference for LLMs and AI copilots. It contains copy-paste-ready HTML for all 48 elements, attribute / slot / event tables, composition patterns, and a common-mistakes section. It is the companion to the class-based `SKILL.md` in [GlassKit CSS](https://github.com/JUNGHERZ/GlassKit) — use both together for complete coverage of the glass stack.
+[`SKILL.md`](SKILL.md) is a tag-based, machine-readable reference for LLMs and AI copilots. It contains copy-paste-ready HTML for all 56 elements, attribute / slot / event tables, composition patterns, and a common-mistakes section. It is the companion to the class-based `SKILL.md` in [GlassKit CSS](https://github.com/JUNGHERZ/GlassKit) — use both together for complete coverage of the glass stack.
 
 ---
 

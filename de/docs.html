@@ -30,7 +30,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GlassKit Elements — Dokumentation">
   <meta name="twitter:description" content="Vollständige Dokumentation aller 47 GlassKit Elements Web Components mit Live-Beispielen.">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.43/glasskit.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.44/glasskit.min.css">
   <script src="/dist/glasskit-elements.min.js"></script>
   <style>
     html { scroll-behavior: smooth; }
@@ -265,7 +265,7 @@
     <aside class="docs-sidebar">
       <div class="docs-sidebar__title">&#129482; <a href="../de/">GlassKit Elements</a></div>
       <div class="docs-sidebar__subtitle">Web Components f&uuml;r GlassKit CSS.</div>
-      <div class="docs-sidebar__version">v1.43.0 &ndash; Jungherz GmbH</div>
+      <div class="docs-sidebar__version">v1.44.0 &ndash; Jungherz GmbH</div>
 
       <div class="docs-sidebar__group">
         <div class="docs-sidebar__group-title">Grundlagen</div>
@@ -283,6 +283,10 @@
         <a class="docs-sidebar__link" href="#glk-divider">glk-divider</a>
         <a class="docs-sidebar__link" href="#glk-status">glk-status</a>
         <a class="docs-sidebar__link" href="#glk-empty">glk-empty</a>
+        <a class="docs-sidebar__link" href="#glk-code">glk-code</a>
+        <a class="docs-sidebar__link" href="#glk-distribution">glk-distribution</a>
+        <a class="docs-sidebar__link" href="#glk-meter">glk-meter</a>
+        <a class="docs-sidebar__link" href="#glk-columns">glk-columns</a>
       </div>
 
       <div class="docs-sidebar__group">
@@ -306,6 +310,7 @@
         <a class="docs-sidebar__link" href="#glk-calendar">glk-calendar</a>
         <a class="docs-sidebar__link" href="#glk-image-picker">glk-image-picker</a>
         <a class="docs-sidebar__link" href="#glk-file-picker">glk-file-picker</a>
+        <a class="docs-sidebar__link" href="#glk-chip-field">glk-chip-field</a>
       </div>
 
       <div class="docs-sidebar__group">
@@ -316,6 +321,7 @@
         <a class="docs-sidebar__link" href="#glk-steps">glk-steps</a>
         <a class="docs-sidebar__link" href="#glk-date-strip">glk-date-strip</a>
         <a class="docs-sidebar__link" href="#glk-breadcrumbs">glk-breadcrumbs</a>
+        <a class="docs-sidebar__link" href="#glk-pager">glk-pager</a>
       </div>
 
       <div class="docs-sidebar__group">
@@ -335,6 +341,8 @@
         <a class="docs-sidebar__link" href="#glk-list">glk-list</a>
         <a class="docs-sidebar__link" href="#glk-tree">glk-tree</a>
         <a class="docs-sidebar__link" href="#glk-table">glk-table</a>
+        <a class="docs-sidebar__link" href="#glk-month">glk-month</a>
+        <a class="docs-sidebar__link" href="#glk-split">glk-split</a>
         <a class="docs-sidebar__link" href="#sorting">Sortieren</a>
       </div>
       <div class="docs-sidebar__group">
@@ -359,7 +367,7 @@
         <h1>GlassKit Elements</h1>
         <p>Vollst&auml;ndige Referenz f&uuml;r alle 47 Web Components &ndash; entwickelt von Jungherz GmbH. Vanilla JS, Shadow DOM, native Formular-Teilnahme.</p>
         <div class="docs-hero__badges">
-          <span class="docs-hero__badge">v1.43.0</span>
+          <span class="docs-hero__badge">v1.44.0</span>
           <span class="docs-hero__badge">Shadow DOM</span>
           <span class="docs-hero__badge">47 Komponenten</span>
           <span class="docs-hero__badge">Vanilla JS</span>
@@ -372,7 +380,7 @@
 
         <h3>CDN (schnellste Variante)</h3>
         <div class="docs-code"><span class="cmt">&lt;!-- 1. GlassKit CSS --&gt;</span>
-<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.43/glasskit.min.css"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.44/glasskit.min.css"</span><span class="tag">&gt;</span>
 
 <span class="cmt">&lt;!-- 2. GlassKit Elements --&gt;</span>
 <span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="val">"https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"</span><span class="tag">&gt;&lt;/script&gt;</span></div>
@@ -637,6 +645,201 @@ addEventListener(<span class="val">'afterprint'</span>, () =&gt; {
             <tr><td><code>text</code></td><td>String</td><td>Gedämpfter Text; leer = ausgeblendet</td></tr>
           </table>
           <p><strong>Slots:</strong> Standard (ein <code>&lt;svg&gt;</code>-Icon; ein Kreis als Rückfall), <code>action</code>. <strong>Parts:</strong> <code>empty</code>, <code>icon</code>, <code>title</code>, <code>text</code>, <code>action</code>.</p>
+        </div>
+        <div class="docs-component" id="glk-code">
+          <h3><code>&lt;glk-code&gt;</code></h3>
+          <p>Ein Codeblock (seit 1.44.0), GlassKits 1.44.0 <code>.glass-code</code>: Text zum Lesen und Kopieren, nicht zum Bearbeiten &mdash; der Body, den ein Webhook sendet, die Namen der Header, mit denen er signiert, ein Befehl, ein Einbettungs-Snippet. Eine <code>&lt;figure&gt;</code>, benannt durch ihre <code>caption</code>, darunter der Text in der Monospace-Schrift, in einer Mulde. Lange Zeilen scrollen seitlich im Block, nie die Seite; <code>wrap</code> bricht sie an beliebiger Stelle um und behält ihre Einrückung. <code>max-height</code> begrenzt den Block: Dann scrollt er nach unten, und seine letzten 16&nbsp;px blenden aus, solange unten noch mehr kommt. Ein Block, der scrollt, nimmt den Tastaturfokus an, benannt durch die Beschriftung, und die Pfeiltasten bewegen ihn. <code>inline</code> ist ein einzelner Wert in einer Zeile. Der Text ist der Inhalt des Elements, Leerraum bleibt erhalten &mdash; nur der Zeilenumbruch nach dem öffnenden Tag und die Einrückung vor dem schließenden fallen weg &mdash;, oder ein <code>&lt;pre&gt;</code>, das die Seite selbst hervorgehoben hat: Sein Markup und seine Farben bleiben die der Seite. <code>language</code> wird als <code>data-lang</code> an den Part <code>pre</code> weitergegeben; das Element hebt nichts hervor. Probier die Kopier-Buttons aus.</p>
+          <div class="docs-preview" style="max-width:460px;display:flex;flex-direction:column;gap:16px;">
+            <glk-code id="docs-code" caption="Beispiel-Payload (gekürzt)" copy copy-label="Kopieren" copied-label="Kopiert" max-height="200px" language="json">{
+  "id": "a91f3c07e25b4d6f8c13e7a2",
+  "type": "item.created",
+  "at": "2026-11-20T09:15:00Z",
+  "list": {"key": "projects"},
+  "item": {"no": 3105, "data": {
+    "title": "Kick-off",
+    "budget": 1200,
+    "approved": true
+  }}
+}</glk-code>
+            <glk-code inline caption="Signatur-Header" copy copy-label="Kopieren" copied-label="Kopiert">signature-id · signature-timestamp · signature</glk-code>
+            <span data-docs-code-out style="opacity:.75;font-size:13px">warte auf glk-copy…</span>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;glk-code</span> <span class="attr">caption</span>=<span class="val">"Beispiel-Payload (gekürzt)"</span> <span class="attr">copy</span> <span class="attr">copy-label</span>=<span class="val">"Kopieren"</span> <span class="attr">copied-label</span>=<span class="val">"Kopiert"</span> <span class="attr">max-height</span>=<span class="val">"240px"</span> <span class="attr">language</span>=<span class="val">"json"</span><span class="tag">&gt;</span>{
+  "event": "item.created",
+  "id": "a91f3c07e25b"
+}<span class="tag">&lt;/glk-code&gt;</span>
+<span class="tag">&lt;glk-code</span> <span class="attr">inline</span> <span class="attr">caption</span>=<span class="val">"Signatur-Header"</span> <span class="attr">copy</span><span class="tag">&gt;</span>signature-id · signature-timestamp · signature<span class="tag">&lt;/glk-code&gt;</span>
+
+<span class="tag">&lt;glk-code</span> <span class="attr">caption</span>=<span class="val">"Von der Seite hervorgehoben"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;pre&gt;&lt;code</span> <span class="attr">class</span>=<span class="val">"language-json"</span><span class="tag">&gt;</span>…<span class="tag">&lt;/code&gt;&lt;/pre&gt;</span>
+<span class="tag">&lt;/glk-code&gt;</span></div>
+          <table class="docs-table">
+            <tr><th>Attribut</th><th>Typ</th><th>Werte</th></tr>
+            <tr><td><code>caption</code></td><td>String</td><td>Der Name des Blocks, seine <code>&lt;figcaption&gt;</code>; sie benennt auch den Kopier-Button und einen Block, der scrollt</td></tr>
+            <tr><td><code>copy</code></td><td>Boolean</td><td>Ein Kopier-Button am Ende der Beschriftung, benannt &bdquo;Copy: &lt;Beschriftung&gt;&ldquo;; inaktiv, solange der Block leer ist</td></tr>
+            <tr><td><code>copy-label</code>, <code>copied-label</code></td><td>String</td><td>Ungesetzt &bdquo;Copy&ldquo; und &bdquo;Copied&ldquo;, wie bei <code>&lt;glk-input copy&gt;</code></td></tr>
+            <tr><td><code>wrap</code></td><td>Boolean</td><td>Lange Zeilen brechen an beliebiger Stelle um und behalten ihre Einrückung, statt seitlich zu scrollen</td></tr>
+            <tr><td><code>max-height</code></td><td>String</td><td>Eine CSS-Länge oder eine Zahl in px: darüber scrollt der Block nach unten, und seine letzten 16&nbsp;px blenden aus</td></tr>
+            <tr><td><code>inline</code></td><td>Boolean</td><td>Ein Wert in einer Zeile: die Beschriftung darüber, der Wert in einer kleinen Mulde, mit Auslassungszeichen gekürzt, der Button am Ende der Zeile</td></tr>
+            <tr><td><code>language</code></td><td>String</td><td>Als <code>data-lang</code> an den Part <code>pre</code> weitergegeben, für das Hervorheben durch die Seite; nicht <code>lang</code>, das die menschliche Sprache des Texts angibt</td></tr>
+          </table>
+          <p><strong>Das Kopieren</strong> ist das von <code>&lt;glk-input copy&gt;</code>: Der Text geht in die Zwischenablage, der Button zeigt einen Haken, und sein Name und eine höfliche Live-Region sagen zwei Sekunden lang <code>copied-label</code>. <code>glk-copy</code> <code>{ copied, text }</code> folgt auf jeden Druck. Wo der Browser die Zwischenablage verweigert &mdash; eine unsichere Seite, ein Frame ohne die Berechtigung &mdash;, ist <code>copied</code> false, zusätzlich geht <code>glk-error</code> <code>{ name, message }</code> hinaus, und der Button bleibt, wie er war: Sag es auf der Seite, etwa mit einem <a href="#glk-toast">Toast</a>. Der Text bleibt markierbar, um einen Teil zu kopieren.</p>
+          <p><strong>Events:</strong> <code>glk-copy</code>, <code>glk-error</code>. <strong>Properties:</strong> <code>text</code> (was der Block zeigt und kopiert; gesetzt, ersetzt es den Inhalt des Elements), <code>caption</code>, <code>copy</code>, <code>wrap</code>, <code>inline</code>, <code>maxHeight</code>, <code>language</code>. <strong>Slot:</strong> default (der Text oder das eigene <code>&lt;pre&gt;</code> der Seite). <strong>Parts:</strong> <code>frame</code>, <code>caption</code>, <code>copy</code>, <code>pre</code>.</p>
+          <script>
+            (() => { const out = document.querySelector('[data-docs-code-out]');
+              for (const el of document.querySelectorAll('#glk-code glk-code')) {
+                el.addEventListener('glk-copy', e => { out.textContent = `glk-copy → copied ${e.detail.copied}, ${e.detail.text.length} Zeichen`; });
+                el.addEventListener('glk-error', e => { out.textContent = 'glk-error → ' + e.detail.name; });
+              } })();
+          </script>
+        </div>
+        <div class="docs-component" id="glk-distribution">
+          <h3><code>&lt;glk-distribution&gt;</code></h3>
+          <p>Wie sich ein Ganzes auf seine Werte verteilt (seit 1.44.0) &mdash; der Status der Datensätze unter einer Tabelle, die Antworten auf eine Frage: GlassKits 1.44.0 <code>.glass-distribution</code>, ein schmaler Balken, geteilt in Teile im Verhältnis ihrer Anzahlen, ohne eigenen Text. Die Zahl daneben ist die Information (&bdquo;79&nbsp;% offen&ldquo;, GlassKits <code>.glass-figure-line</code>); der Balken wiederholt sie und ist als Bild nach seinen Daten benannt: &bdquo;Status von 1.238 Datensätzen: offen 980, wartend 221, erledigt 37&ldquo;, die Anzahlen in der Sprache der Seite. <code>parts</code> ist eine Liste von <code>{ label, value, tone? }</code>. Die ersten drei bekommen GlassKits kategoriale Palette, <code>--gl-palette-1</code> bis <code>-3</code>, jeder weitere das ruhige Grau von &bdquo;Sonstige&ldquo;. Die Farbe folgt dem Platz des Werts in der Liste, nie seinem Rang: Gib die Werte in ihrer eigenen Reihenfolge und behalte einen weggefilterten mit <code>value: 0</code> &mdash; ein Teil mit null zeichnet nichts, und die anderen behalten ihre Farben. <code>tone</code> legt eine Farbe fest: <code>1</code>, <code>2</code>, <code>3</code>, <code>"other"</code> oder eine CSS-Farbe. Bei mehr als <code>max-parts</code> Werten behalten die größten einen eigenen Teil, der Rest ist ein Teil &bdquo;Other&ldquo; am Ende.</p>
+          <p><code>variant="list"</code> zeigt dieselben Teile als Zeilen, das Detail hinter dem Balken: jeder Name in einem Badge seiner Farbe, ein Balken so lang wie sein Anteil am größten, Anzahl und Anteil in Tabellenziffern. <code>interactive</code> macht Teile und Zeilen zu Buttons, benannt nach <code>part-label</code>, mit GlassKits Fokusring; ein Druck löst <code>glk-part</code> aus. Drück eine Zeile:</p>
+          <div class="docs-preview" style="max-width:420px;display:flex;flex-direction:column;gap:16px;">
+            <div style="display:grid;gap:5px;"><glk-distribution label="Status von 1.238 Datensätzen" parts='[{"label":"offen","value":980},{"label":"wartend","value":221},{"label":"erledigt","value":37}]'></glk-distribution><div class="glass-figure-line"><span class="glass-figure-line__value">79&nbsp;%</span><span class="glass-figure-line__label">offen</span></div></div>
+            <glk-distribution id="docs-distribution-list" variant="list" interactive label="Status von 1.238 Datensätzen" part-label="{label}, {value} Datensätze, filtern" parts='[{"label":"offen","value":980},{"label":"wartend","value":221},{"label":"erledigt","value":37}]'></glk-distribution>
+            <div class="gl-text-muted gl-text-sm" data-docs-distribution-out>&nbsp;</div>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;glk-distribution</span> <span class="attr">label</span>=<span class="val">"Status von 1.238 Datensätzen"</span>
+  <span class="attr">parts</span>=<span class="val">'[{"label":"offen","value":980},{"label":"wartend","value":221},{"label":"erledigt","value":37}]'</span><span class="tag">&gt;&lt;/glk-distribution&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"glass-figure-line"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;span</span> <span class="attr">class</span>=<span class="val">"glass-figure-line__value"</span><span class="tag">&gt;</span>79 %<span class="tag">&lt;/span&gt;&lt;span</span> <span class="attr">class</span>=<span class="val">"glass-figure-line__label"</span><span class="tag">&gt;</span>offen<span class="tag">&lt;/span&gt;</span>
+<span class="tag">&lt;/div&gt;</span>
+
+<span class="tag">&lt;glk-distribution</span> <span class="attr">variant</span>=<span class="val">"list"</span> <span class="attr">interactive</span> <span class="attr">part-label</span>=<span class="val">"{label}, {value} Datensätze, filtern"</span> <span class="attr">parts</span>=<span class="val">'…'</span><span class="tag">&gt;&lt;/glk-distribution&gt;</span>
+
+<span class="tag">&lt;script</span><span class="tag">&gt;</span>
+  list.addEventListener('glk-part', e =&gt; filterBy(e.detail.label));
+<span class="tag">&lt;/script</span><span class="tag">&gt;</span></div>
+          <table class="docs-table">
+            <tr><th>Attribut</th><th>Typ</th><th>Werte</th></tr>
+            <tr><td><code>parts</code></td><td>JSON</td><td><code>[{ "label": "offen", "value": 980, "tone": 2 }, …]</code>; die Property nimmt ein Array</td></tr>
+            <tr><td><code>label</code></td><td>String</td><td>Der Anfang des Namens, &bdquo;Status von 1.238 Datensätzen&ldquo;; die Teile folgen</td></tr>
+            <tr><td><code>colored</code></td><td>Number</td><td>Wie viele Werte eine Farbe der Palette bekommen, 0 bis 3; Standard 3</td></tr>
+            <tr><td><code>max-parts</code></td><td>Number</td><td>Höchstens so viele Teile, der letzte hält den Rest; Standard 20</td></tr>
+            <tr><td><code>other-label</code></td><td>String</td><td>Der Name dieses Teils, ungesetzt &bdquo;Other&ldquo;</td></tr>
+            <tr><td><code>variant</code></td><td>String</td><td><code>list</code>: die Detailzeilen</td></tr>
+            <tr><td><code>interactive</code></td><td>Boolean</td><td>Teile und Zeilen sind Buttons</td></tr>
+            <tr><td><code>part-label</code></td><td>String</td><td>Ihr Name, mit <code>{label}</code>, <code>{value}</code>, <code>{share}</code>; Standard <code>"{label}, {value}, {share}"</code></td></tr>
+            <tr><td><code>size</code></td><td>String</td><td><code>sm</code>: 4&nbsp;px hohe Teile, für dichte Zeilen</td></tr>
+            <tr><td><code>locale</code></td><td>String</td><td>Die Sprache der Zahlen; Standard die der Seite</td></tr>
+          </table>
+          <p><strong>Event:</strong> <code>glk-part</code> <code>{ index, label, value, share }</code> &mdash; <code>index: -1</code> und <code>indexes</code> für den Teil, der den Rest hält. <strong>Properties:</strong> <code>parts</code>, <code>label</code>, <code>colored</code>, <code>maxParts</code>, <code>variant</code>, <code>interactive</code>, <code>total</code> (nur lesbar). <strong>Parts:</strong> <code>bar</code>, <code>part</code>, <code>list</code>, <code>row</code>, <code>name</code>, <code>row-bar</code>, <code>count</code>, <code>share</code>. Die Rolle sitzt auf dem Element: <code>img</code>, <code>list</code> mit <code>variant="list"</code>, <code>group</code> mit <code>interactive</code>; <code>aria-label</code> darauf benennt es.</p>
+          <script>
+            (() => { const out = document.querySelector('[data-docs-distribution-out]');
+              document.getElementById('docs-distribution-list').addEventListener('glk-part', e => { out.textContent = `glk-part → ${e.detail.label}, ${e.detail.value}, Index ${e.detail.index}`; }); })();
+          </script>
+        </div>
+
+        <div class="docs-component" id="glk-meter">
+          <h3><code>&lt;glk-meter&gt;</code></h3>
+          <p>Ein Anteil an seinem Ganzen (seit 1.44.0) &mdash; &bdquo;92&nbsp;% ja&ldquo; unter einer Spalte, ein Kontingent in einer Kachel: GlassKits 1.44.0 <code>.glass-meter</code>, eine Füllung in einer Spur, die in ihrem Ton getönt ist, ohne eigenen Text. Ein Messwert, nicht der Fortschritt einer Aufgabe: Das Element ist <code>role="meter"</code> mit <code>aria-valuenow</code>, <code>-min</code>, <code>-max</code> und <code>-valuetext</code> &mdash; <code>value-text</code>, sonst der Anteil als Prozentzahl in der Sprache der Seite. <code>&lt;glk-progress&gt;</code> bleibt der Balken einer Aufgabe, die läuft. Die Füllung ist <code>--gl-palette-1</code>; <code>tone</code> nimmt <code>success</code>, <code>warning</code>, <code>error</code>, <code>info</code>, <code>neutral</code> oder eine eigene Farbe der Seite.</p>
+          <div class="docs-preview" style="max-width:420px;display:flex;flex-direction:column;gap:14px;">
+            <div style="display:grid;gap:5px;"><glk-meter label="Anteil Ja" value="92"></glk-meter><div class="glass-figure-line"><span class="glass-figure-line__value">92&nbsp;%</span><span class="glass-figure-line__label">ja</span></div></div>
+            <div style="display:grid;gap:5px;"><glk-meter label="Speicher" value="8.6" max="10" value-text="8,6 von 10 GB" tone="warning" size="sm"></glk-meter><div class="glass-figure-line"><span class="glass-figure-line__value">8,6&nbsp;GB</span><span class="glass-figure-line__label">von 10</span></div></div>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;glk-meter</span> <span class="attr">label</span>=<span class="val">"Anteil Ja"</span> <span class="attr">value</span>=<span class="val">"92"</span><span class="tag">&gt;&lt;/glk-meter&gt;</span>
+<span class="tag">&lt;glk-meter</span> <span class="attr">label</span>=<span class="val">"Speicher"</span> <span class="attr">value</span>=<span class="val">"8.6"</span> <span class="attr">max</span>=<span class="val">"10"</span> <span class="attr">value-text</span>=<span class="val">"8,6 von 10 GB"</span> <span class="attr">tone</span>=<span class="val">"warning"</span> <span class="attr">size</span>=<span class="val">"sm"</span><span class="tag">&gt;&lt;/glk-meter&gt;</span></div>
+          <table class="docs-table">
+            <tr><th>Attribut</th><th>Typ</th><th>Werte</th></tr>
+            <tr><td><code>value</code></td><td>Number</td><td>Zwischen <code>min</code> und <code>max</code> gehalten</td></tr>
+            <tr><td><code>min</code>, <code>max</code></td><td>Number</td><td>Standard 0 und 100; ein <code>max</code>, das nicht über <code>min</code> liegt, fällt auf <code>min</code> + 100 zurück</td></tr>
+            <tr><td><code>label</code></td><td>String</td><td>Der Name des Messbalkens</td></tr>
+            <tr><td><code>value-text</code></td><td>String</td><td>Was ein Screenreader sagt, &bdquo;3 von 4 Plätzen&ldquo;; Standard die Prozentzahl</td></tr>
+            <tr><td><code>tone</code></td><td>String</td><td><code>success</code> | <code>warning</code> | <code>error</code> | <code>info</code> | <code>neutral</code> oder eine CSS-Farbe</td></tr>
+            <tr><td><code>size</code></td><td>String</td><td><code>sm</code>: eine 4&nbsp;px hohe Füllung</td></tr>
+            <tr><td><code>locale</code></td><td>String</td><td>Die Sprache der Prozentzahl; Standard die der Seite</td></tr>
+          </table>
+          <p><strong>Properties:</strong> <code>value</code>, <code>min</code>, <code>max</code>, <code>valueText</code>, <code>tone</code>, <code>size</code>. <strong>Parts:</strong> <code>meter</code> (die Spur), <code>fill</code>.</p>
+        </div>
+
+        <div class="docs-component" id="glk-columns">
+          <h3><code>&lt;glk-columns&gt;</code></h3>
+          <p>Ein paar Zeiträume nebeneinander (seit 1.44.0) &mdash; die Datensätze je Woche unter einer Datumsspalte, die Bestellungen je Monat in einer Kachel: GlassKits 1.44.0 <code>.glass-columns</code>, eine kleine Säule je Zeitraum, der laufende in <code>--gl-palette-1</code> und die anderen im ruhigen Grau, ohne eigenen Text. Die Zahl daneben ist die Information (&bdquo;96 je Woche&ldquo;); die Säulen sind als Bild nach ihren Daten benannt, &bdquo;Datensätze je Woche: KW 38 84, …, KW 49 41 (laufend)&ldquo;. Eine Säule ist so hoch wie ihr Anteil an <code>max</code>, ohne es am größten Wert. <code>axis</code> zeichnet die Skala: eine höhere Fläche, Linien und Zahlen bei 0, der Hälfte und oben &mdash; ohne <code>max</code> die nächste runde Zahl über dem größten Wert &mdash;, darunter der erste und der letzte Zeitraum. <code>interactive</code> macht die Säulen zu Buttons so hoch wie die Fläche, die <code>glk-column</code> auslösen; gib ihnen die Achse, eine kleine Säule ist 6&nbsp;px breit.</p>
+          <div class="docs-preview" style="max-width:420px;display:flex;flex-direction:column;gap:16px;">
+            <div style="display:grid;gap:5px;justify-items:start;"><glk-columns label="Datensätze je Woche" values="[84,86,88,85,92,88,91,93,89,92,94,41]" current="-1" current-label="laufend" period-labels='["KW 38","KW 39","KW 40","KW 41","KW 42","KW 43","KW 44","KW 45","KW 46","KW 47","KW 48","KW 49"]'></glk-columns><div class="glass-figure-line"><span class="glass-figure-line__value">96</span><span class="glass-figure-line__label">je Woche</span></div></div>
+            <glk-columns axis interactive label="Datensätze je Woche" values="[84,86,88,85,92,88,91,93,89,92,94,41]" current="-1" current-label="laufend" period-labels='["KW 38","KW 39","KW 40","KW 41","KW 42","KW 43","KW 44","KW 45","KW 46","KW 47","KW 48","KW 49"]' column-label="{period}, {value} Datensätze"></glk-columns>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;glk-columns</span> <span class="attr">label</span>=<span class="val">"Datensätze je Woche"</span> <span class="attr">values</span>=<span class="val">"[84,86,88,85,92,88,91,93,89,92,94,41]"</span> <span class="attr">current</span>=<span class="val">"-1"</span><span class="tag">&gt;&lt;/glk-columns&gt;</span>
+
+<span class="tag">&lt;glk-columns</span> <span class="attr">axis</span> <span class="attr">interactive</span> <span class="attr">label</span>=<span class="val">"Datensätze je Woche"</span> <span class="attr">values</span>=<span class="val">"[…]"</span> <span class="attr">current</span>=<span class="val">"-1"</span> <span class="attr">current-label</span>=<span class="val">"laufend"</span>
+  <span class="attr">period-labels</span>=<span class="val">'["KW 38", …, "KW 49"]'</span> <span class="attr">column-label</span>=<span class="val">"{period}, {value} Datensätze"</span><span class="tag">&gt;&lt;/glk-columns&gt;</span></div>
+          <table class="docs-table">
+            <tr><th>Attribut</th><th>Typ</th><th>Werte</th></tr>
+            <tr><td><code>values</code></td><td>JSON</td><td>Ein Array von Zahlen, oder Zahlen mit Kommas dazwischen</td></tr>
+            <tr><td><code>current</code></td><td>Number</td><td>Der Index des laufenden Zeitraums; ein negativer zählt vom Ende</td></tr>
+            <tr><td><code>period-labels</code></td><td>JSON</td><td>Die Namen der Zeiträume, ein Array</td></tr>
+            <tr><td><code>max</code></td><td>Number</td><td>Das obere Ende der Skala; Standard der größte Wert, mit <code>axis</code> die nächste runde Zahl darüber</td></tr>
+            <tr><td><code>axis</code></td><td>Boolean</td><td>Die Skala: Linien und Zahlen bei 0, der Hälfte und oben, der erste und der letzte Zeitraum</td></tr>
+            <tr><td><code>interactive</code></td><td>Boolean</td><td>Die Säulen sind Buttons</td></tr>
+            <tr><td><code>label</code></td><td>String</td><td>Der Anfang des Namens, &bdquo;Datensätze je Woche&ldquo;</td></tr>
+            <tr><td><code>current-label</code></td><td>String</td><td>Die Markierung des laufenden Zeitraums, ungesetzt &bdquo;current&ldquo;</td></tr>
+            <tr><td><code>column-label</code></td><td>String</td><td>Der Name der Buttons, mit <code>{period}</code> und <code>{value}</code>; Standard <code>"{period}, {value}"</code></td></tr>
+            <tr><td><code>locale</code></td><td>String</td><td>Die Sprache der Zahlen; Standard die der Seite</td></tr>
+          </table>
+          <p><strong>Event:</strong> <code>glk-column</code> <code>{ index, period, value, current }</code>. <strong>Properties:</strong> <code>values</code>, <code>current</code>, <code>periodLabels</code>, <code>max</code>, <code>axis</code>, <code>interactive</code>, <code>label</code>. <strong>Parts:</strong> <code>columns</code>, <code>plot</code>, <code>column</code> (der laufende auch <code>current</code>), <code>axis</code>, <code>periods</code>. GlassKits <code>--gl-columns-height</code> setzt die Höhe des kleinen Zeichens (16&nbsp;px; 20&nbsp;px in einer Kachel), <code>--gl-columns-axis-height</code> die der Fläche (80&nbsp;px).</p>
+        </div>
+
+        <div class="docs-component" id="figures-summary">
+          <h3>Eine Summenzeile und ihr Detail</h3>
+          <p>Die drei im Fuß einer <a href="#glk-table"><code>&lt;glk-table&gt;</code></a> mit <code>sticky-footer</code>, eine Zelle je Spalte, und das Detail der Verteilung in einem <a href="#glk-popover"><code>&lt;glk-popover&gt;</code></a> &mdash; beides aus Teilen gebaut, die es schon gibt. Eine Zahlenspalte zeigt statt eines Zeichens zwei Zeilen <code>.glass-figure-line--split</code>. Die Zeichen liegen in einer eigenen Mulde, so erreicht jeder Teil 3:1 oder mehr auf dem deckenden Fuß und auf jedem Glas, in beiden Themes.</p>
+          <div class="docs-preview" style="display:flex;flex-direction:column;gap:14px;">
+            <glk-table sticky-footer>
+              <table class="glass-table">
+                <thead><tr><th>Name</th><th>Status</th><th>Zugesagt</th><th>Angelegt</th><th class="glass-table__num">Stunden</th></tr></thead>
+                <tbody>
+                  <tr><td>Saisoneröffnung</td><td>offen</td><td>ja</td><td>KW 49</td><td class="glass-table__num">12</td></tr>
+                  <tr><td>Dachreparatur</td><td>wartend</td><td>ja</td><td>KW 48</td><td class="glass-table__num">8</td></tr>
+                  <tr><td>Garten</td><td>erledigt</td><td>nein</td><td>KW 47</td><td class="glass-table__num">3</td></tr>
+                </tbody>
+                <tfoot><tr>
+                  <td><div>Summe</div><div class="gl-text-muted gl-text-sm" style="font-weight:400">alle 1.238 Datensätze</div></td>
+                  <td><div style="display:grid;gap:5px;"><glk-distribution label="Status von 1.238 Datensätzen" parts='[{"label":"offen","value":980},{"label":"wartend","value":221},{"label":"erledigt","value":37}]'></glk-distribution><div class="glass-figure-line"><span class="glass-figure-line__value">79&nbsp;%</span><span class="glass-figure-line__label">offen</span></div></div></td>
+                  <td><div style="display:grid;gap:5px;"><glk-meter label="Anteil Ja" value="92"></glk-meter><div class="glass-figure-line"><span class="glass-figure-line__value">92&nbsp;%</span><span class="glass-figure-line__label">ja</span></div></div></td>
+                  <td><div style="display:grid;gap:5px;justify-items:start;"><glk-columns label="Datensätze je Woche" values="[84,86,88,85,92,88,91,93,89,92,94,41]" current="-1" current-label="laufend"></glk-columns><div class="glass-figure-line"><span class="glass-figure-line__value">96</span><span class="glass-figure-line__label">je Woche</span></div></div></td>
+                  <td><div style="display:grid;gap:1px;"><div class="glass-figure-line glass-figure-line--split"><span class="glass-figure-line__label">Summe</span><span class="glass-figure-line__value">12.480</span></div><div class="glass-figure-line glass-figure-line--split"><span class="glass-figure-line__label">Mittel</span><span class="glass-figure-line__value">10,1</span></div></div></td>
+                </tr></tfoot>
+              </table>
+            </glk-table>
+            <div><glk-popover id="docs-figures-pop">
+              <glk-button slot="trigger" variant="secondary" size="sm auto">Status · Verteilung</glk-button>
+              <div style="width:min(356px,80vw);display:flex;flex-direction:column;gap:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 4px;"><b>Status · Verteilung</b><span class="gl-text-muted gl-text-sm">1.238 Datensätze</span></div>
+                <glk-distribution variant="list" interactive label="Status von 1.238 Datensätzen" part-label="{label}, {value} Datensätze, filtern" parts='[{"label":"offen","value":980},{"label":"wartend","value":221},{"label":"erledigt","value":37}]'></glk-distribution>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px;"><span class="gl-text-muted gl-text-sm">Ein Klick auf eine Zeile filtert die Tabelle.</span><glk-button variant="tertiary" size="sm auto" data-docs-figures-hide>Ausblenden</glk-button></div>
+              </div>
+            </glk-popover></div>
+            <div class="gl-text-muted gl-text-sm" data-docs-figures-out>&nbsp;</div>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;glk-table</span> <span class="attr">sticky-footer</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;table</span> <span class="attr">class</span>=<span class="val">"glass-table"</span><span class="tag">&gt;</span> …
+    <span class="tag">&lt;tfoot&gt;&lt;tr&gt;</span>
+      <span class="tag">&lt;td&gt;</span>
+        <span class="tag">&lt;glk-distribution</span> <span class="attr">label</span>=<span class="val">"Status von 1.238 Datensätzen"</span> <span class="attr">parts</span>=<span class="val">'…'</span><span class="tag">&gt;&lt;/glk-distribution&gt;</span>
+        <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"glass-figure-line"</span><span class="tag">&gt;</span>…<span class="tag">&lt;/div&gt;</span>
+      <span class="tag">&lt;/td&gt;</span>
+      <span class="tag">&lt;td&gt;</span><span class="tag">&lt;glk-meter</span> <span class="attr">label</span>=<span class="val">"Anteil Ja"</span> <span class="attr">value</span>=<span class="val">"92"</span><span class="tag">&gt;&lt;/glk-meter&gt;</span> …<span class="tag">&lt;/td&gt;</span>
+      <span class="tag">&lt;td&gt;</span><span class="tag">&lt;glk-columns</span> <span class="attr">label</span>=<span class="val">"Datensätze je Woche"</span> <span class="attr">values</span>=<span class="val">"[…]"</span> <span class="attr">current</span>=<span class="val">"-1"</span><span class="tag">&gt;&lt;/glk-columns&gt;</span> …<span class="tag">&lt;/td&gt;</span>
+      <span class="tag">&lt;td&gt;</span><span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="val">"glass-figure-line glass-figure-line--split"</span><span class="tag">&gt;</span>…<span class="tag">&lt;/div&gt;</span><span class="tag">&lt;/td&gt;</span>
+    <span class="tag">&lt;/tr&gt;&lt;/tfoot&gt;</span>
+  <span class="tag">&lt;/table&gt;</span>
+<span class="tag">&lt;/glk-table&gt;</span>
+
+<span class="tag">&lt;glk-popover&gt;</span>
+  <span class="tag">&lt;glk-button</span> <span class="attr">slot</span>=<span class="val">"trigger"</span> <span class="attr">variant</span>=<span class="val">"secondary"</span> <span class="attr">size</span>=<span class="val">"sm auto"</span><span class="tag">&gt;</span>Status · Verteilung<span class="tag">&lt;/glk-button&gt;</span>
+  <span class="tag">&lt;div&gt;</span>
+    <span class="tag">&lt;b&gt;</span>Status · Verteilung<span class="tag">&lt;/b&gt;</span> <span class="tag">&lt;span&gt;</span>1.238 Datensätze<span class="tag">&lt;/span&gt;</span>
+    <span class="tag">&lt;glk-distribution</span> <span class="attr">variant</span>=<span class="val">"list"</span> <span class="attr">interactive</span> <span class="attr">part-label</span>=<span class="val">"{label}, {value} Datensätze, filtern"</span> <span class="attr">parts</span>=<span class="val">'…'</span><span class="tag">&gt;&lt;/glk-distribution&gt;</span>
+    Ein Klick auf eine Zeile filtert die Tabelle. <span class="tag">&lt;glk-button</span> <span class="attr">variant</span>=<span class="val">"tertiary"</span> <span class="attr">size</span>=<span class="val">"sm auto"</span><span class="tag">&gt;</span>Ausblenden<span class="tag">&lt;/glk-button&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/glk-popover&gt;</span></div>
+          <script>
+            (() => { const pop = document.getElementById('docs-figures-pop'), out = document.querySelector('[data-docs-figures-out]');
+              pop.querySelector('glk-distribution').addEventListener('glk-part', e => { out.textContent = `glk-part → nach ${e.detail.label} filtern`; pop.close(); });
+              pop.querySelector('[data-docs-figures-hide]').addEventListener('click', () => pop.close()); })();
+          </script>
         </div>
       </section>
 
@@ -1167,6 +1370,71 @@ glk-segmented::part(badge) { letter-spacing: 0.02em; }</div>
           </table>
           <p><strong>Events:</strong> <code>glk-change</code>, <code>glk-reject</code>. <strong>Properties:</strong> <code>file</code> (die zuletzt genommene Datei oder <code>null</code>), <code>state</code>, <code>progress</code>, <code>disabled</code>, <code>label</code>, <code>accept</code>. <strong>Methode:</strong> <code>reset()</code>. <strong>Slots:</strong> <code>icon</code>, <code>message</code>. <strong>Parts:</strong> <code>zone</code>, <code>icon</code>, <code>title</code>, <code>hint</code>, <code>file</code>, <code>progress</code>, <code>actions</code>, <code>button</code>.</p>
         </div>
+        <div class="docs-component" id="glk-chip-field">
+          <h3><code>&lt;glk-chip-field&gt;</code></h3>
+          <p>Ein Feld, das seine gewählten Werte als Chips hält (seit 1.44.0), mit einer Texteingabe nach dem letzten &mdash; GlassKits 1.44.0 <code>.glass-chip-field</code>: Verknüpfungen zu anderen Datensätzen, die Werte einer Auswahl, die mehrere erlaubt, Tags, Empfänger. Beim Tippen erscheinen Vorschläge in einer Liste unter dem Feld, GlassKits Menü in der obersten Ebene, sodass eine Karte oder ein Sheet, das abschneidet, sie nicht kappt; Enter oder ein Klick fügt den hervorgehobenen hinzu, ein gewählter zeigt einen Haken und bleibt in der Liste. Tippen löst <code>glk-input</code> <code>{ query }</code> aus: Das Element filtert <code>options</code> selbst nach Beschriftung und Zusatz, <code>filter="none"</code> überlässt das der Seite, die sie auch laden und das mit <code>loading</code> anzeigen kann. <code>kind="link"</code> zeichnet Verweise auf Datensätze, die ihrem <code>href</code> folgen und <code>glk-chip</code> auslösen; <code>kind="choice"</code> Pillen im Ton jedes Werts, wie <code>&lt;glk-badge tone&gt;</code> sie zeichnet; <code>tag</code>, der Standard, schlichte Pillen. <code>free</code> macht getippten Text zum Wert, mit einer letzten Zeile &bdquo;Create &ldquo;&hellip;&rdquo;&ldquo;. <code>fold</code> klappt die Chips jenseits der ersten Zeile zu &bdquo;+n&ldquo; ein, solange das Feld keinen Fokus hat. Formularfähig, mit einem Eintrag je Wert. Probier es: Tippe &bdquo;29&ldquo; ins erste Feld, Pfeil links am Anfang der Eingabe, Rücktaste auf einem Chip.</p>
+          <div class="docs-preview" style="max-width:460px;display:flex;flex-direction:column;gap:14px;">
+            <glk-chip-field id="docs-chips-orders" label="Verknüpfte Aufträge" name="orders" multiple kind="link" fold filter="none" placeholder="Aufträge suchen" remove-label="{label} entfernen" more-label="{count} weitere" count-label="{count} gewählt" empty-label="Kein Treffer" added-label="{label} hinzugefügt" removed-label="{label} entfernt"></glk-chip-field>
+            <glk-chip-field id="docs-chips-range" label="Bereich" name="range" multiple kind="choice" remove-label="{label} entfernen" count-label="{count} gewählt" empty-label="Kein Treffer" added-label="{label} hinzugefügt" removed-label="{label} entfernt"></glk-chip-field>
+            <glk-chip-field id="docs-chips-tags" label="Tags" name="tags" multiple free hint="Enter fügt ein eigenes Tag hinzu." remove-label="{label} entfernen" count-label="{count} gewählt" create-label="„{text}“ anlegen" added-label="{label} hinzugefügt" removed-label="{label} entfernt"></glk-chip-field>
+            <span data-docs-chips-out style="opacity:.75;font-size:13px">warte auf glk-change…</span>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;glk-chip-field</span> <span class="attr">label</span>=<span class="val">"Verknüpfte Aufträge"</span> <span class="attr">name</span>=<span class="val">"orders"</span> <span class="attr">multiple</span> <span class="attr">kind</span>=<span class="val">"link"</span> <span class="attr">fold</span> <span class="attr">filter</span>=<span class="val">"none"</span> <span class="attr">placeholder</span>=<span class="val">"Aufträge suchen"</span>
+  <span class="attr">remove-label</span>=<span class="val">"{label} entfernen"</span> <span class="attr">more-label</span>=<span class="val">"{count} weitere"</span> <span class="attr">count-label</span>=<span class="val">"{count} gewählt"</span><span class="tag">&gt;</span><span class="tag">&lt;/glk-chip-field</span><span class="tag">&gt;</span>
+<span class="tag">&lt;glk-chip-field</span> <span class="attr">label</span>=<span class="val">"Bereich"</span> <span class="attr">name</span>=<span class="val">"range"</span> <span class="attr">multiple</span> <span class="attr">kind</span>=<span class="val">"choice"</span> <span class="attr">value</span>=<span class="val">'["indoor","online"]'</span>
+  <span class="attr">options</span>=<span class="val">'[{"value":"indoor","label":"Drinnen","tone":"#0a84ff"}, {"value":"online","label":"Online","tone":"#ff375f"}]'</span><span class="tag">&gt;</span><span class="tag">&lt;/glk-chip-field</span><span class="tag">&gt;</span>
+
+<span class="tag">&lt;script</span><span class="tag">&gt;</span>
+  orders.selected = [{ value: '3105', label: 'Auftrag 3105', href: '/auftraege/3105' }];   <span class="cmt">// Beschriftungen für Werte, die nicht unter den Optionen sind</span>
+  orders.addEventListener('glk-input', async e =&gt; {
+    orders.loading = true;
+    orders.options = await searchOrders(e.detail.query);   <span class="cmt">// [{ value, label, detail, href }]</span>
+    orders.loading = false;
+  });
+  orders.addEventListener('glk-change', e =&gt; save(e.detail.value));
+<span class="tag">&lt;/script</span><span class="tag">&gt;</span></div>
+          <p>Die Eingabe ist eine Combobox nach ARIA 1.2: Pfeil runter und hoch bewegen sich durch die Liste, Alt+Pfeil runter öffnet sie, Enter fügt hinzu, Escape schließt die Liste und leert danach den Text, und die hervorgehobene Zeile ist das <code>aria-activedescendant</code> der Eingabe. Die Chips sind eine Liste, benannt nach der Beschriftung und ihrer Anzahl, &bdquo;Verknüpfte Aufträge, 3 gewählt&ldquo;. Pfeil links am Anfang der Eingabe springt auf den letzten Chip &mdash; von rechts nach links Pfeil rechts &mdash;, Pfeil links und rechts wechseln zwischen ihnen, Rücktaste oder Entf entfernen den fokussierten Chip und gehen zum Nachbarn, die Rücktaste in der leeren Eingabe entfernt den letzten, und Tab verlässt das Feld. Das &times; jedes Chips, &bdquo;Auftrag 2988 entfernen&ldquo;, erscheint, solange das Feld den Fokus hat; Hinzufügen und Entfernen werden höflich angesagt. Ein Druck auf &bdquo;+n&ldquo; öffnet das Feld. Die Liste liegt in der obersten Ebene, so breit wie das Feld und darunter, darüber, wo das Fenster unten keinen Platz lässt. <code>required</code> meldet <code>valueMissing</code> und zeigt nach einem Absenden oder sobald der letzte Chip geht den Fehlerrand des Felds und &bdquo;Choose at least one&ldquo;; <code>readonly</code> behält die Chips und ihre Links ohne &times; und Eingabe. Eine Seite, die geänderte Felder markiert, gibt dem Rahmen seinen Rand über <code>::part(field)</code> und setzt das Wort in <code>slot="label-end"</code>.</p>
+          <table class="docs-table">
+            <tr><th>Attribut</th><th>Typ</th><th>Werte</th></tr>
+            <tr><td><code>label</code></td><td>String</td><td>Benennt das Feld, seine Chips und seine Vorschläge; <code>label-hidden</code>, <code>aria-label</code> und <code>aria-labelledby</code> wie bei <code>&lt;glk-input&gt;</code></td></tr>
+            <tr><td><code>name</code></td><td>String</td><td>Das Formular bekommt darunter einen Eintrag je Wert</td></tr>
+            <tr><td><code>value</code></td><td>JSON</td><td>Die gewählten Werte, <code>["3105","2988"]</code>, oder ein Wert; die Property ist ein Array; ein Zurücksetzen des Formulars kehrt dorthin zurück</td></tr>
+            <tr><td><code>options</code></td><td>JSON</td><td><code>[{ value, label, detail?, tone?, href?, icon?, disabled? }]</code> &mdash; <code>tone</code> eine Farbe oder <code>primary</code>, <code>success</code>, <code>warning</code>, <code>error</code>, <code>info</code>; <code>icon</code> eine Bild-URL oder als Property ein Element, das kopiert wird</td></tr>
+            <tr><td><code>kind</code></td><td>String</td><td><code>link</code> | <code>choice</code> | <code>tag</code> (Standard)</td></tr>
+            <tr><td><code>multiple</code></td><td>Boolean</td><td>Mehrere Werte; ohne es einer, den eine Wahl ersetzt</td></tr>
+            <tr><td><code>free</code></td><td>Boolean</td><td>Getippter Text wird zum Wert; die Liste endet mit &bdquo;Create &ldquo;&hellip;&rdquo;&ldquo;</td></tr>
+            <tr><td><code>fold</code></td><td>Boolean</td><td>Ohne Fokus klappen die Chips jenseits der ersten Zeile zu &bdquo;+n&ldquo; ein</td></tr>
+            <tr><td><code>max-rows</code></td><td>Number</td><td>Die Zeilen mit Chips, bevor das Feld scrollt</td></tr>
+            <tr><td><code>placeholder</code></td><td>String</td><td>Erscheint, solange kein Wert gewählt ist</td></tr>
+            <tr><td><code>filter</code></td><td>String</td><td><code>none</code>: Die Seite filtert oder lädt die Optionen; ungesetzt behält das Element die Optionen, deren Beschriftung oder Zusatz den getippten Text enthält</td></tr>
+            <tr><td><code>loading</code></td><td>Boolean</td><td>Zwei Skeleton-Zeilen an Stelle der Vorschläge</td></tr>
+            <tr><td><code>hint</code>, <code>error</code></td><td>String, Boolean</td><td>Eine Zeile unter dem Feld; <code>error</code> markiert es als ungültig, mit dem Hinweis als Meldung</td></tr>
+            <tr><td><code>required</code>, <code>readonly</code>, <code>disabled</code></td><td>Boolean</td><td>Mindestens ein Wert; Chips ohne &times; und keine Eingabe; nichts reagiert (auch in einem deaktivierten Fieldset)</td></tr>
+            <tr><td><code>remove-label</code>, <code>more-label</code>, <code>count-label</code></td><td>String</td><td>&bdquo;Remove {label}&ldquo;, &bdquo;{count} more&ldquo;, &bdquo;{count} chosen&ldquo;</td></tr>
+            <tr><td><code>empty-label</code>, <code>create-label</code></td><td>String</td><td>&bdquo;No match&ldquo;, &bdquo;Create &ldquo;{text}&rdquo;&ldquo;</td></tr>
+            <tr><td><code>added-label</code>, <code>removed-label</code>, <code>required-label</code></td><td>String</td><td>&bdquo;{label} added&ldquo;, &bdquo;{label} removed&ldquo;, &bdquo;Choose at least one&ldquo;</td></tr>
+          </table>
+          <p><strong>Events:</strong> <code>glk-input</code> <code>{ query }</code> beim Tippen; <code>glk-change</code> <code>{ value, added, removed }</code> und <code>change</code> nach einem Hinzufügen oder Entfernen durch den Nutzer; <code>glk-chip</code> <code>{ value, option }</code> bei einem Klick auf einen Link-Chip, abbrechbar. <strong>Properties:</strong> <code>value</code>, <code>options</code>, <code>selected</code> (die gewählten Optionen mit ihren Beschriftungen; setz sie für Werte, die nicht unter den Optionen sind), <code>query</code>, <code>loading</code>, <code>kind</code>, <code>multiple</code>, <code>free</code>, <code>fold</code>, <code>maxRows</code>, <code>filter</code>, <code>placeholder</code>, <code>label</code>, <code>readOnly</code>, <code>required</code>, <code>name</code>, <code>labelHidden</code>. <strong>Methode:</strong> <code>focus()</code>. <strong>Slots:</strong> <code>icon</code>, <code>empty</code>, <code>footer</code> (Zeilen unter den Vorschlägen, per Tab erreichbar), <code>label-end</code>. <strong>Parts:</strong> <code>label</code>, <code>field</code>, <code>chips</code>, <code>chip</code>, <code>chip-remove</code>, <code>more</code>, <code>input</code>, <code>icon</code>, <code>hint</code>, <code>menu</code>, <code>listbox</code>, <code>option</code>, <code>empty</code>, <code>footer</code>, <code>label-end</code>.</p>
+          <script>
+            (() => { const out = document.querySelector('[data-docs-chips-out]');
+              const orders = document.getElementById('docs-chips-orders'), range = document.getElementById('docs-chips-range'), tags = document.getElementById('docs-chips-tags');
+              const ALL = [3105, 2988, 2971, 2950, 1175, 1160].map(n => ({ value: String(n), label: `Auftrag ${n}`, detail: n > 2000 ? 'Beispiel GmbH' : 'Muster AG', href: '#glk-chip-field' }));
+              orders.selected = ALL.slice(0, 4);
+              let ticket = 0;
+              orders.addEventListener('glk-input', e => {
+                const q = e.detail.query.trim().toLowerCase(), mine = ++ticket;
+                if (!q) { orders.loading = false; orders.options = []; return; }
+                orders.loading = true;
+                setTimeout(() => { if (mine !== ticket) return; orders.options = ALL.filter(o => `${o.label} ${o.detail}`.toLowerCase().includes(q)); orders.loading = false; }, 400);
+              });
+              orders.addEventListener('glk-chip', e => { e.preventDefault(); out.textContent = 'glk-chip → ' + e.detail.value; });
+              range.options = [['Drinnen', '#0a84ff'], ['Draußen', '#f5a623'], ['Online', '#ff375f'], ['Telefon', '#30b0c7']].map(([label, tone], i) => ({ value: ['indoor', 'outdoor', 'online', 'phone'][i], label, tone }));
+              range.value = ['indoor', 'online'];
+              tags.options = ['dringend', 'prüfen', 'blockiert'].map(v => ({ value: v, label: v }));
+              tags.value = ['prüfen'];
+              for (const f of [orders, range, tags]) f.addEventListener('glk-change', e => { out.textContent = `glk-change → [${e.detail.value.join(', ')}]`; }); })();
+          </script>
+        </div>
       </section>
 
       <!-- ═══ Navigation ═══ -->
@@ -1522,6 +1790,55 @@ crumbs.addEventListener(<span class="val">'glk-navigate'</span>, (event) =&gt; {
                 e.preventDefault();
                 out.textContent = 'glk-navigate → ' + e.detail.value + (e.detail.href ? ' (' + e.detail.href + ', abgebrochen)' : '');
               }); })();
+          </script>
+        </div>
+        <div class="docs-component" id="glk-pager">
+          <h3><code>&lt;glk-pager&gt;</code></h3>
+          <p>Eine Paginierung (seit 1.44.0), GlassKits 1.44.0 <code>.glass-pager</code>: der Fuß einer langen Liste oder Tabelle, der sagt, wo man gerade ist, und weiterführt. Die Seite lädt die Zeilen, meist vom Server; die Paginierung zeigt den Stand und meldet, was der Nutzer will. Eine <code>&lt;nav&gt;</code>-Landmark, benannt über <code>label</code>. An ihrem Anfang der Bereich, &bdquo;1&ndash;50 of 1,238&ldquo;, ein höflicher Status: Eine neue Seite wird einmal angesagt. An ihrem Ende zurück, die Seitenzahlen und weiter: höchstens <code>numbers</code> Plätze, die Lücken mitgezählt, und sobald es mehr Seiten gibt, immer genau so viele &mdash; &bdquo;1 2 3 4 5 &hellip; 25&ldquo;, &bdquo;1 &hellip; 11 12 13 &hellip; 25&ldquo;, &bdquo;1 &hellip; 21 22 23 24 25&ldquo; &mdash;, damit die Zeile ihre Breite behält und weiter beim Blättern an seinem Platz bleibt. Die aktuelle Seite trägt <code>aria-current="page"</code>; zurück und weiter sind an den Enden gedimmt, mit <code>aria-disabled</code>, und bleiben in der Tab-Reihenfolge. <code>jump</code> fügt &bdquo;Go to page&ldquo; und ein Feld hinzu: Enter springt, Escape stellt die aktuelle Seite wieder her, eine Zahl außerhalb des Bereichs führt zur ersten oder letzten Seite, und das Feld markiert seinen Inhalt, sobald es den Fokus bekommt. <code>page-sizes</code> fügt &bdquo;50 per page&ldquo; hinzu, einen Button, der ein <a href="#glk-menu"><code>&lt;glk-menu&gt;</code></a> mit den Größen öffnet. Die Zahlen folgen <code>locale</code>, sonst dem <code>lang</code> rund um das Element. Unterhalb von <code>narrow-below</code> der eigenen Breite, 600&nbsp;px, behält es den Bereich, zurück und weiter. Probier es in verschiedenen Breiten aus.</p>
+          <div class="docs-preview" style="display:flex;flex-direction:column;gap:16px;">
+            <div class="glass-card" style="padding:0;overflow:hidden"><glk-pager id="docs-pager" page="1" page-size="50" total="1238" page-sizes="25,50,100" jump="20" label="Seiten der Datensätze" range-label="{from}–{to} von {total} Datensätzen" jump-label="Gehe zu Seite" size-label="{n} pro Seite" prev-label="Vorige Seite" next-label="Nächste Seite" page-label="Seite {page}"></glk-pager></div>
+            <div class="glass-card" style="padding:0;overflow:hidden;max-width:420px"><glk-pager page="1" page-size="50" total="10000" total-approx label="Seiten der Ergebnisse" range-label="{from}–{to} von {total}" approx-label="mehr als {total}" prev-label="Vorige Seite" next-label="Nächste Seite" page-label="Seite {page}"></glk-pager></div>
+            <span data-docs-pager-out style="opacity:.75;font-size:13px">warte auf glk-page-change…</span>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;glk-pager</span> <span class="attr">page</span>=<span class="val">"1"</span> <span class="attr">page-size</span>=<span class="val">"50"</span> <span class="attr">total</span>=<span class="val">"1238"</span> <span class="attr">page-sizes</span>=<span class="val">"25,50,100"</span> <span class="attr">jump</span>=<span class="val">"20"</span> <span class="attr">label</span>=<span class="val">"Seiten der Datensätze"</span>
+           <span class="attr">range-label</span>=<span class="val">"{from}–{to} von {total} Datensätzen"</span> <span class="attr">jump-label</span>=<span class="val">"Gehe zu Seite"</span> <span class="attr">size-label</span>=<span class="val">"{n} pro Seite"</span>
+           <span class="attr">prev-label</span>=<span class="val">"Vorige Seite"</span> <span class="attr">next-label</span>=<span class="val">"Nächste Seite"</span> <span class="attr">page-label</span>=<span class="val">"Seite {page}"</span><span class="tag">&gt;</span><span class="tag">&lt;/glk-pager&gt;</span>
+
+<span class="tag">&lt;script&gt;</span>
+  pager.addEventListener('glk-page-change', async e =&gt; {
+    e.preventDefault();                                  // die Seite wechselt, sobald die Zeilen da sind
+    const { rows, total } = await loadRecords(e.detail.page, pager.pageSize);
+    renderRows(rows);
+    pager.total = total;
+    pager.page = e.detail.page;
+  });
+  pager.addEventListener('glk-page-size-change', e =&gt; loadRecords(e.detail.page, e.detail.pageSize));
+<span class="tag">&lt;/script&gt;</span></div>
+          <table class="docs-table">
+            <tr><th>Attribut</th><th>Typ</th><th>Werte</th></tr>
+            <tr><td><code>page</code></td><td>Number</td><td>Die aktuelle Seite, ab 1; eine Seite hinter der letzten erscheint als die letzte</td></tr>
+            <tr><td><code>page-size</code></td><td>Number</td><td>Zeilen pro Seite; ungesetzt die erste aus <code>page-sizes</code>, sonst 25</td></tr>
+            <tr><td><code>total</code></td><td>Number</td><td>Die Zeilen insgesamt</td></tr>
+            <tr><td><code>total-approx</code></td><td>Boolean</td><td>Die Gesamtzahl ist eine Untergrenze, &bdquo;more than 10,000&ldquo;: keine letzte Seite, weiter bleibt aktiv</td></tr>
+            <tr><td><code>page-sizes</code></td><td>String</td><td>Die Größen des Menüs, &bdquo;25,50,100&ldquo;; ab zweien erscheint das Menü</td></tr>
+            <tr><td><code>jump</code></td><td>Boolean / Number</td><td>&bdquo;Go to page&ldquo; und ein Feld; mit einer Zahl erst ab so vielen Seiten</td></tr>
+            <tr><td><code>numbers</code></td><td>Number</td><td>Die meisten Plätze der Zeile, Lücken mitgezählt: 7, mindestens 5</td></tr>
+            <tr><td><code>label</code></td><td>String</td><td>Der Name der <code>&lt;nav&gt;</code>-Landmark, ungesetzt &bdquo;Pages&ldquo;</td></tr>
+            <tr><td><code>locale</code></td><td>String</td><td>Die Sprache der Zahlen, &bdquo;1,238&ldquo; oder &bdquo;1.238&ldquo;; sonst das <code>lang</code> ringsum, sonst die des Browsers</td></tr>
+            <tr><td><code>size</code></td><td>String</td><td><code>lg</code>: 44&nbsp;px große Buttons, wie bei grobem Zeiger</td></tr>
+            <tr><td><code>narrow-below</code></td><td>String</td><td>Schmaler als dies, eine CSS-Länge oder eine Zahl in px, behält es den Bereich, zurück und weiter; ungesetzt 600, <code>0</code> nie</td></tr>
+            <tr><td><code>range-label</code>, <code>approx-label</code></td><td>String</td><td>&bdquo;{from}&ndash;{to} of {total}&ldquo; und mit <code>total-approx</code> &bdquo;more than {total}&ldquo;</td></tr>
+            <tr><td><code>jump-label</code>, <code>size-label</code></td><td>String</td><td>&bdquo;Go to page&ldquo;; &bdquo;{n} per page&ldquo;</td></tr>
+            <tr><td><code>prev-label</code>, <code>next-label</code>, <code>page-label</code></td><td>String</td><td>&bdquo;Previous page&ldquo;, &bdquo;Next page&ldquo;, &bdquo;Page {page}&ldquo;</td></tr>
+          </table>
+          <p><strong>Was der Nutzer will, kommt zuerst:</strong> <code>glk-page-change</code> <code>{ page, via }</code> &mdash; <code>via</code> <code>"prev"</code>, <code>"next"</code>, <code>"number"</code>, <code>"jump"</code> oder <code>"total"</code>, wo eine kleinere Gesamtzahl die Seite hinter die letzte gerückt hat &mdash; ist abbrechbar: Nicht abgebrochen, setzt das Element <code>page</code> selbst; abgebrochen, lädt die Seite die Zeilen und setzt <code>page</code> danach. Eine Wahl im Menü der Größen sendet <code>glk-page-size-change</code> <code>{ pageSize, page }</code>, ebenso abbrechbar; <code>page</code> ist dabei die Seite, die die erste Zeile der aktuellen zeigt. Ein Seiten-Button, der den Fokus hatte, gibt ihn nach dem Wechsel an den Button seiner Seite weiter.</p>
+          <p><strong>Events:</strong> <code>glk-page-change</code>, <code>glk-page-size-change</code>. <strong>Properties:</strong> <code>page</code>, <code>pageSize</code>, <code>total</code>, <code>totalApprox</code>, <code>pageSizes</code> (ein Array), <code>numbers</code>, <code>pages</code> (nur lesbar: die Seiten, die die Gesamtzahl ergibt), <code>narrow</code> (nur lesbar). <strong>Parts:</strong> <code>bar</code>, <code>range</code>, <code>jump</code>, <code>sizes</code>, <code>prev</code>, <code>next</code>, <code>page</code>, <code>current</code>.</p>
+          <script>
+            (() => { const out = document.querySelector('[data-docs-pager-out]');
+              for (const el of document.querySelectorAll('#glk-pager glk-pager')) {
+                el.addEventListener('glk-page-change', e => { out.textContent = `glk-page-change → Seite ${e.detail.page}, via ${e.detail.via}`; });
+                el.addEventListener('glk-page-size-change', e => { out.textContent = `glk-page-size-change → ${e.detail.pageSize} pro Seite, Seite ${e.detail.page}`; });
+              } })();
           </script>
         </div>
       </section>
@@ -2357,6 +2674,110 @@ table.addEventListener(<span class="val">'glk-table-select'</span>, (event) =&gt
   <span class="tag">&lt;/table</span><span class="tag">&gt;</span>
 <span class="tag">&lt;/glk-table</span><span class="tag">&gt;</span></div>
           <p id="glk-table-foot"><strong>Ein Fuß, der bleibt</strong> (seit 1.43.0): <code>sticky-footer</code> hält die Zeilen von <code>&lt;tfoot&gt;</code> &mdash; eine Summe, ein Mittelwert &mdash; am unteren Rand des Rahmens, während der Körper scrollt, auf dem Grund des Kopfes, GlassKits <code>.glass-table--sticky-foot</code>; die erste Zelle bleibt mit <code>sticky-first</code>. Mit <code>sticky-header</code> haftet eine zweite Kopfzeile unter der ersten: Das Element misst die Zeilen und setzt ihren Versatz. Eine Summenzeile in <code>&lt;thead&gt;</code> trägt <code>data-summary</code>, sodass die Spaltennamen aus der Zeile darüber kommen. Als Karten ist der Fuß eine eigene Karte mit den Namen der Spalten. <strong>Properties</strong> seit 1.43.0: <code>sortKeys</code>, <code>stickyFooter</code>.</p>
+        </div>
+        <div class="docs-component" id="glk-month">
+          <h3><code>&lt;glk-month&gt;</code></h3>
+          <p>Ein Monat voller Einträge (seit 1.44.0) &mdash; eine Ansicht, keine Auswahl: Tickets nach Fälligkeit, Bestellungen nach Versandtag, nach Tagen geordnet. GlassKits 1.44.0 <code>.glass-month</code>: ein Kopf mit dem Monatswechsel, &bdquo;Heute&ldquo;, einer gedämpften Zeile und einem Umschalter zwischen Monat und Woche, darunter sechs Wochen mit Tagen, jeder mit ein paar Einträgen und &bdquo;+2&ldquo;, wenn mehr darauf liegen, heute markiert, die Tage der Nachbarmonate gedämpft. Dieselben <code>month</code>, <code>locale</code>, <code>week-start</code> und <code>today</code> wie <a href="#glk-calendar"><code>&lt;glk-calendar&gt;</code></a>, und derselbe Datumscode. Die Einträge kommen als <code>items</code>, nach Tagen geordnet &mdash; <code>{"2026-11-05": [{ id, label, tone, href }]}</code> &mdash; oder als Array von Einträgen mit je einem <code>date</code>. Ein Eintrag mit <code>href</code> ist ein Link, sonst ein Button; <code>tone</code> ist <code>primary</code>, <code>success</code>, <code>warning</code>, <code>error</code>, <code>info</code> oder eine beliebige CSS-Farbe. Ein Tag zeigt <code>max-items</code> davon, ungesetzt 2, dann &bdquo;+2&ldquo;, das alle in einem Popover öffnet, platziert wie <code>&lt;glk-popover&gt;</code> sich platziert. Klick einen Eintrag, die freie Fläche eines Tages oder &bdquo;+2&ldquo;, und probier die Pfeiltasten.</p>
+          <div class="docs-preview"><glk-month id="docs-month" month="2026-11" today="2026-11-26" labels='{"prev":"Vorheriger Monat","next":"Nächster Monat","prevWeek":"Vorherige Woche","nextWeek":"Nächste Woche","today":"Heute","view":"Ansicht","month":"Monat","week":"Woche","more":"{count} weitere am {date}","items":"{count} Einträge","item":"1 Eintrag","none":"keine Einträge","before":"Vormonat","after":"Folgemonat"}' items='{"2026-11-05":[{"id":"r1","label":"Papierstau, 2. OG","tone":"success"},{"id":"r2","label":"Fenstergriff","tone":"warning"},{"id":"r3","label":"Lampe Halle B","tone":"info"},{"id":"r4","label":"Tropfender Hahn","tone":"error"}],"2026-11-12":[{"id":"r5","label":"Türsensor","tone":"success"}],"2026-11-19":[{"id":"r6","label":"Beamer, Raum 4","tone":"info"}],"2026-11-21":[{"id":"r7","label":"Heizung, Raum 3"}],"2026-11-24":[{"id":"r8","label":"Kaputter Stuhl","tone":"#7c3aed"}],"2026-11-26":[{"id":"r9","label":"Aufzugknopf","tone":"warning"}],"2026-11-30":[{"id":"r10","label":"Kaffeemaschine","tone":"primary"},{"id":"r11","label":"Kühlschranktür","tone":"error"}]}'><span slot="meta">nach Fälligkeit</span><span slot="foot">11 Einträge im November &middot; ein Klick öffnet den Eintrag</span></glk-month></div>
+          <div class="docs-code"><span class="tag">&lt;glk-month</span> <span class="attr">month</span>=<span class="val">"2026-11"</span> <span class="attr">max-items</span>=<span class="val">"2"</span> <span class="attr">labels</span>=<span class="val">'{"today":"Heute","more":"{count} weitere am {date}", …}'</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;span</span> <span class="attr">slot</span>=<span class="val">"meta"</span><span class="tag">&gt;</span>nach Fälligkeit<span class="tag">&lt;/span&gt;</span>
+  <span class="tag">&lt;glk-empty</span> <span class="attr">slot</span>=<span class="val">"empty"</span> <span class="attr">title</span>=<span class="val">"Kein Datum zum Sortieren"</span> <span class="attr">hidden</span><span class="tag">&gt;</span>&hellip;<span class="tag">&lt;/glk-empty&gt;</span>
+<span class="tag">&lt;/glk-month&gt;</span>
+
+<span class="tag">&lt;script</span><span class="tag">&gt;</span>
+  month.items = tickets.map(t =&gt; ({ date: t.due, id: t.id, label: t.title, tone: t.status, href: `/tickets/${t.id}` }));
+  month.addEventListener('glk-month', e =&gt; loadTickets(e.detail.from, e.detail.to));   <span class="cmt">// die sechs gezeigten Wochen</span>
+  month.addEventListener('glk-item', e =&gt; { e.preventDefault(); openTicket(e.detail.id); });   <span class="cmt">// der Link bleibt stehen</span>
+  month.addEventListener('glk-day', e =&gt; newTicket({ due: e.detail.date }));
+<span class="tag">&lt;/script</span><span class="tag">&gt;</span></div>
+          <table class="docs-table">
+            <tr><th>Attribut</th><th>Typ</th><th>Werte</th></tr>
+            <tr><td><code>month</code></td><td>String</td><td><code>YYYY-MM</code>; ungesetzt der Monat von heute</td></tr>
+            <tr><td><code>view</code></td><td>String</td><td><code>month</code> (Standard) | <code>week</code></td></tr>
+            <tr><td><code>today</code></td><td>String</td><td><code>YYYY-MM-DD</code>; ungesetzt der echte Tag</td></tr>
+            <tr><td><code>items</code></td><td>JSON</td><td><code>{ "YYYY-MM-DD": [{ id, label, tone?, href? }] }</code> oder ein Array von Einträgen mit je einem <code>date</code>; auch die Property, die beides nimmt</td></tr>
+            <tr><td><code>max-items</code></td><td>Number</td><td>Die Einträge, die ein Tag vor &bdquo;+n&ldquo; zeigt; 2</td></tr>
+            <tr><td><code>locale</code></td><td>String</td><td>Die Sprache der Namen; ungesetzt die der Seite</td></tr>
+            <tr><td><code>week-start</code></td><td>Number</td><td>0 = Sonntag &hellip; 6 = Samstag; ungesetzt aus der Locale</td></tr>
+            <tr><td><code>label</code></td><td>String</td><td>Der Name des Grids; ungesetzt der des Monats</td></tr>
+            <tr><td><code>labels</code></td><td>JSON</td><td>Die Wörter des Elements, nach Schlüssel: <code>prev</code>, <code>next</code>, <code>prevWeek</code>, <code>nextWeek</code>, <code>today</code>, <code>view</code>, <code>month</code>, <code>week</code>, <code>more</code> (&bdquo;{count} more on {date}&ldquo;), <code>items</code> (&bdquo;{count} items&ldquo;), <code>item</code> (&bdquo;1 item&ldquo;), <code>none</code> (&bdquo;no items&ldquo;), <code>before</code>, <code>after</code> (&bdquo;previous month&ldquo;, &bdquo;next month&ldquo;); ungesetzt Englisch</td></tr>
+            <tr><td><code>list-below</code></td><td>Number</td><td>Eine Breite in px: schmaler als sie &mdash; gemessen an der eigenen Breite des Elements &mdash; stehen die Tage untereinander; ungesetzt 640, 0 schaltet es ab</td></tr>
+            <tr><td><code>switch-hidden</code></td><td>Boolean</td><td>Kein Umschalter Monat | Woche im Kopf</td></tr>
+            <tr><td><code>bare</code></td><td>Boolean</td><td>Kein eigenes Glas, für einen Monat in einer Karte</td></tr>
+          </table>
+          <p><strong>Tastatur.</strong> Das Grid ist ein einziger Tab-Stopp. Die Pfeile gehen um einen Tag oder eine Woche, Pos1 und Ende an die Enden der Woche, Bild auf und Bild ab um einen Monat; über den Rand des Monats hinaus erscheint der nächste, und <code>glk-month</code> meldet es. Enter oder F2 führt in die Einträge des Tages, Tab geht durch sie und &bdquo;+2&ldquo; und weiter aus dem Grid hinaus, Escape oder F2 zurück zum Tag. Enter auf einem Tag ohne Einträge, Leertaste auf jedem Tag und ein Klick auf seine freie Fläche lösen <code>glk-day</code> aus. Jeder Tag ist eine <code>gridcell</code> mit einem Namen wie &bdquo;Donnerstag, 5. November, 4 Einträge&ldquo; &mdash; &bdquo;&hellip;, Folgemonat&ldquo; an einem Tag des Monats danach &mdash;, heute mit <code>aria-current="date"</code>; die Wochentage sind <code>columnheader</code>. Die Pfeile, &bdquo;Heute&ldquo; und der Umschalter sind benannte Buttons im Kopf.</p>
+          <p><strong>Eine Woche und eine Liste.</strong> <code>view="week"</code> zeigt die Woche des fokussierten Tages, den Wochentag neben jeder Zahl und alle Einträge; die Pfeile im Kopf gehen um eine Woche. Unterhalb von <code>list-below</code> listet der Monat seine Tage mit Einträgen auf, und heute, das Datum am Anfang und die Einträge danach; eine Woche listet ihre sieben Tage. &bdquo;+2&ldquo; braucht es dort nicht. <code>listed</code> sagt, ob es gerade eine Liste ist.</p>
+          <p><strong>Markup der Seite.</strong> <code>slot="meta"</code> ist eine gedämpfte Zeile im Kopf, &bdquo;nach Fälligkeit&ldquo;; <code>slot="head-actions"</code> nimmt Bedienelemente vor dem Umschalter auf; <code>slot="foot"</code> eine Zeile unter dem Grid; <code>slot="empty"</code> ein <code>&lt;glk-empty&gt;</code>, das an Stelle des Grids erscheint, solange es etwas Sichtbares enthält. Kinder mit <code>slot="2026-11-05"</code> stehen in diesem Tag nach seinen Einträgen, jedes als ein Eintrag in seinem Namen gezählt; ein Link oder Button darin mit <code>tabindex="-1"</code> gehört für die Tastatur zu den Einträgen des Tages.</p>
+          <p><strong>Events:</strong> <code>glk-day</code> <code>{ date }</code>; <code>glk-item</code> <code>{ date, id, item }</code>, abbrechbar &mdash; ein Link navigiert dann nicht; <code>glk-more</code> <code>{ date }</code>, abbrechbar &mdash; dann kein Popover; <code>glk-month</code> <code>{ month, from, to }</code>, <code>from</code> und <code>to</code> der erste und letzte Tag seiner sechs Wochen; <code>glk-view</code> <code>{ view }</code>. Änderungen durch die Seite lösen nichts aus. <strong>Properties:</strong> <code>month</code>, <code>view</code>, <code>today</code>, <code>items</code>, <code>maxItems</code>, <code>locale</code>, <code>label</code>, <code>labels</code>, <code>listBelow</code>, <code>switchHidden</code>, <code>bare</code>, <code>listed</code> (nur lesbar). <strong>Methode:</strong> <code>focus()</code>, der Tag, der Tab-Stopp ist. <strong>Slots:</strong> <code>meta</code>, <code>head-actions</code>, <code>foot</code>, <code>empty</code>, einer pro Tag (<code>YYYY-MM-DD</code>). <strong>Parts:</strong> <code>month</code>, <code>head</code>, <code>prev</code>, <code>next</code>, <code>title</code>, <code>today</code>, <code>meta</code>, <code>head-actions</code>, <code>switch</code>, <code>grid</code>, <code>foot</code>, <code>empty</code>, <code>popover</code>. GlassKits Tokens erreichen es: <code>--gl-month-row-min</code> (104&nbsp;px), <code>--gl-month-item-height</code> (24&nbsp;px), <code>--gl-month-zebra</code>, <code>--gl-month-bg</code>.</p>
+        </div>
+        <div class="docs-component" id="glk-split">
+          <h3><code>&lt;glk-split&gt;</code></h3>
+          <p>Eine Fläche für breite Werkzeuge (seit 1.44.0), GlassKits 1.44.0 <code>.glass-split</code>: drei Glasflächen nebeneinander &mdash; eine Navigationsleiste, der Arbeitsbereich und eine Detailspalte. Bereiche, ein Formular, das gewählte Feld; gespeicherte Ansichten, eine Tabelle, der gewählte Datensatz. Das Element misst seine eigene Breite, nie die des Fensters, und seine Teile weichen in fester Reihenfolge. Unter <code>rail-below</code> (1460&nbsp;px) klappt die Leiste zu einem Button ein, ganz vorn im Kopf des Arbeitsbereichs: Er nennt, wo man gerade ist, und öffnet die Leiste in einem <a href="#glk-popover"><code>&lt;glk-popover&gt;</code></a>. Unter <code>aside-below</code> (1040&nbsp;px) werden die Details zu einem nicht modalen <a href="#glk-sheet"><code>&lt;glk-sheet&gt;</code></a> über dem Ende des Arbeitsbereichs, der seine Breite behält; unter <code>aside-bottom-below</code> (900&nbsp;px) zu einem Sheet von unten. Ab <code>cap</code> (2240&nbsp;px) wächst die Fläche nicht weiter und bleibt zentriert. Öffnet sich neben dem Editor ein Bereich &mdash; eine Hilfe, ein Assistent &mdash;, wird er schmaler und klappt ein, sobald er muss. Der Inhalt wandert, keine Kopie: Die Elemente der Seite bleiben, wo sie sind, mit ihrem Zustand und dem Fokus. Gib dem Element eine Höhe oder einen Container mit einer; die Flächen füllen sie, und ihr Inhalt scrollt. Zieh an der Ecke des Rahmens, um es einklappen zu lassen (die Schwellen sind hier auf diese Seite verkleinert), und wähle ein Feld:</p>
+          <div class="docs-preview">
+            <div style="resize: horizontal; overflow: hidden; width: 100%; min-width: 300px; max-width: 100%; height: 440px;">
+              <glk-split id="docs-split" rail-below="740" aside-below="620" aside-bottom-below="480" rail-label="Bereiche" aside-label="Feld" close-label="Schließen" aside-open style="--gl-split-rail-width: 190px; --gl-split-aside-width-narrow: 240px; --gl-split-gap: 12px;">
+                <glk-list slot="rail" bare>
+                  <glk-list-item interactive selected title="Projekte"></glk-list-item>
+                  <glk-list-item interactive title="Kontakte"></glk-list-item>
+                  <glk-list-item interactive title="Rechnungen"></glk-list-item>
+                </glk-list>
+                <glk-list slot="rail-foot" bare><glk-list-item interactive title="Einstellungen"></glk-list-item></glk-list>
+                <span slot="rail-button-label">Projekte</span>
+                <glk-segmented slot="head" value="fields" label="Ansicht" overflow="menu" more-label="{count} weitere" options='[{"value":"fields","label":"Felder"},{"value":"rules","label":"Regeln"},{"value":"history","label":"Verlauf"}]'></glk-segmented>
+                <glk-list id="docs-split-fields">
+                  <glk-list-item interactive title="Name" subtitle="Text, Pflichtfeld"></glk-list-item>
+                  <glk-list-item interactive selected title="E-Mail" subtitle="Textfeld"></glk-list-item>
+                  <glk-list-item interactive title="Telefon" subtitle="Textfeld"></glk-list-item>
+                </glk-list>
+                <div slot="aside-head"><strong data-docs-split-title>E-Mail</strong></div>
+                <div slot="aside"><glk-input label="Beschriftung" value="E-Mail" data-docs-split-label></glk-input></div>
+                <div slot="aside-foot" style="font-size: 13px; color: var(--gl-color-text-muted);">Vor 2 Min. gespeichert</div>
+              </glk-split>
+            </div>
+            <p data-docs-split-out style="margin: 12px 0 0; font-size: 13px; color: var(--gl-color-text-muted);">glk-split-layout →</p>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;glk-split</span> <span class="attr">rail-label</span>=<span class="val">"Bereiche"</span> <span class="attr">aside-label</span>=<span class="val">"Feld"</span> <span class="attr">aside-open</span> <span class="attr">style</span>=<span class="val">"height: 100%"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;glk-list</span> <span class="attr">slot</span>=<span class="val">"rail"</span> <span class="attr">bare</span><span class="tag">&gt;</span>…Bereiche, der aktuelle gewählt…<span class="tag">&lt;/glk-list&gt;</span>
+  <span class="tag">&lt;glk-list</span> <span class="attr">slot</span>=<span class="val">"rail-foot"</span> <span class="attr">bare</span><span class="tag">&gt;</span>…Einstellungen, Archiv…<span class="tag">&lt;/glk-list&gt;</span>
+  <span class="tag">&lt;span</span> <span class="attr">slot</span>=<span class="val">"rail-button-label"</span><span class="tag">&gt;</span>Projekte<span class="tag">&lt;/span&gt;</span>
+  <span class="tag">&lt;glk-segmented</span> <span class="attr">slot</span>=<span class="val">"head"</span> <span class="attr">overflow</span>=<span class="val">"menu"</span> …<span class="tag">&gt;&lt;/glk-segmented&gt;</span>
+  <span class="tag">&lt;glk-list&gt;</span>…der Arbeitsbereich: die Felder des Formulars…<span class="tag">&lt;/glk-list&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">slot</span>=<span class="val">"aside-head"</span><span class="tag">&gt;</span>E-Mail<span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">slot</span>=<span class="val">"aside"</span><span class="tag">&gt;</span>…die Einstellungen des gewählten Felds…<span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">slot</span>=<span class="val">"aside-foot"</span><span class="tag">&gt;</span>Vor 2 Min. gespeichert<span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/glk-split&gt;</span>
+
+<span class="tag">&lt;script</span><span class="tag">&gt;</span>
+  fields.addEventListener('click', e =&gt; { choose(e.target); split.asideOpen = true; });   <span class="cmt">// eine Wahl öffnet das Sheet</span>
+  split.addEventListener('glk-split-aside', e =&gt; { if (!e.detail.open) choose(null); });   <span class="cmt">// Schließen hebt die Wahl auf</span>
+  split.addEventListener('glk-split-layout', e =&gt; console.log(e.detail));   <span class="cmt">// { rail, aside, width }</span>
+<span class="tag">&lt;/script</span><span class="tag">&gt;</span></div>
+          <table class="docs-table">
+            <tr><th>Attribut</th><th>Typ</th><th>Werte</th></tr>
+            <tr><td><code>rail-below</code></td><td>Number</td><td>Unter dieser Breite in px (1460) klappt die Leiste in den Button ein</td></tr>
+            <tr><td><code>aside-below</code></td><td>Number</td><td>Unter dieser Breite (1040) werden die Details zu einem Sheet am Ende</td></tr>
+            <tr><td><code>aside-bottom-below</code></td><td>Number</td><td>Unter dieser Breite (900) kommt das Sheet von unten</td></tr>
+            <tr><td><code>aside-narrow-below</code></td><td>Number</td><td>Unter dieser Breite (1160) nehmen die Details <code>--gl-split-aside-width-narrow</code></td></tr>
+            <tr><td><code>cap</code></td><td>Number</td><td>Die größte Breite der Fläche (2240); ab ihr nehmen die Spalten ihre breiten Werte; <code>none</code> für keine Grenze</td></tr>
+            <tr><td><code>rail-label</code></td><td>String</td><td>Benennt die Navigation der Leiste und, zusammen mit dem aktuellen Ort, den Button: &bdquo;Bereiche: Projekte&ldquo;</td></tr>
+            <tr><td><code>aside-label</code></td><td>String</td><td>Benennt den Bereich der Details und ihr Sheet, ungesetzt &bdquo;Details&ldquo;</td></tr>
+            <tr><td><code>close-label</code></td><td>String</td><td>Der Schließen-Button des Sheets, ungesetzt &bdquo;Close&ldquo;</td></tr>
+            <tr><td><code>aside-open</code></td><td>Boolean</td><td>Der Zustand des Sheets unter <code>aside-below</code>; die Spalte zeigt sich in jedem Fall</td></tr>
+          </table>
+          <p><strong>Tastatur und Fokus.</strong> Die Leiste ist eine Navigations-Landmark mit dem Namen aus <code>rail-label</code>, auch im Popover; der Button trägt <code>aria-expanded</code> und <code>aria-controls</code>. Ein Link oder Button, der im Popover gewählt wird, schließt es. Klappt die Leiste ein, während der Fokus in ihr liegt, geht er auf den Button; kommt sie zurück, während ihr Popover offen ist, schließt das Popover, und der Fokus bleibt auf derselben Zeile oder geht auf den aktuellen Eintrag der Leiste (<code>aria-current</code>). Die Details sind eine Complementary-Region mit dem Namen aus <code>aside-label</code>, als Sheet ein nicht modaler Dialog dieses Namens: Escape schließt ihn, wie sein Schließen-Button, und das Element sendet <code>glk-split-aside</code> <code>{ open: false }</code>. Ein Fokus in den Details bleibt, wo er ist, samt Cursor, wenn die Spalte zum Sheet wird &mdash; das Sheet öffnet sich dafür &mdash; und wenn das Sheet wieder zur Spalte wird. Ein Wechsel des Layouts tauscht Spalte und Sheet an Ort und Stelle; von der Seite geöffnet, gleitet das Sheet herein, unter <code>prefers-reduced-motion</code> nicht. Für die Bedienelemente darin sind die Flächen Glas, wie eine Karte.</p>
+          <p><strong>Events:</strong> <code>glk-split-layout</code> <code>{ rail, aside, width }</code>, sobald gemessen und nach jedem Wechsel des Layouts, nicht bei jeder Größenänderung; <code>glk-split-aside</code> <code>{ open }</code>. <strong>Properties:</strong> <code>layout</code> (nur lesbar: <code>rail</code> ist <code>column</code>, <code>folded</code> oder <code>none</code>, <code>aside</code> ist <code>column</code>, <code>sheet</code>, <code>bottom</code> oder <code>none</code>), <code>railBelow</code>, <code>asideBelow</code>, <code>asideBottomBelow</code>, <code>asideNarrowBelow</code>, <code>cap</code>, <code>railLabel</code>, <code>asideLabel</code>, <code>closeLabel</code>, <code>asideOpen</code>. <strong>Slots:</strong> <code>rail</code>, <code>rail-foot</code>, <code>rail-button-label</code>, <code>head</code>, Standard (der Arbeitsbereich), <code>aside-head</code>, <code>aside</code>, <code>aside-foot</code>. <strong>Parts:</strong> <code>rail</code>, <code>main</code>, <code>aside</code>, <code>rail-button</code>, <code>rail-popover</code>, <code>aside-sheet</code>, <code>rail-foot</code>, <code>head</code>, <code>body</code>, <code>aside-head</code>, <code>aside-body</code>, <code>aside-foot</code>. Die Breiten setzen GlassKits Tokens: <code>--gl-split-rail-width</code>, <code>--gl-split-aside-width</code> mit ihren schmalen und breiten Stufen, <code>--gl-split-gap</code>, <code>--gl-split-sheet-inset</code>.</p>
+          <script>
+            (() => { const split = document.getElementById('docs-split'), fields = document.getElementById('docs-split-fields'), out = document.querySelector('[data-docs-split-out]');
+              const say = l => { out.textContent = `glk-split-layout → rail ${l.rail}, aside ${l.aside}, ${Math.round(l.width)} px`; };
+              split.addEventListener('glk-split-layout', e => say(e.detail));
+              customElements.whenDefined('glk-split').then(() => say(split.layout));
+              // Ein im Arbeitsbereich gewähltes Feld zeigt sich in den Details und öffnet das Sheet; Schließen hebt die Wahl auf.
+              const choose = item => { for (const it of fields.children) it.selected = it === item; if (item) { split.querySelector('[data-docs-split-title]').textContent = item.title; split.querySelector('[data-docs-split-label]').value = item.title; } };
+              fields.addEventListener('click', e => { const item = e.target.closest('glk-list-item'); if (item) { choose(item); split.asideOpen = true; } });
+              split.addEventListener('glk-split-aside', e => { if (!e.detail.open) choose(null); });
+              // Ein in der Leiste gewählter Bereich wird zur Beschriftung des Buttons.
+              split.querySelector('[slot="rail"]').addEventListener('click', e => { const item = e.target.closest('glk-list-item'); if (!item) return; for (const it of item.parentElement.children) it.selected = it === item; split.querySelector('[slot="rail-button-label"]').textContent = item.title; }); })();
+          </script>
         </div>
 
         <div class="docs-component" id="sorting">

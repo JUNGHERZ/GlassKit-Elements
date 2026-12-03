@@ -263,7 +263,7 @@
     <aside class="docs-sidebar">
       <div class="docs-sidebar__title">&#129482; <a href="/">GlassKit Elements</a></div>
       <div class="docs-sidebar__subtitle">Web Components for GlassKit CSS.</div>
-      <div class="docs-sidebar__version">v1.42.0 &ndash; Jungherz GmbH</div>
+      <div class="docs-sidebar__version">v1.42.1 &ndash; Jungherz GmbH</div>
 
       <div class="docs-sidebar__group">
         <div class="docs-sidebar__group-title">Basics</div>
@@ -356,7 +356,7 @@
         <h1>GlassKit Elements</h1>
         <p>Complete reference for all 47 web components &ndash; built by Jungherz GmbH. Vanilla JS, Shadow DOM, native form participation.</p>
         <div class="docs-hero__badges">
-          <span class="docs-hero__badge">v1.42.0</span>
+          <span class="docs-hero__badge">v1.42.1</span>
           <span class="docs-hero__badge">Shadow DOM</span>
           <span class="docs-hero__badge">47 Components</span>
           <span class="docs-hero__badge">Vanilla JS</span>
@@ -586,7 +586,7 @@ addEventListener(<span class="val">'afterprint'</span>, () =&gt; {
             <tr><td><code>fill</code></td><td>Boolean</td><td>Stretches the card to the full height of its grid or flex cell and makes it a flex column, so <code>margin-top: auto</code> pushes a footer down (since 1.8.0). The card yields to its cell: content that cannot wrap, like a nowrap list subtitle, is truncated instead of widening the card (since 1.15.2)</td></tr>
             <tr><td><code>nested</code></td><td>Boolean</td><td>The card lies on glass the element cannot see: a pane of the page&rsquo;s own glass (since 1.42.0)</td></tr>
           </table>
-          <p id="glk-card-glass"><strong>Controls on glass (since 1.42.0).</strong> Each glass surface adds white over what lies below it, and in dark mode the controls on a card on a card fell to 2.0 to 2.7:1. GlassKit 1.42.0 gives the controls on a card the values a modal and a sheet give them, and glass on glass deeper ones. A <code>&lt;glk-card&gt;</code> finds the glass around it itself: in another <code>&lt;glk-card&gt;</code>, a <code>&lt;glk-modal&gt;</code> or a <code>&lt;glk-sheet&gt;</code>, or in an element with <code>.glass-card</code>, <code>.glass-modal</code> or <code>.glass-sheet</code>, through slots and shadow roots, it takes GlassKit&rsquo;s <code>.glass-card--nested</code>. It looks on every connect. A card whose pane is glass of another kind takes <code>nested</code>. The controls of GlassKit Elements on it &mdash; <code>&lt;glk-segmented&gt;</code>, a tertiary <code>&lt;glk-button&gt;</code>, <code>&lt;glk-badge&gt;</code> &mdash; follow on their own.</p>
+          <p id="glk-card-glass"><strong>Controls on glass (since 1.42.0).</strong> Each glass surface adds white over what lies below it, and in dark mode the controls on a card on a card fell to 2.0 to 2.7:1. GlassKit 1.42.0 gives the controls on a card the values a modal and a sheet give them, and glass on glass deeper ones. A <code>&lt;glk-card&gt;</code> finds the glass around it itself: in another <code>&lt;glk-card&gt;</code>, a <code>&lt;glk-modal&gt;</code> or a <code>&lt;glk-sheet&gt;</code>, or in an element with <code>.glass-card</code>, <code>.glass-modal</code> or <code>.glass-sheet</code>, through slots and shadow roots, it takes GlassKit&rsquo;s <code>.glass-card--nested</code>. It looks on every connect. A card whose pane is glass of another kind takes <code>nested</code>. The controls of GlassKit Elements on it &mdash; <code>&lt;glk-segmented&gt;</code>, a tertiary <code>&lt;glk-button&gt;</code>, <code>&lt;glk-badge&gt;</code> &mdash; follow on their own. Since 1.42.1 the other glass does the same, through GlassKit 1.42.1: the controls in a <code>&lt;glk-list&gt;</code> and on its tiles, in a <code>&lt;glk-accordion-item&gt;</code>, a <code>&lt;glk-popover&gt;</code> and a <code>&lt;glk-menu&gt;</code>, in the rows of a <code>&lt;glk-table&gt;</code> as cards and among the actions of a <code>&lt;glk-textarea&gt;</code> take a card&rsquo;s values, and the deeper ones on other glass &mdash; a list or an accordion in a card, a card in an accordion&rsquo;s item. Each glass surface marks what lies in it, through slots and shadow roots, so none of them needs an attribute. A <code>bare</code> list and a <code>grid</code> list have no glass of their own and take what lies around them.</p>
           <div class="docs-code"><span class="tag">&lt;glk-card&gt;</span>
   <span class="tag">&lt;glk-card&gt;</span>…<span class="tag">&lt;/glk-card&gt;</span>                <span class="cmt">&lt;!-- nested by itself --&gt;</span>
 <span class="tag">&lt;/glk-card&gt;</span>

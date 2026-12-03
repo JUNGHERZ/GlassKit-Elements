@@ -265,7 +265,7 @@
     <aside class="docs-sidebar">
       <div class="docs-sidebar__title">&#129482; <a href="../de/">GlassKit Elements</a></div>
       <div class="docs-sidebar__subtitle">Web Components f&uuml;r GlassKit CSS.</div>
-      <div class="docs-sidebar__version">v1.42.0 &ndash; Jungherz GmbH</div>
+      <div class="docs-sidebar__version">v1.42.1 &ndash; Jungherz GmbH</div>
 
       <div class="docs-sidebar__group">
         <div class="docs-sidebar__group-title">Grundlagen</div>
@@ -358,7 +358,7 @@
         <h1>GlassKit Elements</h1>
         <p>Vollst&auml;ndige Referenz f&uuml;r alle 47 Web Components &ndash; entwickelt von Jungherz GmbH. Vanilla JS, Shadow DOM, native Formular-Teilnahme.</p>
         <div class="docs-hero__badges">
-          <span class="docs-hero__badge">v1.42.0</span>
+          <span class="docs-hero__badge">v1.42.1</span>
           <span class="docs-hero__badge">Shadow DOM</span>
           <span class="docs-hero__badge">47 Komponenten</span>
           <span class="docs-hero__badge">Vanilla JS</span>
@@ -588,7 +588,7 @@ addEventListener(<span class="val">'afterprint'</span>, () =&gt; {
             <tr><td><code>fill</code></td><td>Boolean</td><td>Streckt die Karte auf die volle Höhe ihrer Grid- oder Flex-Zelle und macht sie zur Flex-Spalte, sodass <code>margin-top: auto</code> einen Fuß nach unten schiebt (seit 1.8.0). Die Karte gibt ihrer Zelle nach: Inhalt, der nicht umbrechen kann – etwa ein Listen-Untertitel mit nowrap –, wird mit Ellipse abgeschnitten, statt die Karte zu verbreitern (seit 1.15.2)</td></tr>
             <tr><td><code>nested</code></td><td>Boolean</td><td>Die Karte liegt auf Glas, das das Element nicht sehen kann: einer Fläche aus eigenem Glas der Seite (seit 1.42.0)</td></tr>
           </table>
-          <p id="glk-card-glass"><strong>Bedienelemente auf Glas (seit 1.42.0).</strong> Jede Glasfläche legt Weiß über das, was unter ihr liegt, und im dunklen Modus fielen die Bedienelemente auf einer Karte auf einer Karte auf 2,0 bis 2,7:1. GlassKit 1.42.0 gibt den Bedienelementen auf einer Karte die Werte, die ihnen ein Modal und ein Sheet geben, und Glas auf Glas tiefere. Eine <code>&lt;glk-card&gt;</code> findet das Glas um sich herum selbst: In einer anderen <code>&lt;glk-card&gt;</code>, einem <code>&lt;glk-modal&gt;</code> oder einem <code>&lt;glk-sheet&gt;</code> oder in einem Element mit <code>.glass-card</code>, <code>.glass-modal</code> oder <code>.glass-sheet</code>, über Slots und Shadow Roots hinweg, nimmt sie GlassKits <code>.glass-card--nested</code>. Sie sieht bei jedem Connect nach. Liegt eine Karte auf Glas anderer Art, nimmt sie <code>nested</code>. Die Bedienelemente von GlassKit Elements darauf &mdash; <code>&lt;glk-segmented&gt;</code>, ein tertiärer <code>&lt;glk-button&gt;</code>, <code>&lt;glk-badge&gt;</code> &mdash; folgen von selbst.</p>
+          <p id="glk-card-glass"><strong>Bedienelemente auf Glas (seit 1.42.0).</strong> Jede Glasfläche legt Weiß über das, was unter ihr liegt, und im dunklen Modus fielen die Bedienelemente auf einer Karte auf einer Karte auf 2,0 bis 2,7:1. GlassKit 1.42.0 gibt den Bedienelementen auf einer Karte die Werte, die ihnen ein Modal und ein Sheet geben, und Glas auf Glas tiefere. Eine <code>&lt;glk-card&gt;</code> findet das Glas um sich herum selbst: In einer anderen <code>&lt;glk-card&gt;</code>, einem <code>&lt;glk-modal&gt;</code> oder einem <code>&lt;glk-sheet&gt;</code> oder in einem Element mit <code>.glass-card</code>, <code>.glass-modal</code> oder <code>.glass-sheet</code>, über Slots und Shadow Roots hinweg, nimmt sie GlassKits <code>.glass-card--nested</code>. Sie sieht bei jedem Connect nach. Liegt eine Karte auf Glas anderer Art, nimmt sie <code>nested</code>. Die Bedienelemente von GlassKit Elements darauf &mdash; <code>&lt;glk-segmented&gt;</code>, ein tertiärer <code>&lt;glk-button&gt;</code>, <code>&lt;glk-badge&gt;</code> &mdash; folgen von selbst. Seit 1.42.1 tut das übrige Glas dasselbe, über GlassKit 1.42.1: Die Bedienelemente in einer <code>&lt;glk-list&gt;</code> und auf ihren Kacheln, in einem <code>&lt;glk-accordion-item&gt;</code>, einem <code>&lt;glk-popover&gt;</code> und einem <code>&lt;glk-menu&gt;</code>, in den Zeilen einer <code>&lt;glk-table&gt;</code> als Karten und unter den Aktionen einer <code>&lt;glk-textarea&gt;</code> nehmen die Werte einer Karte, auf anderem Glas die tieferen &mdash; eine Liste oder ein Akkordeon in einer Karte, eine Karte im Eintrag eines Akkordeons. Jede Glasfläche markiert, was in ihr liegt, über Slots und Shadow Roots hinweg, daher braucht keines davon ein Attribut. Eine Liste mit <code>bare</code> und eine mit <code>grid</code> haben kein eigenes Glas und nehmen, was um sie herum liegt.</p>
           <div class="docs-code"><span class="tag">&lt;glk-card&gt;</span>
   <span class="tag">&lt;glk-card&gt;</span>…<span class="tag">&lt;/glk-card&gt;</span>                <span class="cmt">&lt;!-- von selbst verschachtelt --&gt;</span>
 <span class="tag">&lt;/glk-card&gt;</span>

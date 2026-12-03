@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.42.1] – 2026-12-03
+
+Versions stay aligned with GlassKit at 1.42.1, which this release is built against (peer dependency `>=1.42.1`).
+
+### Fixed
+
+- **Controls on the other glass read as on a card.** 1.42.0 gave the controls on a `<glk-card>` the values of a dialog, but a list, an accordion's item, a popover and the others are glass as well, and in dark mode the chosen option of a `<glk-segmented>` read 3.4:1 on an accordion item in a card, a tertiary `<glk-button>` 2.8:1 on an open accordion item and 2.9:1 in a popover. GlassKit 1.42.1 gives the controls on that glass a card's values, and on other glass the deeper ones:
+  - the controls in a `<glk-list>` and on its tiles, in a `<glk-accordion-item>`, a `<glk-popover>`, a `<glk-menu>`, in the rows of a `<glk-table>` as cards and among the actions of a `<glk-textarea>`;
+  - a list or an accordion in a `<glk-card>`, a popover over one, a card in an accordion's item take the deeper ones. Each glass surface marks what lies in it, through slots and shadow roots, so none of these elements needs an attribute or code of its own;
+  - a `bare` and a `grid` list have no glass of their own and take what lies around them, and a `<glk-modal>` or `<glk-sheet>` keeps the dialog's values wherever it stands in the document.
+
+  ([GlassKit #34](https://github.com/JUNGHERZ/GlassKit/issues/34))
+
+### Compatibility
+
+- **Lists, accordions, popovers, menus, tables as cards and text areas with actions look a little different in dark mode,** as cards did in 1.42.0: the segmented track, the tertiary buttons and the neutral badges in them lie in a well, the tinted badges on a darker scrim.
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151 with the elements themselves, each glass once on the page and once in a `<glk-card>`: the controls in a list, on a tile, in an accordion item, a popover, a table's row as a card and among a text area's actions take a card's values on the page and the deeper ones in the card, in all three engines. A `bare` list in a card keeps the card's values, a `<glk-card>` in an accordion item takes the deeper ones, and a `<glk-modal>` that stands in a card keeps the dialog's. For the contrast, GlassKit 1.42.1's changelog has the figures. The landing pages and the showcase render as in 1.42.0; in the docs the tinted badge in a list row and the one on a tile lie on the darker scrim.
+
+---
+
 ## [1.42.0] – 2026-12-03
 
 Versions stay aligned with GlassKit at 1.42.0, which this release is built against (peer dependency `>=1.42.0`).
@@ -1694,6 +1715,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.42.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.42.1
 [1.42.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.42.0
 [1.41.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.41.0
 [1.40.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.40.0

@@ -13,6 +13,30 @@ import '@jungherz-de/glasskit/glasskit-styles.js';
 // widen the card past its cell instead of being truncated. min-width:0 lets the
 // card and the host yield to the cell; min-height:0 does the same for a cell of
 // fixed height, so a scrollable child inside the card can shrink and scroll.
+//
+// A card on glass (since 1.42.0) — in another <glk-card>, a <glk-modal> or a
+// <glk-sheet>, or in an element with GlassKit's .glass-card, .glass-modal or
+// .glass-sheet, in any shadow root on the way up — is GlassKit's
+// .glass-card--nested: the controls on it take the deeper --gl-nested-*
+// values, as each glass surface adds white over what lies below it. The
+// card looks on every connect; nested marks one whose pane is glass of
+// another kind.
+//
+// Attributes: glow, fill, nested (since 1.42.0)
+// Part:       card
+const GLASS = '.glass-card, .glass-modal, .glass-sheet, glk-card, glk-modal, glk-sheet';
+
+/** Whether a glass surface lies around the element, through slots and shadow roots. */
+function onGlass(el) {
+  let node = el;
+  for (;;) {
+    const next = node.assignedSlot || node.parentNode;
+    if (!next) return false;
+    node = next instanceof ShadowRoot ? next.host : next;
+    if (node.nodeType === Node.ELEMENT_NODE && node.matches(GLASS)) return true;
+  }
+}
+
 const fillSheet = new CSSStyleSheet();
 fillSheet.replaceSync(`
   :host([fill]) { display: grid; min-width: 0; }
@@ -21,7 +45,7 @@ fillSheet.replaceSync(`
 
 class GlkCard extends GlkElement {
   static get observedAttributes() {
-    return ['glow', 'fill'];
+    return ['glow', 'fill', 'nested'];
   }
 
   static get hostStyles() { return fillSheet; }
@@ -32,8 +56,13 @@ class GlkCard extends GlkElement {
     this._wrapper.appendChild(this._card);
   }
 
+  setupEvents() {
+    this._onGlass = onGlass(this);
+    this._card.className = this._computeClasses().join(' ');
+  }
+
   onAttributeChanged(name) {
-    if (name === 'glow' && this._card) {
+    if ((name === 'glow' || name === 'nested') && this._card) {
       this._card.className = this._computeClasses().join(' ');
     }
   }
@@ -43,6 +72,7 @@ class GlkCard extends GlkElement {
     if (this.getBoolAttr('glow')) {
       classes.push('glass-card--glow');
     }
+    if (this.getBoolAttr('nested') || this._onGlass) classes.push('glass-card--nested');
     return classes;
   }
 
@@ -51,6 +81,9 @@ class GlkCard extends GlkElement {
 
   get fill() { return this.getBoolAttr('fill'); }
   set fill(v) { this.setBoolAttr('fill', v); }
+
+  get nested() { return this.getBoolAttr('nested'); }
+  set nested(v) { this.setBoolAttr('nested', v); }
 }
 
 customElements.define('glk-card', GlkCard);

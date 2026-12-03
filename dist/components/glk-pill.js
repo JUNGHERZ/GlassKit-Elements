@@ -1,6 +1,13 @@
 import { GlkElement } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 
+// A round button for an icon, GlassKit's .glass-pill: 46px, 40px in the
+// compact density, --gl-pill-size for any other (since 1.42.0).
+//
+// Attributes: label (the button's aria-label), disabled
+// Part:       button (since 1.42.0) — the native button
+// Event:      glk-click
+
 // Handed down to the native button, which is what assistive technology reads —
 // <glk-popover> sets aria-expanded on its trigger.
 const FORWARDED_ARIA = ['aria-expanded', 'aria-haspopup', 'aria-pressed'];
@@ -14,7 +21,7 @@ class GlkPill extends GlkElement {
   static get delegatesFocus() { return true; }
 
   render() {
-    this._btn = this.createElement('button', ['glass-pill']);
+    this._btn = this.createElement('button', ['glass-pill'], { type: 'button', part: 'button' });
 
     if (this.getBoolAttr('disabled')) this._btn.disabled = true;
 

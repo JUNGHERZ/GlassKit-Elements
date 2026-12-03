@@ -12,9 +12,16 @@ import '@jungherz-de/glasskit/glasskit-styles.js';
 // menu's items are its own children across the slot: menuitem,
 // menuitemcheckbox or menuitemradio, aria-checked, aria-disabled.
 //
-// Attributes: value, type (checkbox | radio), checked, disabled, variant
+// tile (since 1.42.0) puts the icon on a tinted tile, GlassKit's
+// .glass-menu__icon--tile: a rounded square of --gl-menu-icon-tile-size
+// (26px), the icon in --gl-menu-item-tone on a tint of it, set on the item
+// or around it — a kind of item told apart at a glance. --gl-menu-icon-size
+// (18px) sizes the plain icon box.
+//
+// Attributes: value, type (checkbox | radio), checked, disabled, variant,
+//             tile
 // Slots:      default (label), icon, trailing
-// Part:       item
+// Parts:      item, icon (since 1.42.0, the icon's box)
 
 const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="5 12 10 17 19 7"/></svg>';
 const TYPES = ['checkbox', 'radio'];
@@ -39,7 +46,7 @@ sheet.replaceSync(`
 `);
 
 class GlkMenuItem extends GlkElement {
-  static get observedAttributes() { return ['type', 'checked', 'disabled', 'variant']; }
+  static get observedAttributes() { return ['type', 'checked', 'disabled', 'variant', 'tile']; }
 
   static get hostStyles() { return sheet; }
 
@@ -52,7 +59,7 @@ class GlkMenuItem extends GlkElement {
     this._row = this.createElement('div', ['glass-menu__item'], { part: 'item' });
     this._check = this.createElement('span', ['glass-menu__check']);
     this._check.innerHTML = CHECK;
-    this._icon = this.createElement('span', ['glass-menu__icon']);
+    this._icon = this.createElement('span', ['glass-menu__icon'], { part: 'icon' });
     this._iconSlot = this.createElement('slot', [], { name: 'icon' });
     this._icon.appendChild(this._iconSlot);
     const label = this.createElement('span', ['glass-menu__label']);
@@ -96,6 +103,7 @@ class GlkMenuItem extends GlkElement {
     this._row.classList.toggle('is-checked', checkable && this.checked);
     this._row.classList.toggle('is-disabled', this.disabled);
     this._row.classList.toggle('glass-menu__item--danger', this.getAttribute('variant') === 'danger');
+    this._icon.classList.toggle('glass-menu__icon--tile', this.tile);
   }
 
   /** Called by the menu: whether any of its items is checkable. */
@@ -121,6 +129,9 @@ class GlkMenuItem extends GlkElement {
 
   get disabled() { return this.getBoolAttr('disabled'); }
   set disabled(v) { this.setBoolAttr('disabled', v); }
+
+  get tile() { return this.getBoolAttr('tile'); }
+  set tile(v) { this.setBoolAttr('tile', v); }
 }
 
 customElements.define('glk-menu-item', GlkMenuItem);

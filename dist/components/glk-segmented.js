@@ -29,7 +29,10 @@ import '@jungherz-de/glasskit/glasskit-styles.js';
 //             GlassKit's .glass-segmented__icon--color; an option's
 //             iconStyle overrides it for that option), tooltip-placement
 //             (since 1.39.0: top, the default, bottom, start or end — where
-//             the options' tooltips open)
+//             the options' tooltips open), size (since 1.42.0: "sm", a row
+//             of about 32px beside small buttons, the icon-only options
+//             26px square — GlassKit's .glass-segmented--sm; the compact
+//             density gives every row that size)
 //
 // Tooltips (since 1.39.0): an option of an icon-only row shows its label in
 // a tooltip, as <glk-tooltip> does — on hover after a moment, at once on
@@ -39,7 +42,7 @@ import '@jungherz-de/glasskit/glasskit-styles.js';
 // and the button's aria-description; in a row with labels an option with a
 // hint shows the hint alone.
 // Properties: value, options (array or JSON text), full, overflow, label,
-//             disabled, droplet, iconOnly, iconStyle
+//             disabled, droplet, iconOnly, iconStyle, size
 // Slots:      icon-<value> (since 1.28.0) — the icon of the option with that
 //             value: an <svg>, a font icon, an <img>. It sits in GlassKit's
 //             .glass-segmented__icon before the label and takes the option's
@@ -84,7 +87,7 @@ function badgeText(badge) {
 }
 
 class GlkSegmented extends GlkFormElement {
-  static get observedAttributes() { return ['options', 'value', 'full', 'overflow', 'label', 'droplet', 'icon-only', 'icon-style', 'tooltip-placement']; }
+  static get observedAttributes() { return ['options', 'value', 'full', 'overflow', 'label', 'droplet', 'icon-only', 'icon-style', 'tooltip-placement', 'size']; }
 
   // A row of buttons with one tab stop: delegated focus would land on the
   // first button, not the chosen one.
@@ -218,6 +221,7 @@ class GlkSegmented extends GlkFormElement {
     this._group.classList.toggle('glass-segmented--full', this.getBoolAttr('full'));
     this._group.classList.toggle('glass-segmented--droplet', this.getBoolAttr('droplet'));
     this._group.classList.toggle('glass-segmented--icons', this.iconOnly);
+    this._group.classList.toggle('glass-segmented--sm', this.size === 'sm');
     for (const mode of OVERFLOWS) this._group.classList.toggle(`glass-segmented--${mode}`, overflow === mode);
     this._reveal('instant');
   }
@@ -280,6 +284,7 @@ class GlkSegmented extends GlkFormElement {
       case 'value': this._syncValue(); break;
       case 'options': this._build(); break;
       case 'full':
+      case 'size':
       case 'overflow': this._applyLayout(); break;
       case 'droplet': this._applyLayout(); this._applyDroplet(); break;
       case 'icon-only': this._build(); this._applyLayout(); break;
@@ -323,6 +328,9 @@ class GlkSegmented extends GlkFormElement {
 
   get droplet() { return this.getBoolAttr('droplet'); }
   set droplet(v) { this.setBoolAttr('droplet', v); }
+
+  get size() { return this.getAttribute('size'); }
+  set size(v) { if (v) this.setAttribute('size', v); else this.removeAttribute('size'); }
 
   get iconOnly() { return this.getBoolAttr('icon-only'); }
   set iconOnly(v) { this.setBoolAttr('icon-only', v); }

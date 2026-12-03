@@ -6,12 +6,20 @@ import { GlkElement } from '../../base.js';
 // size="md" (since 1.33.0) makes a chip to choose with, 36px high in the
 // small text of a form — GlassKit's .glass-badge--md; interactive, it takes
 // taps on 44px. Part badge (since 1.33.0): the span, or the button.
+//
+// tone (since 1.42.0) tints the badge in a colour of the page's choosing,
+// for the values of a choice that are no states — shifts, kinds, teams:
+// GlassKit's .glass-badge--tone, coloured by --gl-badge-tone, which the
+// page sets on the element or around it. A colour as the attribute's value,
+// tone="#2f7cf6" or tone="teal", sets it on the badge itself. The text is a
+// third of the tone in the theme's text colour, so any tone reads 4.5:1 in
+// both themes. Over a variant, the tone wins.
 const VARIANTS = ['primary', 'success', 'warning', 'error'];
 
 class GlkBadge extends GlkElement {
   static get displayInline() { return true; }
   static get observedAttributes() {
-    return ['variant', 'interactive', 'selected', 'size'];
+    return ['variant', 'interactive', 'selected', 'size', 'tone'];
   }
 
   render() {
@@ -33,6 +41,7 @@ class GlkBadge extends GlkElement {
       el.setAttribute('aria-pressed', String(this.getBoolAttr('selected')));
     }
     el.appendChild(this._slot);
+    this._applyTone(el);
 
     if (this._badge) {
       this._badge.removeEventListener('click', this._onClick);
@@ -71,12 +80,27 @@ class GlkBadge extends GlkElement {
       case 'variant':
       case 'selected':
       case 'size':
+      case 'tone':
         this._badge.className = this._computeClasses().join(' ');
+        this._applyTone(this._badge);
         if (this._badge.tagName === 'BUTTON') {
           this._badge.setAttribute('aria-pressed', String(this.getBoolAttr('selected')));
         }
         break;
     }
+  }
+
+  /** A colour in tone="…" becomes --gl-badge-tone on the badge; without one it comes from around. */
+  _applyTone(el) {
+    const tone = (this.getAttribute('tone') || '').trim();
+    if (tone && CSS.supports('color', tone)) el.style.setProperty('--gl-badge-tone', tone);
+    else el.style.removeProperty('--gl-badge-tone');
+  }
+
+  get tone() { return this.getAttribute('tone'); }
+  set tone(v) {
+    if (v === null || v === false || v === undefined) this.removeAttribute('tone');
+    else this.setAttribute('tone', v === true ? '' : String(v));
   }
 
   _computeClasses() {
@@ -86,6 +110,7 @@ class GlkBadge extends GlkElement {
       classes.push(`glass-badge--${variant}`);
     }
     if (this.getAttribute('size') === 'md') classes.push('glass-badge--md');
+    if (this.hasAttribute('tone')) classes.push('glass-badge--tone');
     if (this.getBoolAttr('interactive')) classes.push('glass-badge--interactive');
     if (this.getBoolAttr('selected')) classes.push('glass-badge--selected');
     return classes;

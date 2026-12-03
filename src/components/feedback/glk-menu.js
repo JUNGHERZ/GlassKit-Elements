@@ -26,7 +26,15 @@ import { openPanel, focusTarget } from '../../overlay.js';
 // of its group unchecked), and both leave the menu open. Cancelled, nothing
 // changes.
 //
-// Attributes: open, placement (bottom | top | start | end)
+// columns (since 1.42.0) lays the items out in that many columns —
+// GlassKit's .glass-menu--columns, as wide as --gl-menu-max-width (640px)
+// allows: the items of each group flow into the columns, the group's label
+// and the separators span them, and a window up to 480px wide gets one
+// column again. The arrow keys follow the layout there: Down and Up within
+// a column, on into the next or the previous one at its end; Left and
+// Right across a row. Home, End and typing keep the order of the items.
+//
+// Attributes: open, placement (bottom | top | start | end), columns
 // Slots:      trigger, default (items)
 // Events:     glk-select, glk-open, glk-close
 // Part:       menu
@@ -35,14 +43,46 @@ import { openPanel, focusTarget } from '../../overlay.js';
 const PLACEMENTS = ['bottom', 'top', 'start', 'end'];
 const ITEM = 'glk-menu-item';
 
+// A group and a separator span the columns; the group lays its items out
+// in them itself (see <glk-menu-group>).
+const columnsSheet = new CSSStyleSheet();
+columnsSheet.replaceSync(`
+  .glass-menu--columns ::slotted(glk-menu-group),
+  .glass-menu--columns ::slotted(glk-menu-separator) { grid-column: 1 / -1; }
+`);
+
+/** The items in columns, each column from top to bottom, the columns in reading order. */
+function columnsOf(items, rtl) {
+  const placed = items.map(item => ({ item, r: item.getBoundingClientRect() }));
+  const columns = [];
+  for (const p of [...placed].sort((a, b) => a.r.left - b.r.left)) {
+    const column = columns.find(c => Math.abs(c.left - p.r.left) < 4);
+    if (column) column.cells.push(p); else columns.push({ left: p.r.left, cells: [p] });
+  }
+  if (rtl) columns.reverse();
+  for (const column of columns) column.cells.sort((a, b) => a.r.top - b.r.top);
+  return columns;
+}
+
 class GlkMenu extends GlkElement {
-  static get observedAttributes() { return ['open', 'placement']; }
+  static get observedAttributes() { return ['open', 'placement', 'columns']; }
+
+  static get hostStyles() { return columnsSheet; }
 
   render() {
     this._triggerSlot = this.createElement('slot', [], { name: 'trigger' });
     this._panel = this.createElement('div', ['glass-menu'], { part: 'menu', role: 'menu', popover: 'manual' });
     this._panel.appendChild(document.createElement('slot'));
     this._wrapper.append(this._triggerSlot, this._panel);
+    this._applyColumns();
+  }
+
+  /** columns="2" and more: GlassKit's grid of columns, the number in --gl-menu-columns. */
+  _applyColumns() {
+    const n = this.columns;
+    this._panel.classList.toggle('glass-menu--columns', n > 1);
+    if (n > 1) this._panel.style.setProperty('--gl-menu-columns', String(n));
+    else this._panel.style.removeProperty('--gl-menu-columns');
   }
 
   get _trigger() { return this._triggerSlot?.assignedElements()[0] ?? null; }
@@ -136,6 +176,8 @@ class GlkMenu extends GlkElement {
     } else if (name === 'placement' && this._handle) {
       this._hide();
       this._open(null);
+    } else if (name === 'columns') {
+      this._applyColumns();
     }
   }
 
@@ -217,6 +259,12 @@ class GlkMenu extends GlkElement {
     const items = this._items();
     const current = items.indexOf(this._focused());
     const go = (i) => { e.preventDefault(); items[(i + items.length) % items.length]?.focus(); };
+    if (this.columns > 1 && current >= 0 && e.key.startsWith('Arrow')) {
+      const target = this._spatial(items, items[current], e.key);
+      e.preventDefault();
+      target?.focus();
+      return;
+    }
     switch (e.key) {
       case 'ArrowDown': go(current + 1); break;
       case 'ArrowUp': go(current < 0 ? -1 : current - 1); break;
@@ -239,6 +287,39 @@ class GlkMenu extends GlkElement {
     }
   }
 
+  /**
+   * The item an arrow key leads to in columns: Down and Up within the
+   * column, at its end on into the next column (the first one after the
+   * last), Left and Right to the nearest item of the same row — none at the
+   * row's edge.
+   */
+  _spatial(items, from, key) {
+    const columns = columnsOf(items, getComputedStyle(this._panel).direction === 'rtl');
+    const ci = columns.findIndex(c => c.cells.some(cell => cell.item === from));
+    const column = columns[ci], ri = column.cells.findIndex(cell => cell.item === from);
+    if (key === 'ArrowDown') {
+      if (ri < column.cells.length - 1) return column.cells[ri + 1].item;
+      return columns[(ci + 1) % columns.length].cells[0].item;
+    }
+    if (key === 'ArrowUp') {
+      if (ri > 0) return column.cells[ri - 1].item;
+      const prev = columns[(ci - 1 + columns.length) % columns.length].cells;
+      return prev[prev.length - 1].item;
+    }
+    if (key === 'ArrowLeft' || key === 'ArrowRight') {
+      const r = column.cells[ri].r, mid = (r.top + r.bottom) / 2;
+      const side = key === 'ArrowRight' ? 1 : -1;
+      let best = null, gap = Infinity;
+      for (const c of columns) for (const cell of c.cells) {
+        if (cell.r.top > mid || cell.r.bottom < mid) continue;
+        const d = (cell.r.left - r.left) * side;
+        if (d > 1 && d < gap) { gap = d; best = cell.item; }
+      }
+      return best;
+    }
+    return null;
+  }
+
   /** Letters typed within half a second form one search. */
   _typeahead(key, items, current) {
     clearTimeout(this._typeTimer);
@@ -258,6 +339,10 @@ class GlkMenu extends GlkElement {
 
   get placement() { return PLACEMENTS.includes(this.getAttribute('placement')) ? this.getAttribute('placement') : 'bottom'; }
   set placement(v) { if (PLACEMENTS.includes(v)) this.setAttribute('placement', v); }
+
+  /** The number of columns, 1 without the attribute. */
+  get columns() { const n = parseInt(this.getAttribute('columns'), 10); return n > 1 ? n : 1; }
+  set columns(v) { const n = parseInt(v, 10); if (n > 1) this.setAttribute('columns', String(n)); else this.removeAttribute('columns'); }
 }
 
 customElements.define('glk-menu', GlkMenu);

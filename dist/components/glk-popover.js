@@ -14,8 +14,14 @@ import '@jungherz-de/glasskit/glasskit-styles.js';
 // and closed it still widened the page by its box. Escape gives the focus
 // back to the trigger when it was inside the panel.
 //
+// The trigger's box, GlassKit's .glass-popover-anchor, goes no wider than
+// the element (since 1.42.0, in GlassKit): in a narrow row a trigger with
+// an ellipsized label stayed as wide as its text and ran under what came
+// after it.
+//
 // Attributes: open, placement (bottom | top | start | end)
 // Slots:      trigger, default (content)
+// Part:       anchor (since 1.42.0) — the box around the trigger and the panel
 // Events:     glk-open, glk-close
 // Methods:    show(), close(), toggle()
 
@@ -27,7 +33,7 @@ class GlkPopover extends GlkElement {
   }
 
   render() {
-    this._anchor = this.createElement('div', ['glass-popover-anchor']);
+    this._anchor = this.createElement('div', ['glass-popover-anchor'], { part: 'anchor' });
 
     this._triggerSlot = document.createElement('slot');
     this._triggerSlot.setAttribute('name', 'trigger');

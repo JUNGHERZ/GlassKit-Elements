@@ -3,7 +3,10 @@ import { GlkElement, forwardHostClicks, applyControlName, applyControlDescriptio
 const VARIANTS = ['primary', 'secondary', 'tertiary'];
 // size takes a height, auto, or since 1.31.0 both: "sm auto" for a small
 // button as wide as its text. Until then it took one word, and "sm auto"
-// gave no size at all. Of two heights the first counts.
+// gave no size at all. Of two heights the first counts. icon (since 1.42.0)
+// makes the button square, as wide as it is high, for an icon alone —
+// "sm icon", GlassKit's .glass-btn--icon; it follows the height tokens and
+// the compact density, and aria-label names it.
 const HEIGHTS = ['sm', 'md', 'lg'];
 
 // States that whoever owns the element sets on it — <glk-popover> sets
@@ -151,6 +154,7 @@ class GlkButton extends GlkElement {
     const height = words.find(word => HEIGHTS.includes(word));
     if (height) classes.push(`glass-btn--${height}`);
     if (words.includes('auto')) classes.push('glass-btn--auto');
+    if (words.includes('icon')) classes.push('glass-btn--icon');
     return classes;
   }
 

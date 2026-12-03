@@ -30,7 +30,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GlassKit Elements — Documentation">
   <meta name="twitter:description" content="Complete documentation for all 47 GlassKit Elements web components with live examples.">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.41/glasskit.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.42/glasskit.min.css">
   <script src="/dist/glasskit-elements.min.js"></script>
   <style>
     html { scroll-behavior: smooth; }
@@ -263,7 +263,7 @@
     <aside class="docs-sidebar">
       <div class="docs-sidebar__title">&#129482; <a href="/">GlassKit Elements</a></div>
       <div class="docs-sidebar__subtitle">Web Components for GlassKit CSS.</div>
-      <div class="docs-sidebar__version">v1.41.0 &ndash; Jungherz GmbH</div>
+      <div class="docs-sidebar__version">v1.42.0 &ndash; Jungherz GmbH</div>
 
       <div class="docs-sidebar__group">
         <div class="docs-sidebar__group-title">Basics</div>
@@ -356,7 +356,7 @@
         <h1>GlassKit Elements</h1>
         <p>Complete reference for all 47 web components &ndash; built by Jungherz GmbH. Vanilla JS, Shadow DOM, native form participation.</p>
         <div class="docs-hero__badges">
-          <span class="docs-hero__badge">v1.41.0</span>
+          <span class="docs-hero__badge">v1.42.0</span>
           <span class="docs-hero__badge">Shadow DOM</span>
           <span class="docs-hero__badge">47 Components</span>
           <span class="docs-hero__badge">Vanilla JS</span>
@@ -369,7 +369,7 @@
 
         <h3>CDN (quickest)</h3>
         <div class="docs-code"><span class="cmt">&lt;!-- 1. GlassKit CSS --&gt;</span>
-<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.41/glasskit.min.css"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.42/glasskit.min.css"</span><span class="tag">&gt;</span>
 
 <span class="cmt">&lt;!-- 2. GlassKit Elements --&gt;</span>
 <span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="val">"https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"</span><span class="tag">&gt;&lt;/script&gt;</span></div>
@@ -417,7 +417,7 @@
         <p>A project that set <code>--gl-border-focus</code> or <code>--gl-shadow-focus</code> itself keeps its own ring until it drops them. In forced colors, Windows&rsquo; high contrast mode, the browser drops <code>box-shadow</code>, and every element shows an outline in the text colour.</p>
 
         <h3>Density</h3>
-        <p>For admin screens, desktop layouts and narrow forms, <code>data-density="compact"</code> on the <code>&lt;html&gt;</code> element makes every control denser: fields and buttons 40px high instead of 52 and 56, smaller toggles, checkboxes and radios, denser list rows and modal actions. The sizes are GlassKit's density tokens (GlassKit 1.21.0), so they reach every shadow root by inheritance &mdash; a project's own values too; with <code>data-glk-defaults="off"</code> the preset comes from <code>glasskit.css</code> on the page, like every other token. The same observer mirrors the attribute onto each element's theme wrapper, so switching at runtime needs nothing else.</p>
+        <p>For admin screens, desktop layouts and narrow forms, <code>data-density="compact"</code> on the <code>&lt;html&gt;</code> element makes every control denser: fields and buttons 40px high instead of 52 and 56, smaller toggles, checkboxes and radios, denser list rows and modal actions. The sizes are GlassKit's density tokens (GlassKit 1.21.0), so they reach every shadow root by inheritance &mdash; a project's own values too; with <code>data-glk-defaults="off"</code> the preset comes from <code>glasskit.css</code> on the page, like every other token. The same observer mirrors the attribute onto each element's theme wrapper, so switching at runtime needs nothing else. Since GlassKit 1.42.0 the compact density also reaches <code>&lt;glk-pill&gt;</code> and <code>&lt;glk-theme-toggle&gt;</code>, 40&nbsp;px instead of 46 (<code>--gl-pill-size</code>), and <code>&lt;glk-segmented&gt;</code>, a row of about 32&nbsp;px as with <code>size="sm"</code>, where it kept 42 and 44&nbsp;px.</p>
         <div class="docs-code"><span class="tag">&lt;html</span> <span class="attr">data-theme</span>=<span class="val">"dark"</span> <span class="attr">data-density</span>=<span class="val">"compact"</span><span class="tag">&gt;</span>
 
 <span class="tag">&lt;script&gt;</span>
@@ -521,7 +521,19 @@ addEventListener(<span class="val">'afterprint'</span>, () =&gt; {
             <tr><td><code>interactive</code></td><td>Boolean</td><td>Pressable chip; enables <code>glk-click</code></td></tr>
             <tr><td><code>selected</code></td><td>Boolean</td><td>The chip that is on &mdash; deepens the badge's own color, sets <code>aria-pressed</code></td></tr>
             <tr><td><code>size</code></td><td>String</td><td><code>sm</code> (default) | <code>md</code>: a chip to choose with, 36&nbsp;px high; property <code>size</code> (since 1.33.0)</td></tr>
+            <tr><td><code>tone</code></td><td>String</td><td>A colour of the page&rsquo;s own, for values that are no states: <code>tone="#7c3aed"</code>, any CSS colour; <code>tone</code> alone takes <code>--gl-badge-tone</code> from around it. Over a <code>variant</code>, the tone wins; property <code>tone</code> (since 1.42.0)</td></tr>
           </table>
+          <p id="glk-badge-tone"><strong>A tone of the page&rsquo;s own (since 1.42.0).</strong> <code>variant</code> names states. The values of a choice &mdash; a shift that is early, late or at night, the kind of a record, a team &mdash; take <code>tone</code>: GlassKit 1.42.0&rsquo;s <code>.glass-badge--tone</code>, a tint of the colour, a stronger border, and a third of it in the theme&rsquo;s text colour as text, so any tone reads 4.5:1 in both themes, chosen or not. A colour as the value sets <code>--gl-badge-tone</code> on the badge; without one, the badge takes the token from the element around it, a cell or a column, so one rule colours them all. <code>selected</code> keeps its meaning, the chip that is on.</p>
+          <div class="docs-preview" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <glk-badge tone="#2f7cf6">Early</glk-badge>
+            <glk-badge tone="#14b8a6">Late</glk-badge>
+            <glk-badge tone="#7c3aed">Night</glk-badge>
+            <glk-badge tone="#7c3aed" interactive selected>Night, chosen</glk-badge>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;glk-badge</span> <span class="attr">tone</span>=<span class="val">"#7c3aed"</span><span class="tag">&gt;</span>Night<span class="tag">&lt;/glk-badge&gt;</span>
+
+<span class="cmt">&lt;!-- or the token from around it --&gt;</span>
+<span class="tag">&lt;td</span> <span class="attr">style</span>=<span class="val">"--gl-badge-tone: #7c3aed"</span><span class="tag">&gt;&lt;glk-badge</span> <span class="attr">tone</span><span class="tag">&gt;</span>Night<span class="tag">&lt;/glk-badge&gt;&lt;/td&gt;</span></div>
           <p><strong>Events:</strong> <code>glk-click</code> when <code>interactive</code> is set. <strong>Part:</strong> <code>badge</code> &mdash; the <code>&lt;span&gt;</code>, or the <code>&lt;button&gt;</code> with <code>interactive</code> (since 1.33.0).</p>
           <p><strong>Choice chips (since 1.33.0).</strong> A badge is 25 to 26&nbsp;px high, right for a status or a filter above a list. A chip that answers a question in a form &mdash; one sector of several in a sign-up, say &mdash; takes <code>size="md"</code>: 36&nbsp;px high, in the small text of a form, its label centred. Interactive, it takes taps on 44&nbsp;px, 4&nbsp;px above and below its edges, the target every control keeps. GlassKit&rsquo;s <code>.glass-badge--md</code> draws it; <code>--gl-badge-md-height</code> sets another height. Try the row:</p>
           <div class="docs-preview" style="display:flex;gap:8px;flex-wrap:wrap;" id="glk-badge-md-chips">
@@ -572,7 +584,15 @@ addEventListener(<span class="val">'afterprint'</span>, () =&gt; {
             <tr><th>Attribute</th><th>Type</th><th>Description</th></tr>
             <tr><td><code>glow</code></td><td>Boolean</td><td>Adds gradient glow effect</td></tr>
             <tr><td><code>fill</code></td><td>Boolean</td><td>Stretches the card to the full height of its grid or flex cell and makes it a flex column, so <code>margin-top: auto</code> pushes a footer down (since 1.8.0). The card yields to its cell: content that cannot wrap, like a nowrap list subtitle, is truncated instead of widening the card (since 1.15.2)</td></tr>
+            <tr><td><code>nested</code></td><td>Boolean</td><td>The card lies on glass the element cannot see: a pane of the page&rsquo;s own glass (since 1.42.0)</td></tr>
           </table>
+          <p id="glk-card-glass"><strong>Controls on glass (since 1.42.0).</strong> Each glass surface adds white over what lies below it, and in dark mode the controls on a card on a card fell to 2.0 to 2.7:1. GlassKit 1.42.0 gives the controls on a card the values a modal and a sheet give them, and glass on glass deeper ones. A <code>&lt;glk-card&gt;</code> finds the glass around it itself: in another <code>&lt;glk-card&gt;</code>, a <code>&lt;glk-modal&gt;</code> or a <code>&lt;glk-sheet&gt;</code>, or in an element with <code>.glass-card</code>, <code>.glass-modal</code> or <code>.glass-sheet</code>, through slots and shadow roots, it takes GlassKit&rsquo;s <code>.glass-card--nested</code>. It looks on every connect. A card whose pane is glass of another kind takes <code>nested</code>. The controls of GlassKit Elements on it &mdash; <code>&lt;glk-segmented&gt;</code>, a tertiary <code>&lt;glk-button&gt;</code>, <code>&lt;glk-badge&gt;</code> &mdash; follow on their own.</p>
+          <div class="docs-code"><span class="tag">&lt;glk-card&gt;</span>
+  <span class="tag">&lt;glk-card&gt;</span>…<span class="tag">&lt;/glk-card&gt;</span>                <span class="cmt">&lt;!-- nested by itself --&gt;</span>
+<span class="tag">&lt;/glk-card&gt;</span>
+<span class="tag">&lt;section</span> <span class="attr">class</span>=<span class="val">"pane"</span><span class="tag">&gt;</span>                  <span class="cmt">&lt;!-- glass of the page's own --&gt;</span>
+  <span class="tag">&lt;glk-card</span> <span class="attr">nested</span><span class="tag">&gt;</span>…<span class="tag">&lt;/glk-card&gt;</span>
+<span class="tag">&lt;/section&gt;</span></div>
         </div>
 
         <div class="docs-component" id="glk-divider">
@@ -622,7 +642,7 @@ addEventListener(<span class="val">'afterprint'</span>, () =&gt; {
           <table class="docs-table">
             <tr><th>Attribute</th><th>Type</th><th>Values</th></tr>
             <tr><td><code>variant</code></td><td>String</td><td><code>primary</code> | <code>secondary</code> | <code>tertiary</code></td></tr>
-            <tr><td><code>size</code></td><td>String</td><td><code>sm</code> | <code>md</code> | <code>lg</code> | <code>auto</code>, or a height and <code>auto</code> together: <code>sm auto</code>, a small button as wide as its text (since 1.31.0)</td></tr>
+            <tr><td><code>size</code></td><td>String</td><td><code>sm</code> | <code>md</code> | <code>lg</code> | <code>auto</code>, or a height and <code>auto</code> together: <code>sm auto</code>, a small button as wide as its text (since 1.31.0). <code>icon</code> makes it square, for an icon alone: <code>sm icon</code> (since 1.42.0)</td></tr>
             <tr><td><code>disabled</code></td><td>Boolean</td><td>Disables the button</td></tr>
             <tr><td><code>type</code></td><td>String</td><td><code>button</code> | <code>submit</code> | <code>reset</code> &mdash; submit and reset act on the element&rsquo;s form (since 1.20.0)</td></tr>
             <tr><td><code>aria-label</code>, <code>aria-labelledby</code>, <code>aria-describedby</code></td><td>String</td><td>Name and describe the native button from the host instead of its content (since 1.36.0)</td></tr>
@@ -632,12 +652,19 @@ addEventListener(<span class="val">'afterprint'</span>, () =&gt; {
           <p><code>type="submit"</code> submits the form the element sits in, <code>type="reset"</code> resets it &mdash; once the click has finished bubbling, so a listener that calls <code>preventDefault()</code> on the click stops it, as on a native button. A form with invalid fields does not submit and shows the browser&rsquo;s message. The submit event names the element as its <code>submitter</code>; <code>.form</code> is its form, and <code>element.click()</code> acts like a click. <code>aria-expanded</code>, <code>aria-haspopup</code> and <code>aria-pressed</code> set on the element are handed on to the native button inside, which is what screen readers read (since 1.20.0). Since 1.36.0 <code>aria-label</code> and <code>aria-labelledby</code> name it too &mdash; an icon alone, or &ldquo;Restore&rdquo; that should say &ldquo;Restore Info page 55&rdquo; &mdash;, and <code>aria-describedby</code> describes it. <code>aria-labelledby</code> and <code>aria-describedby</code> point at elements of the page through element reflection, as on <a href="#glk-toggle-name"><code>&lt;glk-toggle&gt;</code></a>. Before, they stayed on the element, which has no role, and named nothing.</p>
           <div class="docs-code"><span class="tag">&lt;glk-button</span> <span class="attr">variant</span>=<span class="val">"tertiary"</span> <span class="attr">aria-label</span>=<span class="val">"Close"</span><span class="tag">&gt;&lt;svg</span> <span class="attr">aria-hidden</span>=<span class="val">"true"</span><span class="tag">&gt;</span>…<span class="tag">&lt;/svg&gt;&lt;/glk-button&gt;</span>
 <span class="tag">&lt;glk-button</span> <span class="attr">aria-label</span>=<span class="val">"Restore Info page 55"</span><span class="tag">&gt;</span>Restore<span class="tag">&lt;/glk-button&gt;</span></div>
+          <p id="glk-button-icon"><strong>Square, for an icon alone (since 1.42.0).</strong> <code>size="icon"</code>, with a height as <code>sm icon</code>, makes the button as wide as it is high: 56, 44 or 64&nbsp;px, and 40, 32 or 48&nbsp;px in the compact density, beside the buttons with text in a toolbar. <code>aria-label</code> names it; a <code>&lt;glk-tooltip as-label&gt;</code> can do the same and show it.</p>
+          <div class="docs-preview" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <glk-button variant="tertiary" size="sm icon" aria-label="Filter"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></glk-button>
+            <glk-button variant="tertiary" size="sm icon" aria-label="Sort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg></glk-button>
+            <glk-button variant="secondary" size="sm auto">Export</glk-button>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;glk-button</span> <span class="attr">variant</span>=<span class="val">"tertiary"</span> <span class="attr">size</span>=<span class="val">"sm icon"</span> <span class="attr">aria-label</span>=<span class="val">"Filter"</span><span class="tag">&gt;&lt;svg</span> <span class="attr">aria-hidden</span>=<span class="val">"true"</span><span class="tag">&gt;</span>…<span class="tag">&lt;/svg&gt;&lt;/glk-button&gt;</span></div>
           <p><code>focus()</code> on the element focuses the button inside, and so does <code>autofocus</code> (since 1.33.2; before, the element could not take the focus from outside). <code>&lt;glk-pill&gt;</code>, <code>&lt;glk-tab-item&gt;</code> and <code>&lt;glk-tab-accessory&gt;</code> do the same. Elements with more than one control hand <code>focus()</code> to the one Tab reaches: <code>&lt;glk-segmented&gt;</code> the chosen option, <code>&lt;glk-calendar&gt;</code> and <code>&lt;glk-date-strip&gt;</code> the day that is the tab stop, <code>&lt;glk-image-picker&gt;</code> its choose button, <code>&lt;glk-accordion-item&gt;</code> its trigger, an interactive or sortable <code>&lt;glk-list-item&gt;</code> its row and an interactive <code>&lt;glk-badge&gt;</code> its button.</p>
         </div>
 
         <div class="docs-component" id="glk-pill">
           <h3><code>&lt;glk-pill&gt;</code></h3>
-          <p>Small circular icon button (46x46px).</p>
+          <p>Small circular icon button: 46&nbsp;px, 40&nbsp;px in the compact density, and <code>--gl-pill-size</code> for any other size (since 1.42.0).</p>
           <div class="docs-code"><span class="tag">&lt;glk-pill</span> <span class="attr">label</span>=<span class="val">"Menu"</span><span class="tag">&gt;</span>
   <span class="tag">&lt;svg</span> <span class="attr">viewBox</span>=<span class="val">"0 0 24 24"</span><span class="tag">&gt;</span>...<span class="tag">&lt;/svg&gt;</span>
 <span class="tag">&lt;/glk-pill&gt;</span></div>
@@ -647,6 +674,7 @@ addEventListener(<span class="val">'afterprint'</span>, () =&gt; {
             <tr><td><code>disabled</code></td><td>Boolean</td><td>Disables the button</td></tr>
           </table>
           <p><code>aria-expanded</code>, <code>aria-haspopup</code> and <code>aria-pressed</code> are handed on to the native button inside (since 1.20.0) &mdash; <code>&lt;glk-popover&gt;</code> sets <code>aria-expanded</code> on its trigger.</p>
+          <p><strong>Part:</strong> <code>button</code>, the native button inside (since 1.42.0). A toolbar of 36&nbsp;px buttons sets <code>--gl-pill-size: 36px</code> on the pill or around it.</p>
         </div>
 
         <div class="docs-component" id="glk-theme-toggle">
@@ -757,6 +785,34 @@ addEventListener(<span class="val">'afterprint'</span>, () =&gt; {
           <div class="docs-preview"><glk-textarea label="Meta description" maxlength="145" rows="3" counter value="Opening hours, the team and the way to the shelter."></glk-textarea></div>
           <div class="docs-code"><span class="tag">&lt;glk-textarea</span> <span class="attr">label</span>=<span class="val">"Meta description"</span> <span class="attr">maxlength</span>=<span class="val">"145"</span> <span class="attr">counter</span><span class="tag">&gt;&lt;/glk-textarea&gt;</span>
 <span class="tag">&lt;glk-input</span> <span class="attr">label</span>=<span class="val">"Meta title"</span> <span class="attr">maxlength</span>=<span class="val">"58"</span> <span class="attr">counter</span><span class="tag">&gt;&lt;/glk-input&gt;</span></div>
+          <p id="glk-textarea-actions"><strong>Actions and a hint</strong> (since 1.42.0): for a prompt or a message field. <code>slot="actions"</code> lies inside the field&rsquo;s box, at its bottom end corner &mdash; a send button &mdash;, on GlassKit&rsquo;s <code>.glass-textarea-wrap</code>. The field keeps the height of the actions free at its bottom, measured, so the text never runs under them, and only what can be used takes the pointer: a click beside the button lands in the field. While the field is disabled or read-only, the slotted controls are disabled too, and enabled again after. <code>slot="hint"</code>, or the <code>hint</code> attribute for plain text, is a line below the field, a hint or a few phrases to insert, and describes the field as the counter does. To send, a page listens to the button&rsquo;s <code>glk-click</code> and to Ctrl+Enter and Cmd+Enter with a <code>keydown</code> listener of its own, as below: <code>glk-change</code> reports a value that is done, on those keys and also on leaving the field, and a click on the button leaves it. A value the page sets, such as the empty field after sending, is the new start, so the same text typed again is reported again. <strong>Parts:</strong> <code>field</code> (the text area), <code>box</code> (the field with its actions), <code>actions</code>, <code>hint</code>.</p>
+          <div class="docs-preview"><glk-textarea id="docs-prompt" label="Prompt" label-hidden placeholder="Ask anything&hellip;" rows="3" hint="Ctrl+Enter sends"><glk-button slot="actions" variant="primary" size="sm icon" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></glk-button></glk-textarea><span data-docs-prompt-out style="display:block;margin-top:8px;opacity:.75;font-size:13px">waiting for a message&hellip;</span></div>
+          <div class="docs-code"><span class="tag">&lt;glk-textarea</span> <span class="attr">label</span>=<span class="val">"Prompt"</span> <span class="attr">label-hidden</span> <span class="attr">rows</span>=<span class="val">"3"</span> <span class="attr">hint</span>=<span class="val">"Ctrl+Enter sends"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;glk-button</span> <span class="attr">slot</span>=<span class="val">"actions"</span> <span class="attr">variant</span>=<span class="val">"primary"</span> <span class="attr">size</span>=<span class="val">"sm icon"</span> <span class="attr">aria-label</span>=<span class="val">"Send"</span><span class="tag">&gt;</span>…<span class="tag">&lt;/glk-button&gt;</span>
+<span class="tag">&lt;/glk-textarea&gt;</span>
+
+<span class="cmt">// Sent from the button and from Ctrl+Enter or Cmd+Enter</span>
+<span class="tag">const</span> field = document.querySelector(<span class="val">'glk-textarea'</span>);
+<span class="tag">function</span> send() {
+  <span class="tag">if</span> (!field.value.trim()) <span class="tag">return</span>;
+  post(field.value);
+  field.value = <span class="val">''</span>;   <span class="cmt">// the new start: the same text typed again is reported again</span>
+}
+field.querySelector(<span class="val">'glk-button'</span>).addEventListener(<span class="val">'glk-click'</span>, send);
+field.addEventListener(<span class="val">'keydown'</span>, (event) =&gt; {
+  <span class="tag">if</span> (event.key === <span class="val">'Enter'</span> &amp;&amp; (event.ctrlKey || event.metaKey) &amp;&amp; !event.isComposing) {
+    event.preventDefault();
+    send();
+  }
+});</div>
+          <script>
+            (() => { const field = document.getElementById('docs-prompt'), out = document.querySelector('[data-docs-prompt-out]');
+              // Sent from the button and from Ctrl+Enter or Cmd+Enter: glk-change comes on leaving the field too.
+              const send = () => { const text = field.value.trim(); if (!text) return; out.textContent = `sent: ${text}`; field.value = ''; };
+              field.querySelector('glk-button').addEventListener('glk-click', send);
+              field.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); send(); } });
+            })();
+          </script>
         </div>
 
         <div class="docs-component" id="glk-select">
@@ -894,6 +950,7 @@ addEventListener(<span class="val">'afterprint'</span>, () =&gt; {
             <tr><td><code>disabled</code></td><td>Boolean</td><td>The whole row (since 1.22.3); a <code>&lt;fieldset disabled&gt;</code> around it disables it too</td></tr>
             <tr><td><code>droplet</code></td><td>Boolean</td><td>The chosen option sits on a drop of glass that glides to the next one and can be dragged (since 1.27.0)</td></tr>
             <tr><td><code>icon-only</code></td><td>Boolean</td><td>The options show their icons alone, square; each label becomes the button&rsquo;s <code>aria-label</code> and <code>title</code> (since 1.28.0; property <code>iconOnly</code>)</td></tr>
+            <tr><td><code>size</code></td><td>String</td><td><code>sm</code>: a row of about 32&nbsp;px beside small buttons, icon-only options 26&nbsp;px square &mdash; GlassKit&rsquo;s <code>.glass-segmented--sm</code>; the compact density gives every row that size (since 1.42.0)</td></tr>
           </table>
           <p><strong>Events:</strong> <code>glk-change</code> <code>{ value }</code> — only on a change made by the user. <strong>Slots:</strong> <code>icon-&lt;value&gt;</code> (since 1.28.0). <strong>Parts:</strong> <code>group</code>, <code>item</code> (each option) and <code>badge</code> (its count), the last two since 1.31.0.</p>
           <p><strong>Droplet (since 1.27.0).</strong> <code>droplet</code> gives the chosen option the drop of the tab bar: it runs to a new option, stretches on the way and settles, the text it passes lights up, and a finger can drag it. A drag that ends on an option selects it like a tap &mdash; <code>value</code>, <code>glk-change</code> and the form value follow; disabled options are skipped. With <code>overflow="scroll"</code> a swipe still scrolls the row: only the drop itself is dragged, and the row scrolls along at its edges. Recommended wherever a segmented control is used:</p>
@@ -950,6 +1007,13 @@ glk-segmented::part(badge) { letter-spacing: 0.02em; }</div>
             <glk-segmented icon-only tooltip-placement="bottom" label="Where the editor opens" value="col" options='[{"value":"col","label":"In the column","hint":"The preview stays on the right"},{"value":"preview","label":"Instead of the preview","hint":"A wider editor, the fields stay in the middle"},{"value":"full","label":"Full width"}]'><svg slot="icon-col" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="15" y1="4" x2="15" y2="20"/></svg><svg slot="icon-preview" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg><svg slot="icon-full" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/></svg></glk-segmented>
           </div>
           <div class="docs-code"><span class="tag">&lt;glk-segmented</span> <span class="attr">icon-only</span> <span class="attr">tooltip-placement</span>=<span class="val">"bottom"</span> <span class="attr">options</span>=<span class="val">'[{"value":"preview","label":"…","hint":"…"}, …]'</span><span class="tag">&gt;</span>…<span class="tag">&lt;/glk-segmented&gt;</span></div>
+          <p id="glk-segmented-size"><strong>Small, for toolbars</strong> (since 1.42.0): <code>size="sm"</code> makes the row about 32&nbsp;px high, beside small buttons in the head of a pane &mdash; a view switch, a preview switch of icons alone, whose options are 26&nbsp;px square. In the compact density every row has that size. GlassKit&rsquo;s <code>--gl-segmented-padding</code>, <code>--gl-segmented-item-padding</code> and <code>--gl-segmented-icon-item-size</code> set another.</p>
+          <div class="docs-preview" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <glk-segmented size="sm" label="View" value="table" options='[{"value":"table","label":"Table"},{"value":"tiles","label":"Tiles"},{"value":"board","label":"Board"}]'></glk-segmented>
+            <glk-segmented size="sm" icon-only tooltip-placement="bottom" label="Preview" value="phone" options='[{"value":"phone","label":"Phone"},{"value":"tablet","label":"Tablet"}]'><svg slot="icon-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg><svg slot="icon-tablet" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg></glk-segmented>
+            <glk-button variant="tertiary" size="sm auto">Export</glk-button>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;glk-segmented</span> <span class="attr">size</span>=<span class="val">"sm"</span> <span class="attr">label</span>=<span class="val">"View"</span> <span class="attr">options</span>=<span class="val">'[…]'</span><span class="tag">&gt;&lt;/glk-segmented&gt;</span></div>
         </div>
         <div class="docs-component" id="glk-calendar">
           <h3><code>&lt;glk-calendar&gt;</code></h3>
@@ -1512,7 +1576,8 @@ document.querySelector(<span class="val">'glk-popover'</span>).toggle();</div>
             <tr><td><em>(default)</em></td><td>Floating content shown while open</td></tr>
           </table>
           <p><strong>Events:</strong> <code>glk-open</code>, <code>glk-close</code>. Since 1.35.0 <code>glk-open</code>, <code>glk-close</code> and <code>glk-closed</code> stay at the element: they do not bubble, as the native <code>close</code> and <code>toggle</code> do not, so a container around it no longer takes them for its own. Listen on the element itself. Escape closes the popover and is marked as handled (<code>preventDefault()</code>, since 1.35.0): a sheet or a modal around it stays open, and a container can tell from <code>defaultPrevented</code> that the popover took the key.</p>
-          <p><strong>Methods:</strong> <code>.show()</code>, <code>.close()</code>, <code>.toggle()</code></p>
+          <p><strong>Methods:</strong> <code>.show()</code>, <code>.close()</code>, <code>.toggle()</code> &nbsp; <strong>Part:</strong> <code>anchor</code>, the box around the trigger and the panel (since 1.42.0)</p>
+          <p id="glk-popover-narrow">In a narrow row the popover gives its trigger no more room than it has itself (since 1.42.0, GlassKit&rsquo;s <code>.glass-popover-anchor</code>): a trigger with a one-line label that ends in an ellipsis kept the width of its text and ran under what came after it.</p>
           <p><strong>Heads-up:</strong> the method is deliberately called <code>.toggle()</code> — not <code>.togglePopover()</code>, which collides with the native <code>HTMLElement.togglePopover()</code> API.</p>
           <p>The trigger tells whether the popover is open: it gets <code>aria-expanded</code>, also after it is swapped (since 1.20.0). <code>&lt;glk-button&gt;</code> and <code>&lt;glk-pill&gt;</code> hand it on to their native button.</p>
           <p><strong>Top layer (since 1.32.0).</strong> The panel opens in the top layer (the popover API), <code>position: fixed</code> there, so it sits right on a scrolled page too, and is placed by script: next to the trigger on the side <code>placement</code> asks for, flipped to the other side where the viewport leaves no room, shifted along it to stay inside, and kept there while the page scrolls. Before, it hung absolutely below the trigger: an <code>overflow: hidden</code> around it cut it off, at the screen&rsquo;s edges it left the screen, and closed it still widened the page by its box. Escape gives the focus back to the trigger when it was inside the panel. For a list of actions, <code>&lt;glk-menu&gt;</code> brings the keyboard of a menu; the popover stays for free content.</p>
@@ -1595,16 +1660,52 @@ menu.addEventListener(<span class="val">'glk-select'</span>, (event) =&gt; {
             <tr><th>Attribute</th><th>Component</th><th>Description</th></tr>
             <tr><td><code>open</code></td><td>glk-menu</td><td>Open; also a property</td></tr>
             <tr><td><code>placement</code></td><td>glk-menu</td><td><code>bottom</code> (default) and <code>start</code>: below the button, aligned at its start edge; <code>end</code>: aligned at its end edge; <code>top</code>: above it &mdash; flipped and shifted to stay in the viewport</td></tr>
+            <tr><td><code>columns</code></td><td>glk-menu</td><td>Since 1.42.0: <code>2</code> or more lays the items out in that many columns, see <a href="#glk-menu-columns">below</a>; also a property</td></tr>
             <tr><td><code>value</code></td><td>glk-menu-item</td><td>What <code>glk-select</code> reports; the label when missing</td></tr>
             <tr><td><code>type</code></td><td>glk-menu-item</td><td><code>checkbox</code> | <code>radio</code> &mdash; checkable, with a check mark; a radio item checks one of its group (<code>&lt;glk-menu-group&gt;</code>, else the menu)</td></tr>
             <tr><td><code>checked</code></td><td>glk-menu-item</td><td>Checked, for <code>type</code></td></tr>
             <tr><td><code>disabled</code></td><td>glk-menu-item</td><td>Keeps its place in the arrow path and is announced as unavailable, but cannot be chosen</td></tr>
             <tr><td><code>variant</code></td><td>glk-menu-item</td><td><code>danger</code> &mdash; the error colour, for a destructive action</td></tr>
+            <tr><td><code>tile</code></td><td>glk-menu-item</td><td>Since 1.42.0: the icon on a tinted tile, in <code>--gl-menu-item-tone</code></td></tr>
             <tr><td><code>label</code></td><td>glk-menu-group</td><td>Shown above its items, and the group&rsquo;s name</td></tr>
           </table>
-          <p><strong>Keyboard:</strong> one tab stop. On the button, Enter, Space and Down open the menu at its first item, Up at its last. In the menu, Down and Up move and wrap, Home and End go to the ends, typed letters jump to the next item that starts with them, Enter and Space choose, Escape closes and gives the focus back to the button &mdash; a dialog around it stays open &mdash;, Tab closes and moves on. A pointer that hovers an item moves the focus to it; a click outside closes. Since 1.36.0 Escape also closes an open menu while the focus is elsewhere &mdash; opened by a click, Safari leaves the focus off the button &mdash;, and marks the key as handled.</p>
-          <p><strong>Events:</strong> <code>glk-select</code> <code>{ item, value, checked }</code>, cancelable and before anything happens: an item closes the menu and gives the focus back to the button; a checkbox item toggles and a radio item is checked, the others of its group unchecked, and both leave the menu open. Cancelled, nothing changes. <code>glk-open</code>, <code>glk-close</code>. <strong>Methods:</strong> <code>show()</code>, <code>close()</code> &mdash; <code>close({ focus: true })</code> gives the focus back to the button &mdash;, <code>toggle()</code>. <strong>Slots:</strong> <code>trigger</code>, default (the items); on <code>&lt;glk-menu-item&gt;</code> default (the label), <code>icon</code>, <code>trailing</code> (a hint such as a shortcut). <strong>Parts:</strong> <code>menu</code> on the menu, <code>item</code> on each item. Since 1.35.0 the menu&rsquo;s <code>glk-open</code> and <code>glk-close</code> stay at the element and do not bubble; <code>glk-select</code> still does.</p>
+          <p><strong>Keyboard:</strong> one tab stop. On the button, Enter, Space and Down open the menu at its first item, Up at its last. In the menu, Down and Up move and wrap, Home and End go to the ends, typed letters jump to the next item that starts with them, Enter and Space choose, Escape closes and gives the focus back to the button &mdash; a dialog around it stays open &mdash;, Tab closes and moves on. A pointer that hovers an item moves the focus to it; a click outside closes. Since 1.36.0 Escape also closes an open menu while the focus is elsewhere &mdash; opened by a click, Safari leaves the focus off the button &mdash;, and marks the key as handled. Since 1.42.0 the arrow keys follow the layout of a menu with <a href="#glk-menu-columns">columns</a>.</p>
+          <p><strong>Events:</strong> <code>glk-select</code> <code>{ item, value, checked }</code>, cancelable and before anything happens: an item closes the menu and gives the focus back to the button; a checkbox item toggles and a radio item is checked, the others of its group unchecked, and both leave the menu open. Cancelled, nothing changes. <code>glk-open</code>, <code>glk-close</code>. <strong>Methods:</strong> <code>show()</code>, <code>close()</code> &mdash; <code>close({ focus: true })</code> gives the focus back to the button &mdash;, <code>toggle()</code>. <strong>Slots:</strong> <code>trigger</code>, default (the items); on <code>&lt;glk-menu-item&gt;</code> default (the label), <code>icon</code>, <code>trailing</code> (a hint such as a shortcut). <strong>Parts:</strong> <code>menu</code> on the menu, <code>item</code> on each item, <code>icon</code> on the box of its icon (since 1.42.0). Since 1.35.0 the menu&rsquo;s <code>glk-open</code> and <code>glk-close</code> stay at the element and do not bubble; <code>glk-select</code> still does.</p>
           <p>The panel lies in the top layer like the popover&rsquo;s, never cut off by an <code>overflow: hidden</code> around it, so a menu in a table row or a card opens in full. The roles and states sit on the elements themselves (<code>ElementInternals</code>), so the items are the menu&rsquo;s own across the slot; <code>&lt;glk-menu-separator&gt;</code> is <code>role="separator"</code>, <code>&lt;glk-menu-group&gt;</code> <code>role="group"</code>.</p>
+          <p id="glk-menu-columns"><strong>Columns and tiles</strong> (since 1.42.0): a palette of several groups, such as the field types of a form builder, scrolls in one narrow column although a wide screen has room for all of it. <code>columns="2"</code> lays the items out in two columns, GlassKit 1.42.0&rsquo;s <code>.glass-menu--columns</code>, and lets the panel grow to <code>--gl-menu-max-width</code>, 640&nbsp;px. The items of each <code>&lt;glk-menu-group&gt;</code> flow into the columns, the group&rsquo;s label and the separators span them, and a window up to 480&nbsp;px wide gets one column again. The arrow keys follow the layout: Down and Up within a column and on into the next or the previous one at its end, Left and Right across a row, where they stop at its edge. Home, End and typed letters keep the order of the items.</p>
+          <p><code>tile</code> on an item puts its icon on a tinted tile, 26&nbsp;px (<code>--gl-menu-icon-tile-size</code>), the icon in the item&rsquo;s <code>--gl-menu-item-tone</code> on a tint of it, set on the item or around it, so the kinds tell apart at a glance. In dark mode the icon takes GlassKit&rsquo;s <code>--gl-tone-lift</code>, half white: a mid-tone such as <code>#7c3aed</code> read 1.2:1 on its tint, now 3.2:1. <code>--gl-menu-icon-size</code> (18&nbsp;px) sizes the icon, and the part <code>icon</code> reaches its box.</p>
+          <div class="docs-preview" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <glk-menu columns="2" style="--gl-menu-max-width:440px">
+              <glk-button slot="trigger" variant="secondary" size="sm auto">Add field</glk-button>
+              <glk-menu-group label="Basic">
+                <glk-menu-item value="text" tile style="--gl-menu-item-tone:#2f7cf6"><svg slot="icon" viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg>Text</glk-menu-item>
+                <glk-menu-item value="long-text" tile style="--gl-menu-item-tone:#2f7cf6"><svg slot="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h10"/></svg>Long text</glk-menu-item>
+                <glk-menu-item value="number" tile style="--gl-menu-item-tone:#14b8a6"><svg slot="icon" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/></svg>Number</glk-menu-item>
+                <glk-menu-item value="date" tile style="--gl-menu-item-tone:#14b8a6"><svg slot="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Date</glk-menu-item>
+              </glk-menu-group>
+              <glk-menu-separator></glk-menu-separator>
+              <glk-menu-group label="Choice">
+                <glk-menu-item value="choice" tile style="--gl-menu-item-tone:#7c3aed"><svg slot="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/></svg>Choice</glk-menu-item>
+                <glk-menu-item value="checkboxes" tile style="--gl-menu-item-tone:#7c3aed"><svg slot="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><polyline points="8 12 11 15 16 9"/></svg>Checkboxes</glk-menu-item>
+              </glk-menu-group>
+              <glk-menu-separator></glk-menu-separator>
+              <glk-menu-group label="Media">
+                <glk-menu-item value="image" tile style="--gl-menu-item-tone:#e8852d"><svg slot="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Image</glk-menu-item>
+                <glk-menu-item value="file" tile style="--gl-menu-item-tone:#e8852d"><svg slot="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>File</glk-menu-item>
+              </glk-menu-group>
+            </glk-menu>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;glk-menu</span> <span class="attr">columns</span>=<span class="val">"2"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;glk-button</span> <span class="attr">slot</span>=<span class="val">"trigger"</span> <span class="attr">variant</span>=<span class="val">"secondary"</span> <span class="attr">size</span>=<span class="val">"sm auto"</span><span class="tag">&gt;</span>Add field<span class="tag">&lt;/glk-button&gt;</span>
+  <span class="tag">&lt;glk-menu-group</span> <span class="attr">label</span>=<span class="val">"Basic"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;glk-menu-item</span> <span class="attr">value</span>=<span class="val">"text"</span> <span class="attr">tile</span> <span class="attr">style</span>=<span class="val">"--gl-menu-item-tone: #2f7cf6"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;svg</span> <span class="attr">slot</span>=<span class="val">"icon"</span> <span class="attr">viewBox</span>=<span class="val">"0 0 24 24"</span><span class="tag">&gt;</span>...<span class="tag">&lt;/svg&gt;</span>Text
+    <span class="tag">&lt;/glk-menu-item&gt;</span>
+    …
+  <span class="tag">&lt;/glk-menu-group&gt;</span>
+  <span class="tag">&lt;glk-menu-separator&gt;&lt;/glk-menu-separator&gt;</span>
+  <span class="tag">&lt;glk-menu-group</span> <span class="attr">label</span>=<span class="val">"Choice"</span><span class="tag">&gt;</span>…<span class="tag">&lt;/glk-menu-group&gt;</span>
+<span class="tag">&lt;/glk-menu&gt;</span></div>
           <script>
             (() => { const out = document.querySelector('[data-docs-menu-out]');
               document.getElementById('docs-menu').addEventListener('glk-select', e => {
@@ -1635,6 +1736,7 @@ menu.addEventListener(<span class="val">'glk-select'</span>, (event) =&gt; {
             <tr><td><code>placement</code></td><td>String</td><td><code>bottom</code> (default) | <code>start</code> | <code>end</code>: a panel at that side, full height, without grip, actions side by side (since 1.35.0)</td></tr>
             <tr><td><code>modeless</code></td><td>Boolean</td><td>Opened with <code>show()</code>: no scrim, the page stays usable, other dialogs open above it (since 1.35.0). Set or removed on an open sheet, it reopens in the other mode, and the page&rsquo;s scroll lock follows (since 1.40.0)</td></tr>
             <tr><td><code>initial-focus</code></td><td>String</td><td><code>panel</code>: a modal sheet starts at its panel, not at the first field it holds &mdash; no on-screen keyboard over a sheet that is opened to be read (since 1.39.0)</td></tr>
+            <tr><td><code>contained</code></td><td>Boolean</td><td>With <code>modeless</code>: placed against the nearest positioned element around it, a pane, instead of the window (since 1.42.0), see <a href="#glk-sheet-contained">in a pane</a></td></tr>
           </table>
           <p><strong>Methods:</strong> <code>show()</code>, <code>close()</code>. <strong>Slots:</strong> default (content), <code>actions</code>; since 1.35.0 <code>eyebrow</code> (a short line above the title), <code>leading</code> and <code>trailing</code> (before and after it in the head); since 1.36.0 <code>subtitle</code> (below it). <strong>Parts:</strong> <code>overlay</code>, <code>sheet</code>, <code>title</code>, <code>body</code>, <code>actions</code>; since 1.35.0 <code>grip</code>, <code>head</code>, <code>eyebrow</code>, <code>leading</code>, <code>trailing</code>, <code>close</code>; since 1.36.0 <code>subtitle</code> and <code>close-icon</code>, the glyph of the close button. <strong>Events:</strong> <code>glk-close</code> — only when the user closes it (scrim, Escape); <code>glk-closed</code> &mdash; once it has slid out (since 1.32.0).</p>
           <p><strong><code>glk-closed</code> (since 1.32.0)</strong> follows once the sheet has slid out and its dialog has closed, however it closed &mdash; scrim, Escape, <code>close()</code>, the attribute &mdash; and at once under <code>prefers-reduced-motion</code>; <code>close()</code> returns a promise that settles at the same moment. A page that renders the sheet from its state removes it there, and the slide shows. An inline sheet shows no overlay, so nothing slides: <code>close()</code> settles at once.</p>
@@ -1688,6 +1790,27 @@ menu.addEventListener(<span class="val">'glk-select'</span>, (event) =&gt; {
             document.getElementById('docs-sheet-close').addEventListener('click', () => document.getElementById('docs-sheet-el').close());
           </script>
           <p id="glk-sheet-focus"><strong>Where the focus starts</strong> (since 1.39.0): <code>showModal()</code> focuses the first thing a sheet holds, and when that is a text field a phone brings up its keyboard over the sheet. <code>initial-focus="panel"</code> starts a modal sheet at its panel instead, as a modeless one does; an element with <code>autofocus</code> still wins. The sheet slides in whatever takes the focus: GlassKit 1.39.0&rsquo;s overlay clips without scrolling, and the sheet focuses without scrolling &mdash; a focus while it slid in used to scroll the overlay, and the panel stood at its place at once or swung past it.</p>
+          <p id="glk-sheet-contained"><strong>In a pane</strong> (since 1.42.0): a side sheet keeps its head and its actions in view, and its body scrolls between them. Before, the whole panel scrolled: with long content the actions were out of sight until its end, and there the head was gone (GlassKit 1.42.0). <code>contained</code> keeps a modeless sheet inside one pane of a layout: GlassKit&rsquo;s <code>.glass-sheet-overlay--contained</code> places the overlay against the nearest positioned element around the sheet, so give the pane <code>position: relative</code>. The side inset measures from that box, a sheet from below rises no higher than 88&nbsp;% of it, and the panes beside it and the page&rsquo;s header stay in view and usable. A modal sheet lies in the top layer, which no element holds, and there <code>contained</code> changes nothing. In Firefox the first focus of a modeless sheet scrolled the page, or the pane, to the panel still waiting outside to slide in; the sheet puts them back where they were.</p>
+          <div class="docs-preview" style="position:relative;height:380px;overflow:hidden;">
+            <glk-button size="sm auto" variant="secondary" id="docs-contained-open">Open in this pane</glk-button>
+            <glk-sheet id="docs-contained" title="Edit entry" placement="end" modeless contained dismissible style="--gl-sheet-side-width:300px">
+              <span slot="eyebrow">Inside the example</span>
+              <glk-input label="Title" value="Summer party"></glk-input>
+              <glk-input label="Place" value="Garden"></glk-input>
+              <glk-textarea label="Notes" rows="4" value="The body scrolls; the head and the actions stay."></glk-textarea>
+              <glk-input label="Contact" value="Lena Hoffmann"></glk-input>
+              <glk-button slot="actions" size="sm auto" id="docs-contained-cancel">Cancel</glk-button>
+              <glk-button slot="actions" size="sm auto" variant="primary" id="docs-contained-save">Save</glk-button>
+            </glk-sheet>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;section</span> <span class="attr">class</span>=<span class="val">"pane"</span> <span class="attr">style</span>=<span class="val">"position: relative"</span><span class="tag">&gt;</span>
+  …
+  <span class="tag">&lt;glk-sheet</span> <span class="attr">title</span>=<span class="val">"Edit entry"</span> <span class="attr">placement</span>=<span class="val">"end"</span> <span class="attr">modeless</span> <span class="attr">contained</span> <span class="attr">dismissible</span><span class="tag">&gt;</span>…<span class="tag">&lt;/glk-sheet&gt;</span>
+<span class="tag">&lt;/section&gt;</span></div>
+          <script>
+            document.getElementById('docs-contained-open').addEventListener('click', () => document.getElementById('docs-contained').show());
+            for (const b of ['docs-contained-cancel', 'docs-contained-save']) document.getElementById(b).addEventListener('click', () => document.getElementById('docs-contained').close());
+          </script>
         </div>
       </section>
 
@@ -1763,6 +1886,9 @@ menu.addEventListener(<span class="val">'glk-select'</span>, (event) =&gt; {
             <tr><td><code>sortable</code></td><td>glk-list</td><td>The items can be reordered by mouse, touch and keyboard (since 1.32.0) &mdash; see <a href="#sorting">Sorting</a></td></tr>
             <tr><td><code>group</code></td><td>glk-list</td><td>Lists with the same group exchange items, and breadcrumbs of that group take them (since 1.32.0)</td></tr>
             <tr><td><code>grid</code></td><td>glk-list</td><td>The items as tiles side by side, each a pane of glass (since 1.34.0) &mdash; <a href="#glk-list-tiles">below</a></td></tr>
+            <tr><td><code>collapsible</code></td><td>glk-list</td><td>The header is a button that folds the list, with the number of items at its end (since 1.42.0) &mdash; <a href="#glk-list-fold">below</a></td></tr>
+            <tr><td><code>collapsed</code></td><td>glk-list</td><td>Folded, with <code>collapsible</code>; also a property, and set by the page it emits nothing (since 1.42.0)</td></tr>
+            <tr><td><code>count</code></td><td>glk-list</td><td>The count on the header instead of the number of items; <code>count=""</code> shows none (since 1.42.0)</td></tr>
             <tr><td><code>handle</code></td><td>glk-list, glk-list-item</td><td><code>start</code> puts the handle before the icon, <code>end</code> (default) after the trailing content; on the list for all its items, an item&rsquo;s own wins (since 1.34.0)</td></tr>
             <tr><td><code>title</code></td><td>glk-list-item</td><td>Primary text</td></tr>
             <tr><td><code>subtitle</code></td><td>glk-list-item</td><td>Secondary text (muted, optional)</td></tr>
@@ -1784,8 +1910,8 @@ menu.addEventListener(<span class="val">'glk-select'</span>, (event) =&gt; {
             <tr><td><code>extra</code></td><td>glk-list-item</td><td>Below the subtitle: a link (&ldquo;Undo&rdquo;), a line of chips (since 1.35.0)</td></tr>
             <tr><td><code>handle</code></td><td>glk-list-item</td><td>A grip at the row&rsquo;s end, or its start with <code>handle="start"</code> (since 1.34.0): in a sortable list a pointer starts a drag only there, a finger at once; the keyboard still picks the item up on its row (since 1.32.0)</td></tr>
           </table>
-          <p><strong>Events:</strong> <code>glk-click</code> on <code>&lt;glk-list-item&gt;</code> when <code>interactive</code> is set. A sortable list emits the <code>glk-sort</code> events and takes <code>messages</code>, the texts it announces &mdash; see <a href="#sorting">Sorting</a>.</p>
-          <p><strong>Parts</strong> (since 1.34.0): <code>item</code>, the row, and <code>handle</code> on <code>&lt;glk-list-item&gt;</code>; since 1.35.0 also <code>title</code>, <code>subtitle</code>, <code>title-trailing</code> and <code>extra</code>, since 1.36.0 <code>leading</code> and <code>trailing</code>; <code>header</code> and <code>list</code> on <code>&lt;glk-list&gt;</code>. GlassKit&rsquo;s <code>--gl-list-title-size</code>, <code>--gl-list-title-weight</code> and <code>--gl-list-subtitle-size</code> set a row&rsquo;s type (since 1.35.0), and <code>--gl-list-item-selected-inset</code>, <code>-radius</code>, <code>-shadow</code>, <code>-color</code> and <code>-weight</code> shape the <a href="#glk-list-selected">chosen row</a> &mdash; <code>0</code>, <code>0</code>, <code>none</code> make a flat tint over the whole row. Since 1.36.0 the title of the chosen row takes the row&rsquo;s colour, so <code>-color</code> reaches it, and <code>--gl-list-leading-width</code> widens the leading box &mdash; a time and a chip before the text &mdash;, the dividers following it.</p>
+          <p><strong>Events:</strong> <code>glk-click</code> on <code>&lt;glk-list-item&gt;</code> when <code>interactive</code> is set. A sortable list emits the <code>glk-sort</code> events and takes <code>messages</code>, the texts it announces &mdash; see <a href="#sorting">Sorting</a>. Since 1.42.0 a collapsible list emits <code>glk-toggle</code> <code>{ collapsed }</code> when its header folds or opens it, and when a drag opens it.</p>
+          <p><strong>Parts</strong> (since 1.34.0): <code>item</code>, the row, and <code>handle</code> on <code>&lt;glk-list-item&gt;</code>; since 1.35.0 also <code>title</code>, <code>subtitle</code>, <code>title-trailing</code> and <code>extra</code>, since 1.36.0 <code>leading</code> and <code>trailing</code>; <code>header</code> and <code>list</code> on <code>&lt;glk-list&gt;</code>, since 1.42.0 also <code>fold</code>, the button of a collapsible header, and <code>count</code>. GlassKit&rsquo;s <code>--gl-list-title-size</code>, <code>--gl-list-title-weight</code> and <code>--gl-list-subtitle-size</code> set a row&rsquo;s type (since 1.35.0), and <code>--gl-list-item-selected-inset</code>, <code>-radius</code>, <code>-shadow</code>, <code>-color</code> and <code>-weight</code> shape the <a href="#glk-list-selected">chosen row</a> &mdash; <code>0</code>, <code>0</code>, <code>none</code> make a flat tint over the whole row. Since 1.36.0 the title of the chosen row takes the row&rsquo;s colour, so <code>-color</code> reaches it, and <code>--gl-list-leading-width</code> widens the leading box &mdash; a time and a chip before the text &mdash;, the dividers following it.</p>
           <div class="docs-preview">
             <glk-list aria-label="History" style="--gl-list-item-min-height: 64px">
               <glk-list-item title="Opening hours" subtitle="Changed today, 09:41" interactive><svg slot="leading" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg><glk-badge slot="title-trailing" variant="primary">AI</glk-badge><a slot="extra" href="#glk-list" style="color: var(--gl-color-primary-text)">Undo</a></glk-list-item>
@@ -1852,6 +1978,23 @@ menu.addEventListener(<span class="val">'glk-select'</span>, (event) =&gt; {
                 }
               }); })();
           </script>
+          <p id="glk-list-fold"><strong>A header that folds</strong> (since 1.42.0): <code>collapsible</code> makes the header a button that folds the list, GlassKit 1.42.0&rsquo;s <code>.glass-list__fold</code>: a chevron that turns, the name, and at its end the number of items, which stays while the list is folded. <code>count</code> sets a number of the page&rsquo;s own &mdash; a list that loads its rows later knows how many there are before it has them &mdash;, and <code>count=""</code> shows none. <code>collapsed</code> folds it. A press on the header toggles it and emits <code>glk-toggle</code> <code>{ collapsed }</code>; the attribute set by the page emits nothing. Folded, the items stay in the DOM, out of sight and out of the tab order, and the focus in a list that folds goes to its header. The button says <code>aria-expanded</code> and names the list it controls, and its label is the control text, 4.5:1 on glass, where the muted header was not. Sorted, an empty or a folded list takes items too &mdash; see <a href="#sorting-lists">Sorting</a>.</p>
+          <div class="docs-preview" style="display:grid;gap:8px;">
+            <glk-list header="Contact" collapsible>
+              <glk-list-item title="Name" detail="Lena Hoffmann"></glk-list-item>
+              <glk-list-item title="Email" detail="lena@example.com"></glk-list-item>
+              <glk-list-item title="Phone" detail="030 1234567"></glk-list-item>
+            </glk-list>
+            <glk-list header="Payment" collapsible collapsed>
+              <glk-list-item title="Card" detail="•••• 4242"></glk-list-item>
+              <glk-list-item title="Invoice" detail="Monthly"></glk-list-item>
+            </glk-list>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;glk-list</span> <span class="attr">header</span>=<span class="val">"Contact"</span> <span class="attr">collapsible</span><span class="tag">&gt;</span>…<span class="tag">&lt;/glk-list&gt;</span>
+<span class="tag">&lt;glk-list</span> <span class="attr">header</span>=<span class="val">"Payment"</span> <span class="attr">collapsible</span> <span class="attr">collapsed</span><span class="tag">&gt;</span>…<span class="tag">&lt;/glk-list&gt;</span>
+<span class="tag">&lt;glk-list</span> <span class="attr">header</span>=<span class="val">"Orders"</span> <span class="attr">collapsible</span> <span class="attr">collapsed</span> <span class="attr">count</span>=<span class="val">"128"</span><span class="tag">&gt;&lt;/glk-list&gt;</span>   <span class="cmt">&lt;!-- rows load on opening --&gt;</span>
+
+list.addEventListener(<span class="val">'glk-toggle'</span>, (event) =&gt; prefs.set(list.header, event.detail.collapsed));</div>
           <p>Until 1.32.0 an interactive item was a plain list item that only a pointer could reach. Now its row is a button: it takes the focus in the Tab order, Enter clicks it on keydown and Space on keyup, as on a native button &mdash; in a sortable list Space picks the item up instead &mdash;, and a screen reader announces it as a button.</p>
           <p><strong>Changes in place</strong> (since 1.32.0): as in <a href="#glk-tree"><code>&lt;glk-tree&gt;</code></a>, the page appends, removes and moves items with the DOM&rsquo;s own methods, without rendering the list again. A moved item is the same element and keeps the focus; the focus of a removed one goes to the item that took its place, else to the one before it &mdash; while the focus was in the list. <code>highlight()</code> on an item flashes its row for 1.2&nbsp;s (GlassKit&rsquo;s <code>.is-flash</code>, tinted by <code>--gl-flash-color</code>), for an item that changed elsewhere; under <code>prefers-reduced-motion</code> nothing flashes.</p>
           <p><strong>Wrapping text</strong> (since 1.23.0): title and subtitle keep to one line, and <code>wrap</code> clamps the subtitle at three lines. GlassKit&rsquo;s list tokens change that for a whole app, one list or one row &mdash; they are inherited into the element: <code>--gl-list-title-white-space</code> and <code>--gl-list-subtitle-white-space</code> (<code>normal</code> wraps) and <code>--gl-list-subtitle-lines</code> (the clamp of <code>wrap</code>, <code>none</code> shows every line). A word wider than the column breaks instead of running out of the row, and <code>hyphens</code> set on <code>glk-list</code> or the page reaches the text as well.</p>
@@ -2010,11 +2153,50 @@ table.addEventListener(<span class="val">'glk-table-sort'</span>, (event) =&gt; 
             <tr><td><code>direction</code></td><td>String</td><td><code>ascending</code> (default) | <code>descending</code></td></tr>
             <tr><td><code>sticky-header</code></td><td>Boolean</td><td>The wrap scrolls both ways, as high as <code>--gl-table-max-height</code> (60vh), and the header cells stick to its top on a surface of their own</td></tr>
             <tr><td><code>list-below</code></td><td>String</td><td>A width such as <code>640px</code>: narrower than that &mdash; measured on the element, not the viewport &mdash; each row becomes a card</td></tr>
+            <tr><td><code>sticky-first</code></td><td>Boolean</td><td>The first column stays at the inline start while the table scrolls sideways (since 1.42.0) &mdash; <a href="#glk-table-sticky-first">below</a></td></tr>
+            <tr><td><code>selectable</code></td><td>Boolean</td><td>A checkbox before each row and one in the header for all of them (since 1.42.0) &mdash; <a href="#glk-table-select">below</a></td></tr>
+            <tr><td><code>select-label</code></td><td>String</td><td>The name of a row&rsquo;s box, <code>{row}</code> where the row&rsquo;s first cell goes; &ldquo;Select {row}&rdquo; by default (since 1.42.0)</td></tr>
+            <tr><td><code>select-all-label</code></td><td>String</td><td>The name of the header&rsquo;s box; &ldquo;Select all rows&rdquo; by default (since 1.42.0)</td></tr>
           </table>
           <p><strong>Sorting.</strong> A header cell with <code>data-sort="&lt;key&gt;"</code> gets a button inside it and <code>aria-sort</code> on itself (<code>ascending</code>, <code>descending</code>, <code>none</code>). A click, Enter or Space emits <code>glk-table-sort</code> <code>{ key, direction }</code> &mdash; ascending for a new column, then turning &mdash;, cancelable and before the state changes. The page sorts the rows, often on the server, and renders them; the element only shows the state, which <code>sort</code> and <code>direction</code> set.</p>
           <p><strong>Row actions.</strong> Cells with <code>class="glass-table__actions"</code> stay at the row&rsquo;s end while the table scrolls sideways, on a surface of their own: a <code>&lt;glk-menu&gt;</code>, or icon buttons with a <code>&lt;glk-tooltip&gt;</code>. The wrap&rsquo;s edges shade where more columns wait. Sort buttons and row actions are in the Tab order; there is no grid navigation with arrow keys.</p>
           <p><strong>Empty.</strong> While the body has no rows, the <code>slot="empty"</code> content &mdash; a <code>&lt;glk-empty&gt;</code> &mdash; shows below the header. <strong>Cards.</strong> Below <code>list-below</code> the element copies each header&rsquo;s text into its column&rsquo;s cells as <code>data-label</code>, and GlassKit shows it before the value; the actions move to the card&rsquo;s top end, numbers keep their tabular figures. The header stays for assistive technology, hidden from view, and the table&rsquo;s roles are set explicitly, so a screen reader still meets a table.</p>
-          <p><strong>Events:</strong> <code>glk-table-sort</code>. <strong>Properties:</strong> <code>sort</code>, <code>direction</code>, <code>stickyHeader</code>, <code>listBelow</code>. <strong>Slots:</strong> default (the table), <code>empty</code>. <strong>Parts:</strong> <code>wrap</code> (the scroller), <code>empty</code>. GlassKit&rsquo;s tokens reach the table: <code>--gl-table-max-height</code>, <code>--gl-table-header-bg</code>, <code>--gl-table-cell-padding</code> (9px 10px) and <code>--gl-table-header-padding</code> (8px 10px).</p>
+          <p><strong>Events:</strong> <code>glk-table-sort</code>; since 1.42.0 <code>glk-table-select</code>. <strong>Properties:</strong> <code>sort</code>, <code>direction</code>, <code>stickyHeader</code>, <code>listBelow</code>; since 1.42.0 <code>stickyFirst</code>, <code>selectable</code> and <code>selected</code>, the keys of the chosen rows. <strong>Slots:</strong> default (the table), <code>empty</code>. <strong>Parts:</strong> <code>wrap</code> (the scroller), <code>empty</code>. GlassKit&rsquo;s tokens reach the table: <code>--gl-table-max-height</code>, <code>--gl-table-header-bg</code>, <code>--gl-table-cell-padding</code> (9px 10px) and <code>--gl-table-header-padding</code> (8px 10px); since 1.42.0 <code>--gl-table-sticky-bg</code>, <code>--gl-table-select-width</code> (44px) and <code>--gl-table-selected-bg</code>.</p>
+          <p id="glk-table-sticky-first"><strong>A fixed first column</strong> (since 1.42.0): <code>sticky-first</code> keeps the first column, the one that names the rows, at the inline start while the table scrolls sideways &mdash; GlassKit 1.42.0&rsquo;s <code>.glass-table--sticky-first</code>. Once the table scrolls, its cells lie on a ground of their own, <code>--gl-table-sticky-bg</code>, else the header&rsquo;s, else the theme&rsquo;s middle background, solid, so the columns passing under them do not show through, with a shade at their end edge, and the frame draws no shade at its start. With <code>sticky-header</code> the corner lies above both, and a column of checkboxes stays with the first one. As cards it changes nothing.</p>
+          <p id="glk-table-select"><strong>Rows to choose</strong> (since 1.42.0): <code>selectable</code> puts a checkbox before each row of the body, GlassKit&rsquo;s <code>.glass-table__select</code>, and one into the header that chooses all of them, mixed while some are. A row is known by its <code>data-key</code>, else by its place in the body; give rows that are sorted or paged a <code>data-key</code>. A click toggles a row, Shift+click the range from the last row clicked, Space on a focused box as on any checkbox, and each change by the user emits <code>glk-table-select</code> <code>{ keys, via }</code>, with <code>via</code> <code>"row"</code>, <code>"range"</code> or <code>"all"</code>. The property <code>selected</code> holds the keys &mdash; also of rows not shown, on another page of results or back after the rows were rendered again &mdash;, and the page sets it too, without an event. A chosen row has the class <code>is-selected</code>, tinted by <code>--gl-table-selected-bg</code>; the box is what assistive technology reads. Each box is named after the first cell of its row, &ldquo;Select Spring opening&rdquo; &mdash; <code>select-label</code> with <code>{row}</code> where the name goes &mdash;, the header&rsquo;s &ldquo;Select all rows&rdquo;, <code>select-all-label</code>. As cards the box stands at the card&rsquo;s start. Scroll the table sideways and choose rows:</p>
+          <div class="docs-preview" style="display:flex;flex-direction:column;gap:10px;">
+            <glk-table id="docs-table-select" sticky-first selectable>
+              <table class="glass-table" style="min-width:860px">
+                <thead><tr><th>Event</th><th>Date</th><th>Place</th><th class="glass-table__num">Seats</th><th class="glass-table__num">Price</th><th>Status</th><th>Contact</th></tr></thead>
+                <tbody>
+                  <tr data-key="spring"><td>Spring opening</td><td>2027-03-21</td><td>Garden</td><td class="glass-table__num">120</td><td class="glass-table__num">18.00&nbsp;€</td><td>Open</td><td>Lena Hoffmann</td></tr>
+                  <tr data-key="summer"><td>Summer party</td><td>2027-07-03</td><td>Courtyard</td><td class="glass-table__num">250</td><td class="glass-table__num">24.00&nbsp;€</td><td>Open</td><td>Jonas Weber</td></tr>
+                  <tr data-key="harvest"><td>Harvest market</td><td>2027-09-25</td><td>Market square</td><td class="glass-table__num">400</td><td class="glass-table__num">free</td><td>Planned</td><td>Aylin Kaya</td></tr>
+                  <tr data-key="winter"><td>Winter concert</td><td>2027-12-11</td><td>Hall</td><td class="glass-table__num">180</td><td class="glass-table__num">32.00&nbsp;€</td><td>Planned</td><td>Tom Becker</td></tr>
+                </tbody>
+              </table>
+            </glk-table>
+            <span data-docs-table-select-out style="opacity:.75;font-size:13px">waiting for glk-table-select…</span>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;glk-table</span> <span class="attr">sticky-first</span> <span class="attr">selectable</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;table</span> <span class="cls">class</span>=<span class="val">"glass-table"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;thead&gt;&lt;tr&gt;&lt;th&gt;</span>Event<span class="tag">&lt;/th&gt;&lt;th&gt;</span>Date<span class="tag">&lt;/th&gt;</span>…<span class="tag">&lt;/tr&gt;&lt;/thead&gt;</span>
+    <span class="tag">&lt;tbody&gt;</span>
+      <span class="tag">&lt;tr</span> <span class="attr">data-key</span>=<span class="val">"spring"</span><span class="tag">&gt;&lt;td&gt;</span>Spring opening<span class="tag">&lt;/td&gt;&lt;td&gt;</span>2027-03-21<span class="tag">&lt;/td&gt;</span>…<span class="tag">&lt;/tr&gt;</span>
+    <span class="tag">&lt;/tbody&gt;</span>
+  <span class="tag">&lt;/table&gt;</span>
+<span class="tag">&lt;/glk-table&gt;</span>
+
+table.selected = [<span class="val">'spring'</span>, <span class="val">'summer'</span>];   <span class="cmt">// set by the page: no event</span>
+table.addEventListener(<span class="val">'glk-table-select'</span>, (event) =&gt; {
+  <span class="tag">const</span> { keys, via } = event.detail;   <span class="cmt">// via: "row", "range" or "all"</span>
+  toolbar.hidden = keys.length === 0;
+});</div>
+          <script>
+            (() => { const table = document.getElementById('docs-table-select'), out = document.querySelector('[data-docs-table-select-out]');
+              customElements.whenDefined('glk-table').then(() => { table.selected = ['spring', 'summer']; });
+              table.addEventListener('glk-table-select', e => { out.textContent = 'glk-table-select → [' + e.detail.keys.join(', ') + '], ' + e.detail.via; }); })();
+          </script>
           <script>
             (() => { const table = document.getElementById('docs-table'), out = document.querySelector('[data-docs-table-out]');
               table.addEventListener('glk-table-sort', e => {
@@ -2086,7 +2268,36 @@ list.messages = {
             <tr><td><code>no-drag</code></td><td>glk-list-item, glk-tree-item</td><td>Stays where it is; the others still move around it</td></tr>
             <tr><td><code>slot="handle"</code></td><td>glk-list-item, glk-tree-item</td><td>A grip: a pointer starts a drag only there, a finger at once; Space still picks the item up on its row, so an <code>&lt;svg&gt;</code> will do</td></tr>
           </table>
-          <p><strong>Keyboard:</strong> Space on an item picks it up, also where it has a handle (in a tree Enter still selects). Up and Down move it, Home and End to the ends; Right moves it into the item above, if that one takes items, Left out to the level above &mdash; from the top level onto the crumb of the level above &mdash;, both mirrored right to left. Space drops it, and the focus stays on it; Escape and Tab cancel. Every step is announced through a live region, and each item says how to move it.</p>
+          <p><strong>Keyboard:</strong> Space on an item picks it up, also where it has a handle (in a tree Enter still selects). Up and Down move it &mdash; since 1.42.0 past the ends on into the list before or after it in the group &mdash;, Home and End to the ends; Right moves it into the item above, if that one takes items, Left out to the level above &mdash; from the top level onto the crumb of the level above &mdash;, both mirrored right to left. Space drops it, and the focus stays on it; Escape and Tab cancel. Every step is announced through a live region, and each item says how to move it.</p>
+          <p id="sorting-lists"><strong>Empty and folded lists</strong> (since 1.42.0): the lists of a group take an item where no item can &mdash; an empty list on its body and its header, a folded one on its header, both at their end. While a drag is on, an empty list is as high as GlassKit&rsquo;s <code>--gl-sort-empty-min-height</code>, 56&nbsp;px, and the list under the pointer lights up as a whole. A folded list opens when the pointer rests on it for 600&nbsp;ms, and the header of an open list takes the item before its first one. The keyboard goes on from list to list: Down past the last place into the next list of the group, in the order of the page, Up before the first into the one before it. A folded list takes it at its end, and the drop opens the list, so the item keeps the focus. The announcement names the list. For such a drop <code>glk-sort</code> has <code>target</code> <code>null</code> and <code>to</code> <code>{ container, index }</code> with the list as <code>container</code>, and <code>glk-sort-over</code> names it as well. Move a task into &ldquo;Doing&rdquo;, or onto &ldquo;Done&rdquo;:</p>
+          <div class="docs-preview" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:start;">
+            <glk-list header="To do" collapsible sortable group="docs-board" data-docs-board>
+              <glk-list-item title="Write the text"></glk-list-item>
+              <glk-list-item title="Choose pictures"></glk-list-item>
+              <glk-list-item title="Ask Lena"></glk-list-item>
+            </glk-list>
+            <glk-list header="Doing" collapsible sortable group="docs-board" data-docs-board></glk-list>
+            <glk-list header="Done" collapsible collapsed sortable group="docs-board" data-docs-board>
+              <glk-list-item title="Book the room"></glk-list-item>
+              <glk-list-item title="Send the invitations"></glk-list-item>
+            </glk-list>
+            <span data-docs-board-out style="opacity:.75;font-size:13px;grid-column:1/-1">waiting for glk-sort…</span>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;glk-list</span> <span class="attr">header</span>=<span class="val">"To do"</span> <span class="attr">collapsible</span> <span class="attr">sortable</span> <span class="attr">group</span>=<span class="val">"board"</span><span class="tag">&gt;</span>…<span class="tag">&lt;/glk-list&gt;</span>
+<span class="tag">&lt;glk-list</span> <span class="attr">header</span>=<span class="val">"Doing"</span> <span class="attr">collapsible</span> <span class="attr">sortable</span> <span class="attr">group</span>=<span class="val">"board"</span><span class="tag">&gt;&lt;/glk-list&gt;</span>   <span class="cmt">&lt;!-- empty, and takes an item --&gt;</span>
+<span class="tag">&lt;glk-list</span> <span class="attr">header</span>=<span class="val">"Done"</span> <span class="attr">collapsible</span> <span class="attr">collapsed</span> <span class="attr">sortable</span> <span class="attr">group</span>=<span class="val">"board"</span><span class="tag">&gt;</span>…<span class="tag">&lt;/glk-list&gt;</span>
+
+board.addEventListener(<span class="val">'glk-sort'</span>, (event) =&gt; {
+  <span class="tag">const</span> { item, to, target } = event.detail;   <span class="cmt">// into an empty or folded list: target null, to.container the list</span>
+  store.move(item.dataset.id, to.container.dataset.id, to.index);
+});</div>
+          <script>
+            (() => { const out = document.querySelector('[data-docs-board-out]');
+              for (const list of document.querySelectorAll('[data-docs-board]')) list.addEventListener('glk-sort', e => {
+                const { item, to, target, via } = e.detail;
+                out.textContent = `glk-sort → ${item.title} to ${to.container.header}, position ${to.index + 1}` + (target ? '' : ', the list as a whole') + ` (${via})`;
+              }); })();
+          </script>
           <p><strong>In a shadow root</strong> (since 1.34.0): the item under the pointer is looked up in the root of each list or tree taking part, so a sortable list inside another element&rsquo;s shadow root &mdash; the usual case in an app built of web components &mdash; takes drags by mouse and touch, and a group may span several roots. Until then only the keyboard sorted there. The folded levels of the &ldquo;&hellip;&rdquo; crumb take drops as well.</p>
           <p><strong>Items side by side</strong> (since 1.34.0) &mdash; the tiles of <a href="#glk-list-tiles"><code>&lt;glk-list grid&gt;</code></a>, or a layout of the page&rsquo;s own &mdash; sort on the horizontal axis, mirrored right to left, with the line upright (GlassKit&rsquo;s <code>.is-sort-inline</code>). Whether they stand side by side is read from the layout. The keyboard keeps the order of the items.</p>
           <p><strong>A sorter of the page&rsquo;s own</strong> (since 1.34.0) uses the crumbs as drop targets too. <code>dropTargetAt(x, y)</code> on <code>&lt;glk-breadcrumbs&gt;</code> returns <code>{ item, index, current }</code> for the crumb at a point of the viewport &mdash; <code>item</code> is its <code>&lt;glk-breadcrumb&gt;</code>, a folded level while the &ldquo;&hellip;&rdquo; menu is open &mdash;, <code>{ overflow: true }</code> over &ldquo;&hellip;&rdquo;, or <code>null</code>. <code>markDrop(target, { refused })</code> lights the crumb up while the drag is over it, or shows that it refuses the item; over &ldquo;&hellip;&rdquo; the menu opens after a moment, and <code>markDrop(null)</code> clears. The crumbs need <code>drop-target</code> or a <code>group</code>; the move on the drop is the page&rsquo;s.</p>
@@ -2101,7 +2312,7 @@ board.addEventListener(<span class="val">'pointerup'</span>, () =&gt; {
   <span class="tag">if</span> (target?.item) store.move(tile.dataset.id, target.item.value);   <span class="cmt">// the move is the page's</span>
   crumbs.markDrop(<span class="tag">null</span>);
 });</div>
-          <p><strong>Events</strong> go to the element that owns the dragged item, each with <code>via</code>: <code>'mouse'</code>, <code>'touch'</code> or <code>'keyboard'</code>. <code>glk-sort-start</code> <code>{ item, from }</code>; <code>glk-sort-over</code> <code>{ item, target, position }</code> while the target changes, with <code>position</code> <code>before</code>, <code>after</code> or <code>inside</code> &mdash; cancelled, the target shows that it refuses the item, and a drop there does nothing; <code>glk-sort</code> <code>{ item, from, to, target, position }</code> on the drop, cancelable and before anything moves, <code>from</code> and <code>to</code> as <code>{ container, index }</code>; and <code>glk-sort-cancel</code> <code>{ item }</code>, also for a drop back where the item came from. Not cancelled, the element moves the node itself; cancelled, the DOM is the page&rsquo;s, which renders the new order from its state &mdash; the items glide into place either way. A drop on a crumb, or into a list&rsquo;s container item, moves nothing: that level is not in the DOM, and the page moves the item there. The current crumb takes no drop from a list, since it stands for the list&rsquo;s own level. If the page removes an item while it is dragged, the drag is cancelled.</p>
+          <p><strong>Events</strong> go to the element that owns the dragged item, each with <code>via</code>: <code>'mouse'</code>, <code>'touch'</code> or <code>'keyboard'</code>. <code>glk-sort-start</code> <code>{ item, from }</code>; <code>glk-sort-over</code> <code>{ item, target, position, container }</code> while the target changes, with <code>position</code> <code>before</code>, <code>after</code> or <code>inside</code> and, since 1.42.0, <code>container</code>, where the item would land &mdash; cancelled, the target shows that it refuses the item, and a drop there does nothing; <code>glk-sort</code> <code>{ item, from, to, target, position }</code> on the drop, cancelable and before anything moves, <code>from</code> and <code>to</code> as <code>{ container, index }</code>; and <code>glk-sort-cancel</code> <code>{ item }</code>, also for a drop back where the item came from. Not cancelled, the element moves the node itself; cancelled, the DOM is the page&rsquo;s, which renders the new order from its state &mdash; the items glide into place either way. A drop on a crumb, or into a list&rsquo;s container item, moves nothing: that level is not in the DOM, and the page moves the item there. The current crumb takes no drop from a list, since it stands for the list&rsquo;s own level. If the page removes an item while it is dragged, the drag is cancelled.</p>
           <p><strong>Property</strong> <code>messages</code> on the list or tree translates the announcements: <code>roleDescription</code> and <code>instructions</code> are texts; <code>pickedUp</code>, <code>moved</code>, <code>into</code>, <code>onto</code>, <code>dropped</code> and <code>cancelled</code> are functions that get the label, the position, the size and the container. It applies at once, also to a list or tree that is sortable already. <code>--gl-sort-duration</code> (180&nbsp;ms) and <code>--gl-sort-easing</code> (<code>ease-out</code>) time the glide; under <code>prefers-reduced-motion</code> nothing glides.</p>
           <script>
             (() => { const list = document.getElementById('docs-sort-list'), out = document.querySelector('[data-docs-sort-out]');

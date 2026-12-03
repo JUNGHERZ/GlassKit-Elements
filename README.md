@@ -5,7 +5,7 @@
   <a href="#"><img src="https://img.shields.io/badge/vanilla_JS-no_dependencies-44cc11?style=flat-square" alt="Vanilla JS"></a>
   <a href="#"><img src="https://img.shields.io/badge/components-47-7ec8e3?style=flat-square" alt="47 Components"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.41.0-lightgrey?style=flat-square" alt="Changelog"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.42.0-lightgrey?style=flat-square" alt="Changelog"></a>
   <a href="https://www.npmjs.com/package/@jungherz-de/glasskit-elements"><img src="https://img.shields.io/badge/npm-%40jungherz--de%2Fglasskit--elements-cb3837?style=flat-square&logo=npm" alt="npm"></a>
 </p>
 
@@ -69,7 +69,7 @@ It is the **app layer** of the GlassKit family — three layers, one design lang
 
 ```html
 <!-- 1. GlassKit CSS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.41/glasskit.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.42/glasskit.min.css">
 
 <!-- 2. GlassKit Elements -->
 <script src="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"></script>
@@ -107,7 +107,7 @@ The per-component files leave `@jungherz-de/glasskit/glasskit-styles.js` as an e
 <!DOCTYPE html>
 <html data-theme="dark">
 <head>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.41/glasskit.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.42/glasskit.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"></script>
 </head>
 <body>
@@ -127,7 +127,7 @@ The per-component files leave `@jungherz-de/glasskit/glasskit-styles.js` as an e
 | Component | Description | Key Attributes |
 |---|---|---|
 | `<glk-nav>` | Horizontal navigation bar | — |
-| `<glk-pill>` | Circular icon button (46×46px) | `label`, `disabled` |
+| `<glk-pill>` | Circular icon button (46×46px, 40px in the compact density; `--gl-pill-size` since 1.42.0); part `button` (since 1.42.0) | `label`, `disabled` |
 | `<glk-tab-bar>` | Tab bar navigation: at the bottom, at the top, as a sidebar or an icon rail — with its labels under the icons since 1.33.0 —, docked at a side; slots `leading` and `trailing` for a mark, the accessory and the account | `static`, `floating`, `droplet`, `orientation`, `rail` (or `rail="labels"`), `dock`, `placement`, `label` |
 | `<glk-tab-item>` | Tab bar item; any icon in `slot="icon"`, a cancelable `glk-tab-select`, a link with `href`, `aria-current` on the open view; a dot without a count (since 1.38.0) | `label`, `active`, `badge`, `badge-label`, `badge-dot`, `href` |
 | `<glk-tab-dock>` | Wrapper for floating tab bar + optional accessory, upright at a side with `orientation="vertical"` | `accessory-left`, `orientation`, `dock` |
@@ -141,8 +141,8 @@ The per-component files leave `@jungherz-de/glasskit/glasskit-styles.js` as an e
 
 | Component | Description | Key Attributes |
 |---|---|---|
-| `<glk-card>` | Glass-effect content card | `glow`, `fill` |
-| `<glk-badge>` | Inline status badge, or a filter chip with `interactive`; a 36px chip to choose with in a form with `size="md"` | `variant` (primary, success, warning, error), `interactive`, `selected`, `size` (sm, md) |
+| `<glk-card>` | Glass-effect content card; since 1.42.0 the controls on it take the values of a dialog, and a card on glass deeper ones | `glow`, `fill`, `nested` (since 1.42.0: glass of another kind around it) |
+| `<glk-badge>` | Inline status badge, or a filter chip with `interactive`; a 36px chip to choose with in a form with `size="md"` | `variant` (primary, success, warning, error), `interactive`, `selected`, `size` (sm, md), `tone` (since 1.42.0: a colour of the page's own, or `--gl-badge-tone` from around it) |
 | `<glk-avatar>` | Circular avatar; in a list row's leading box it takes the box's size, 40px with `leading-lg` (since 1.37.0) | `size` (sm, lg), `src` |
 | `<glk-title>` | Styled heading | — |
 | `<glk-divider>` | Horizontal divider | — |
@@ -154,7 +154,7 @@ The per-component files leave `@jungherz-de/glasskit/glasskit-styles.js` as an e
 | Component | Description | Key Attributes |
 |---|---|---|
 | `<glk-theme-toggle>` | Round button for light, dark and auto: the moon, the sun and the sun with an A; auto follows the system, the choice is kept and every toggle of the page shows it (since 1.41.0) | `mode`, `label`, `light-label`, `dark-label`, `auto-label`, `storage-key`, `disabled` |
-| `<glk-button>` | Glass-styled button; `type="submit"` / `"reset"` act on its form, `focus()` reaches it (since 1.33.2); `aria-label`, `aria-labelledby` and `aria-describedby` name and describe its native button (since 1.36.0) | `variant` (primary, secondary, tertiary), `size` (sm, md, lg, auto; `sm auto` since 1.31.0), `disabled`, `type` (button, submit, reset) |
+| `<glk-button>` | Glass-styled button; `type="submit"` / `"reset"` act on its form, `focus()` reaches it (since 1.33.2); `aria-label`, `aria-labelledby` and `aria-describedby` name and describe its native button (since 1.36.0) | `variant` (primary, secondary, tertiary), `size` (sm, md, lg, auto; `sm auto` since 1.31.0; `icon` and `sm icon`, square, since 1.42.0), `disabled`, `type` (button, submit, reset) |
 
 ### Form Elements
 
@@ -163,14 +163,14 @@ All form components support `name`, `value`, `disabled` and participate in nativ
 | Component | Description | Key Attributes |
 |---|---|---|
 | `<glk-input>` | Text input with label & hint; slots `prefix` / `suffix` for an icon, unit or button in the field, `label-end` for a link such as "Forgot password?" in the label row | `label`, `type`, `placeholder`, `hint`, `error`, `required`, `readonly`, `min`, `max`, `step`, `maxlength`, `pattern`, `autocomplete`, `inputmode`, `label-hidden` (since 1.36.0; `aria-label` / `aria-labelledby` name the field), `counter` (since 1.37.0) |
-| `<glk-textarea>` | Multi-line text input; slot `label-end`; `glk-change` once a value is done (since 1.35.0); a character counter (since 1.37.0) | `label`, `rows`, `placeholder`, `required`, `readonly`, `label-hidden` (since 1.36.0), `minlength`, `maxlength`, `autocomplete`, `inputmode`, `counter` (since 1.37.0) |
+| `<glk-textarea>` | Multi-line text input; slot `label-end`; `glk-change` once a value is done (since 1.35.0); a character counter (since 1.37.0); slot `actions` inside the field, a send button, and a `hint` below it (since 1.42.0) | `label`, `rows`, `placeholder`, `required`, `readonly`, `label-hidden` (since 1.36.0), `minlength`, `maxlength`, `autocomplete`, `inputmode`, `counter` (since 1.37.0) |
 | `<glk-select>` | Dropdown select; slot `label-end`; a placeholder while nothing is chosen (since 1.37.0) | `label`, `required`, `label-hidden` (since 1.36.0), `placeholder` (since 1.37.0) (children: `<option>`) |
 | `<glk-search>` | Search input with icon | `placeholder`, `label` (accessible name) |
 | `<glk-toggle>` | Switch toggle (`role="switch"` on its native checkbox) | `label`, `checked`, `disabled`, `required`, `label-hidden`, `label-position` (since 1.33.1; `aria-label` / `aria-labelledby` name the switch), `full` (since 1.39.0: with `label-position="start"` the switch at the row's end, as on iOS) |
 | `<glk-checkbox>` | Checkbox | `label`, `checked`, `disabled`, `required`, `label-hidden`, `label-position` (since 1.33.1), `full` (since 1.39.0) |
 | `<glk-radio>` | Radio button | `label`, `name`, `value`, `checked`, `required` (per group), `label-hidden`, `label-position` (since 1.33.1), `full` (since 1.39.0) |
 | `<glk-range>` | Range slider; `glk-change` once a value is set (since 1.36.0) | `label`, `min`, `max`, `value`, `step` |
-| `<glk-segmented>` | Small exclusive choice as one control, icons per option in `slot="icon-<value>"`, a count per option (`badge`, its own colour with `badgeTone`); form-associated; `icon-style="color"` keeps coloured logos (since 1.35.0) | `options` (JSON), `value`, `full`, `overflow` (scroll, wrap), `droplet`, `icon-only`, `label`, `name`, `tooltip-placement` (since 1.39.0: tooltips per option, a `hint` as their second line) |
+| `<glk-segmented>` | Small exclusive choice as one control, icons per option in `slot="icon-<value>"`, a count per option (`badge`, its own colour with `badgeTone`); form-associated; `icon-style="color"` keeps coloured logos (since 1.35.0) | `options` (JSON), `value`, `full`, `overflow` (scroll, wrap), `droplet`, `icon-only`, `label`, `name`, `tooltip-placement` (since 1.39.0: tooltips per option, a `hint` as their second line), `size` (sm, about 32px, since 1.42.0) |
 | `<glk-calendar>` | One month with a day to pick; keyboard navigation, `Intl` names; form-associated | `month`, `value`, `today`, `min`, `max`, `marks`, `locale`, `week-start`, `label`, `name` |
 | `<glk-image-picker>` | One image with preview, resized on the client, EXIF rotation applied; not form-associated | `src`, `label`, `hint`, `round`, `max`, `type`, `quality`, `accept` |
 
@@ -181,11 +181,11 @@ All form components support `name`, `value`, `disabled` and participate in nativ
 | `<glk-progress>` | Progress bar (`role="progressbar"` since 1.33.2) | `value`, `max`, `value-text` (since 1.33.2), `label`, `variant` (success, error), `size` (sm, lg) |
 | `<glk-modal>` | Modal dialog — a native `<dialog>`: page behind inert and still, focus in and back; `glk-closed` once it has faded out | `open`, `title` |
 | `<glk-toast>` | Notification that hides itself, or an offer with one action and an ×; in the top layer, above an open sheet or modal (since 1.39.0) | `message`, `variant` (success, error, warning), `duration`, `action-label`, `action-value`, `dismissible` |
-| `<glk-popover>` | Anchored dropdown / menu, in the top layer since 1.32.0: flipped and shifted at the viewport's edges; Escape marked handled, so a sheet around stays open (since 1.35.0) | `open`, `placement` (top, bottom, start, end) |
+| `<glk-popover>` | Anchored dropdown / menu, in the top layer since 1.32.0: flipped and shifted at the viewport's edges; Escape marked handled, so a sheet around stays open (since 1.35.0); the trigger never wider than its place, part `anchor` (since 1.42.0) | `open`, `placement` (top, bottom, start, end) |
 | `<glk-tooltip>` | A short name or hint on hover, focus and a long press; the pointer may rest on it | `for`, `placement`, `show-delay`, `as-label` |
-| `<glk-menu>` | A menu button: menu roles, arrows, typeahead, Escape back to the button — and wherever the focus is (since 1.36.0); `glk-select` | `open`, `placement` |
-| `<glk-menu-item>` | An action in a menu, checkable, destructive or disabled; `<glk-menu-separator>` and `<glk-menu-group>` part them | `value`, `type` (checkbox, radio), `checked`, `disabled`, `variant` (danger) |
-| `<glk-sheet>` | Bottom sheet, the mobile sibling of the modal — a native `<dialog>` in the top layer since 1.30.0; `glk-closed` once it has slid out; since 1.35.0 a side panel (`placement`), modeless, a head with eyebrow, leading, trailing and a close button; since 1.36.0 a `subtitle` below the title, and a popover or menu in a modeless sheet closes first on Escape | `open`, `inline`, `title`, `label`, `dismissible`, `placement`, `modeless`, `initial-focus` (since 1.39.0) |
+| `<glk-menu>` | A menu button: menu roles, arrows, typeahead, Escape back to the button — and wherever the focus is (since 1.36.0); `glk-select`; columns, the arrow keys following them (since 1.42.0) | `open`, `placement`, `columns` |
+| `<glk-menu-item>` | An action in a menu, checkable, destructive or disabled; `<glk-menu-separator>` and `<glk-menu-group>` part them | `value`, `type` (checkbox, radio), `checked`, `disabled`, `variant` (danger), `tile` (since 1.42.0: the icon on a tinted tile) |
+| `<glk-sheet>` | Bottom sheet, the mobile sibling of the modal — a native `<dialog>` in the top layer since 1.30.0; `glk-closed` once it has slid out; since 1.35.0 a side panel (`placement`), modeless, a head with eyebrow, leading, trailing and a close button; since 1.36.0 a `subtitle` below the title, and a popover or menu in a modeless sheet closes first on Escape | `open`, `inline`, `title`, `label`, `dismissible`, `placement`, `modeless`, `initial-focus` (since 1.39.0), `contained` (since 1.42.0: inside a pane) |
 
 ### Containers
 
@@ -193,11 +193,11 @@ All form components support `name`, `value`, `disabled` and participate in nativ
 |---|---|---|
 | `<glk-accordion>` | Accordion container | — |
 | `<glk-accordion-item>` | Collapsible section; `slot="summary"` beside the title (since 1.39.0) | `title`, `open` |
-| `<glk-list>` | iOS-style grouped list, or glass tiles side by side (`grid`, since 1.34.0); `sortable` by mouse, touch and keyboard, in a shadow root too | `flush`, `bare`, `grid`, `sortable`, `group`, `handle` |
+| `<glk-list>` | iOS-style grouped list, or glass tiles side by side (`grid`, since 1.34.0); `sortable` by mouse, touch and keyboard, in a shadow root too; a header that folds and counts, and empty or folded lists that take items (since 1.42.0) | `flush`, `bare`, `grid`, `sortable`, `group`, `handle`, `collapsible`, `collapsed`, `count` |
 | `<glk-list-item>` | List row (icon + title + subtitle + trailing); an `interactive` row is a button for the keyboard; `selected` for the entry beside its detail; slots `title-trailing` and `extra` (since 1.35.0); parts `leading` and `trailing` (since 1.36.0) | `title`, `subtitle`, `interactive`, `selected`, `center`, `container`, `no-drag`, `handle` |
 | `<glk-tree>` | Levels that open and close, the WAI-ARIA tree view; children that load on opening, with an error state and a retry; `sortable` | `label`, `selection`, `sortable`, `group` |
 | `<glk-tree-item>` | One level of a tree, with its children nested | `label`, `value`, `expanded`, `selected`, `disabled`, `has-children` |
-| `<glk-table>` | Around a native `<table>`: sortable headers, a sticky header, row actions, an empty state, cards below a width | `sort`, `direction`, `sticky-header`, `list-below` |
+| `<glk-table>` | Around a native `<table>`: sortable headers, a sticky header, row actions, an empty state, cards below a width; a fixed first column and rows to choose (since 1.42.0) | `sort`, `direction`, `sticky-header`, `list-below`, `sticky-first`, `selectable`, `select-label`, `select-all-label` |
 
 ---
 
@@ -248,7 +248,7 @@ Admin screens, desktop layouts and narrow forms want denser controls. Set `data-
 <html data-theme="dark" data-density="compact">
 ```
 
-Fields and buttons become 40px high instead of 52 and 56, toggles, checkboxes and radios smaller, list rows and modal actions denser; `removeAttribute('data-density')` switches back at runtime. Without the attribute nothing changes.
+Fields and buttons become 40px high instead of 52 and 56, toggles, checkboxes and radios smaller, list rows and modal actions denser; since GlassKit 1.42.0 also `<glk-pill>` and `<glk-theme-toggle>`, 40px instead of 46, and `<glk-segmented>`, a row of about 32px as with `size="sm"`. `removeAttribute('data-density')` switches back at runtime. Without the attribute nothing changes.
 
 > **Requires GlassKit CSS >= 1.21.0.** The sizes are GlassKit's density tokens, so they reach every shadow root by inheritance, like the brand colors below — and so do your own: `[data-density='compact'] { --gl-btn-height: 36px; }`. With `data-glk-defaults="off"` the preset comes from `glasskit.css` on the page, like every other token. The global observer mirrors `data-density` onto each element's theme wrapper as well, so a rule keyed on the attribute matches inside the shadow root too.
 
@@ -373,14 +373,14 @@ Since 1.32.0, ten elements for the screens behind an app — a back office, an e
 </glk-tooltip>
 ```
 
-- `<glk-tooltip>` names or describes a control, on hover, keyboard focus and a long press; `<glk-menu>` is a menu button with menu roles, arrows, typeahead and Escape back to the button.
+- `<glk-tooltip>` names or describes a control, on hover, keyboard focus and a long press; `<glk-menu>` is a menu button with menu roles, arrows, typeahead and Escape back to the button, since 1.42.0 also in columns (`columns`), with icons on tinted tiles (`tile`).
 - `<glk-tree>` is the WAI-ARIA tree view, with children that load once when their item opens — `load-error` shows a failure and opening again retries; `<glk-breadcrumbs>` folds the middle levels into a "…" menu where the path does not fit.
-- `<glk-table>` wraps a native table in the page — sortable headers, a sticky header, row actions, an empty state, cards below a width; load `glasskit.css` for it.
-- `sortable` on `<glk-list>` and `<glk-tree>` reorders by mouse, touch (a long press) and keyboard (Space, arrows, Space), into submenus and onto breadcrumbs of the same `group`, with announcements a page can translate. Lists and trees change single items in place — DOM methods instead of a new render, the focus kept — and `highlight()` flashes an item that changed elsewhere.
+- `<glk-table>` wraps a native table in the page — sortable headers, a sticky header, row actions, an empty state, cards below a width, and since 1.42.0 a fixed first column (`sticky-first`) and rows to choose (`selectable`, the keys in `selected`, `glk-table-select`); load `glasskit.css` for it.
+- `sortable` on `<glk-list>` and `<glk-tree>` reorders by mouse, touch (a long press) and keyboard (Space, arrows, Space), into submenus and onto breadcrumbs of the same `group`, with announcements a page can translate; since 1.42.0 into empty and folded lists of the group, and on from list to list by keyboard. Lists and trees change single items in place — DOM methods instead of a new render, the focus kept — and `highlight()` flashes an item that changed elsewhere.
 - Panels open in the top layer — `<glk-popover>` too since 1.32.0 — so no `overflow: hidden` cuts them off; `<glk-modal>` and `<glk-sheet>` emit `glk-closed` once they are gone, for pages that render them from state.
 - Since 1.35.0 the state events `glk-open`, `glk-close` and `glk-closed` of popover, menu, modal, sheet and toast stay at the element and do not bubble, as the native `close` and `toggle` do not: a sheet's listener no longer takes the `glk-close` of a popover inside it. Listen on the element itself; every other `glk-*` event still bubbles.
 
-> **Requires GlassKit CSS >= 1.32.0** for the classes behind them: `.glass-tooltip`, `.glass-menu`, `.glass-tree`, `.glass-breadcrumbs`, the table's additions and the sorting states.
+> **Requires GlassKit CSS >= 1.32.0** for the classes behind them: `.glass-tooltip`, `.glass-menu`, `.glass-tree`, `.glass-breadcrumbs`, the table's additions and the sorting states; >= 1.42.0 for the menu's columns, the table's fixed first column and checkboxes, and empty or folded lists as drop targets.
 
 ### Solid and tint surfaces
 
@@ -456,6 +456,8 @@ inherits them — no JavaScript, no per-element setup:
 **Accent fills with white text (GlassKit 1.32.0).** `--gl-btn-primary-bg` (the background of `<glk-button variant="primary">`) and `--gl-color-primary-fill` (the chosen day of `<glk-date-strip>` and `<glk-calendar>`, the current step of `<glk-steps>`) darken the fills alone, so white text reaches AA without a darker brand colour; the dot of `<glk-radio>` follows `--gl-color-on-primary` like the checkbox tick. The recipe with the measured ratios is in GlassKit's README.
 
 **Focus marks (GlassKit 1.40.0).** Every element shows where the keyboard is, in one solid colour, `--gl-focus-ring`; GlassKit's orange reads 3:1 or more on the page and on glass. `<glk-button>`, `<glk-pill>` and the actions of `<glk-modal>` draw it as an outline: they had no mark at all, and a rule of the page could not reach them in their shadow roots. The other elements take the ring, 2px wide and no longer a tint. The colour follows the brand; one of your own goes into the token, solid. A darker brand can fall short on the brightest glass, a glow card in the middle of the page in dark mode, so measure it there. A project that set `--gl-border-focus` or `--gl-shadow-focus` itself keeps its own ring until it drops them. In forced colors, where the browser drops `box-shadow`, every element shows an outline in the text colour.
+
+**Controls on glass (GlassKit 1.42.0).** Each pane of glass adds white over what lies below it, and in dark mode the controls on a card on a card fell to 2.0 to 2.7:1. A `<glk-card>` now gives the controls on it the values a modal and a sheet give theirs: the segmented track, the tertiary button and the neutral badge lie in a well, the tinted badges on a scrim. Glass on glass takes deeper ones. A card finds the glass around it itself, through slots and shadow roots, and `nested` marks a pane of another kind. The labels of segmented options that are not chosen and of tertiary buttons take `--gl-color-control-text`. Light mode keeps its controls; only the scrims under the tinted badges change. A `<glk-toast>` lies on a ground of its own, `--gl-toast-ground`, so its text reads over a light picture too.
 
 Token defaults are placed on the document once, inside `@layer glasskit-defaults`, so
 pages that never load `glasskit.css` still work and your brand file always wins.

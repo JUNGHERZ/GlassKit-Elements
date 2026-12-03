@@ -1,5 +1,5 @@
 import { GlkElement } from './base.js';
-import { a as attachSortable } from './shared/sortable-DxyHuCmj.js';
+import { a as attachSortable } from './shared/sortable-DygGgqW4.js';
 import { k as keepFocus } from './shared/keep-focus-G4BvcQC6.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 

@@ -28,14 +28,53 @@ import '@jungherz-de/glasskit/glasskit-styles.js';
 // data-label, and keeps the table's roles explicit so assistive technology
 // still meets a table.
 //
+// sticky-first (since 1.42.0): the first column, the one that names the
+// rows, stays at the inline start while the table scrolls sideways —
+// GlassKit's .glass-table--sticky-first —, on a ground of its own once it
+// does (--gl-table-sticky-bg, else the header's, else the theme's middle
+// background, solid) and with the shade at its end edge, where the other
+// columns pass under it; the frame then draws no shade at its start. With sticky-header the corner lies above both.
+// Not as cards.
+//
+// Rows to choose (since 1.42.0): selectable adds a first cell with a
+// checkbox to each body row — GlassKit's .glass-table__select — and one to
+// the header that chooses all rows of the body, mixed while some are. A
+// row is known by its data-key, else by its place in the body (give rows
+// that are sorted or paged a data-key). A click toggles a row, Shift+click
+// the range from the last row clicked, Space on a focused box as on any
+// checkbox; each change by the user emits glk-table-select { keys, via }
+// (via "row", "range" or "all"). selected holds the keys — also of rows
+// not shown, another page of results or rows that come back after a
+// re-render — and the page sets it as well. A chosen row has the class
+// is-selected, tinted by GlassKit's --gl-table-selected-bg; the box is
+// what assistive technology reads. Each box is named after its row's first
+// cell, "Select Spring opening" (select-label, with {row} where the name
+// goes), the header's "Select all rows" (select-all-label). As cards the
+// box stands at the card's start, without a label.
+//
 // Attributes: sort, direction (ascending | descending), sticky-header,
-//             list-below
+//             list-below, sticky-first, selectable, select-label,
+//             select-all-label (the last four since 1.42.0)
+// Properties: sort, direction, stickyHeader, listBelow, stickyFirst,
+//             selectable, selected (an array of keys)
 // Slots:      default (the table), empty
-// Events:     glk-table-sort
+// Events:     glk-table-sort, glk-table-select (since 1.42.0)
 // Parts:      wrap, empty
 
 const ARROW = '<svg class="glass-table__sort-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 const DIRECTIONS = ['ascending', 'descending'];
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+/** The cell of the checkbox column; one in the foot stays empty. */
+function selectCell(tag, box) {
+  const cell = document.createElement(tag);
+  cell.className = 'glass-table__select';
+  cell.setAttribute('data-glk-select', '');
+  if (box) cell.innerHTML = `<label class="glass-checkbox"><input class="glass-checkbox__input" type="checkbox"><span class="glass-checkbox__box">${CHECK}</span></label>`;
+  return cell;
+}
+
+const text = el => el.textContent.replace(/\s+/g, ' ').trim();
 
 /** Sets an attribute only where it changes: each write would wake the observer. */
 function put(el, name, value) {
@@ -44,9 +83,14 @@ function put(el, name, value) {
 }
 
 class GlkTable extends GlkElement {
-  static get observedAttributes() { return ['sort', 'direction', 'sticky-header', 'list-below']; }
+  static get observedAttributes() { return ['sort', 'direction', 'sticky-header', 'list-below', 'sticky-first', 'selectable', 'select-label', 'select-all-label']; }
 
   static get observesLightDom() { return true; }
+
+  constructor() {
+    super();
+    this._selected = new Set();
+  }
 
   render() {
     this._frame = this.createElement('div', ['glass-table-frame']);
@@ -74,6 +118,7 @@ class GlkTable extends GlkElement {
       this._resize.observe(table);
       this._observed = table;
     }
+    this._applySelect(table);
     this._applySort(table);
     this._applyLabels(table);
     this._applyEmpty(table);
@@ -101,18 +146,103 @@ class GlkTable extends GlkElement {
     }
   }
 
-  /** Each cell knows its column's name, for the cards. */
+  /** Each cell knows its column's name, for the cards; the checkbox column has none. */
   _applyLabels(table) {
-    const names = this._headers(table).map(th => th.classList.contains('glass-table__actions') ? '' : th.textContent.replace(/\s+/g, ' ').trim());
+    const names = this._headers(table).filter(th => !th.hasAttribute('data-glk-select'))
+      .map(th => th.classList.contains('glass-table__actions') ? '' : text(th));
     for (const body of table.tBodies) {
       for (const row of body.rows) {
         let col = 0;
         for (const cell of row.cells) {
+          if (cell.hasAttribute('data-glk-select')) { put(cell, 'data-label', null); continue; }
           put(cell, 'data-label', names[col] ?? '');
           col += cell.colSpan || 1;
         }
       }
     }
+  }
+
+  _bodyRows(table) { return [...table.tBodies].flatMap(body => [...body.rows]); }
+
+  _key(row, index) { return row.dataset.key ?? String(index); }
+
+  /** The checkbox column: added while selectable, taken out after. */
+  _applySelect(table) {
+    if (!this.hasAttribute('selectable')) {
+      for (const cell of table.querySelectorAll(':scope > * > tr > [data-glk-select]')) cell.remove();
+      for (const row of this._bodyRows(table)) if (row.classList.contains('is-selected')) row.classList.remove('is-selected');
+      return;
+    }
+    const head = table.tHead;
+    if (head?.rows.length) {
+      const row = head.rows[0];
+      let cell = row.cells[0];
+      if (!cell?.hasAttribute('data-glk-select')) { cell = selectCell('th', true); row.insertBefore(cell, row.cells[0] ?? null); }
+      put(cell, 'rowspan', head.rows.length > 1 ? String(head.rows.length) : null);
+      put(cell, 'scope', 'col');
+    }
+    for (const row of this._bodyRows(table)) {
+      if (!row.cells[0]?.hasAttribute('data-glk-select')) row.insertBefore(selectCell('td', true), row.cells[0] ?? null);
+    }
+    for (const row of table.tFoot?.rows ?? []) {
+      if (!row.cells[0]?.hasAttribute('data-glk-select')) row.insertBefore(selectCell('td', false), row.cells[0] ?? null);
+    }
+    this._applyChecks(table);
+  }
+
+  /** The boxes, the rows' tint and the header's box follow the keys chosen. */
+  _applyChecks(table) {
+    if (!this.hasAttribute('selectable')) return;
+    const rows = this._bodyRows(table);
+    const pattern = this.getAttribute('select-label') || 'Select {row}';
+    let chosen = 0;
+    rows.forEach((row, i) => {
+      const on = this._selected.has(this._key(row, i));
+      if (on) chosen++;
+      const box = row.cells[0]?.hasAttribute('data-glk-select') ? row.cells[0].querySelector('input') : null;
+      if (box) {
+        if (box.checked !== on) box.checked = on;
+        const name = [...row.cells].find(cell => !cell.hasAttribute('data-glk-select'));
+        put(box, 'aria-label', pattern.replace('{row}', name ? text(name) : String(i + 1)));
+      }
+      if (row.classList.contains('is-selected') !== on) row.classList.toggle('is-selected', on);
+    });
+    const all = table.tHead?.rows[0]?.cells[0]?.hasAttribute('data-glk-select') ? table.tHead.rows[0].cells[0].querySelector('input') : null;
+    if (all) {
+      const every = rows.length > 0 && chosen === rows.length, some = chosen > 0 && !every;
+      if (all.checked !== every) all.checked = every;
+      if (all.indeterminate !== some) all.indeterminate = some;
+      if (all.disabled !== (rows.length === 0)) all.disabled = rows.length === 0;
+      put(all, 'aria-label', this.getAttribute('select-all-label') || 'Select all rows');
+    }
+  }
+
+  /** A box clicked: the row, the range from the last one, or all rows of the body. */
+  _onSelect(input, shift) {
+    const table = this._table;
+    if (!table) return;
+    const rows = this._bodyRows(table), keys = rows.map((row, i) => this._key(row, i));
+    let via;
+    if (input.closest('thead')) {
+      const every = keys.length > 0 && keys.every(key => this._selected.has(key));
+      for (const key of keys) { if (every) this._selected.delete(key); else this._selected.add(key); }
+      via = 'all';
+    } else {
+      const i = rows.indexOf(input.closest('tr'));
+      if (i < 0) return;
+      const on = input.checked, from = keys.indexOf(this._anchor);
+      if (shift && from >= 0 && from !== i) {
+        const [a, b] = from < i ? [from, i] : [i, from];
+        for (const key of keys.slice(a, b + 1)) { if (on) this._selected.add(key); else this._selected.delete(key); }
+        via = 'range';
+      } else {
+        if (on) this._selected.add(keys[i]); else this._selected.delete(keys[i]);
+        via = 'row';
+      }
+      this._anchor = keys[i];
+    }
+    this._applyChecks(table);
+    this.emit('glk-table-select', { keys: this.selected, via });
   }
 
   _applyEmpty(table) {
@@ -128,6 +258,9 @@ class GlkTable extends GlkElement {
     const sticky = this.hasAttribute('sticky-header') && !list;
     this._wrap.classList.toggle('glass-table-wrap--sticky', sticky);
     if (table.classList.contains('glass-table--sticky') !== sticky) table.classList.toggle('glass-table--sticky', sticky);
+    const first = this.hasAttribute('sticky-first') && !list;
+    this._frame.classList.toggle('glass-table-frame--sticky-first', first);
+    if (table.classList.contains('glass-table--sticky-first') !== first) table.classList.toggle('glass-table--sticky-first', first);
     this._applyRoles(table, list);
   }
 
@@ -156,6 +289,12 @@ class GlkTable extends GlkElement {
 
   setupEvents() {
     this._onClick = (e) => {
+      // A box of the checkbox column; a click on its label reaches the input as well.
+      const input = e.target;
+      if (input?.localName === 'input' && input.closest('[data-glk-select]') && input.closest('glk-table') === this) {
+        this._onSelect(input, e.shiftKey);
+        return;
+      }
       const button = e.composedPath().find(n => n.classList?.contains('glass-table__sort'));
       const th = button?.closest('th');
       if (!th || th.closest('glk-table') !== this) return;
@@ -167,6 +306,11 @@ class GlkTable extends GlkElement {
       this.setAttribute('direction', direction);
     };
     this.addEventListener('click', this._onClick);
+    // Shift+click on a box must not select the text between it and the last one.
+    this._onMouseDown = (e) => {
+      if (e.shiftKey && e.target.closest?.('[data-glk-select]') && e.target.closest('glk-table') === this) e.preventDefault();
+    };
+    this.addEventListener('mousedown', this._onMouseDown);
     this._onScroll = () => this._applyEdges();
     this._wrap.addEventListener('scroll', this._onScroll, { passive: true });
     this._onSlotChange = () => { const t = this._table; if (t) this._applyEmpty(t); };
@@ -182,6 +326,7 @@ class GlkTable extends GlkElement {
 
   teardownEvents() {
     this.removeEventListener('click', this._onClick);
+    this.removeEventListener('mousedown', this._onMouseDown);
     this._wrap?.removeEventListener('scroll', this._onScroll);
     this._emptySlot?.removeEventListener('slotchange', this._onSlotChange);
     this._resize?.disconnect();
@@ -206,6 +351,24 @@ class GlkTable extends GlkElement {
   set listBelow(v) {
     if (v) this.setAttribute('list-below', v);
     else this.removeAttribute('list-below');
+  }
+
+  get stickyFirst() { return this.getBoolAttr('sticky-first'); }
+  set stickyFirst(v) { this.setBoolAttr('sticky-first', v); }
+
+  get selectable() { return this.getBoolAttr('selectable'); }
+  set selectable(v) { this.setBoolAttr('selectable', v); }
+
+  /** The keys of the chosen rows: those shown in their order, then the others. */
+  get selected() {
+    const table = this._table;
+    const shown = table ? this._bodyRows(table).map((row, i) => this._key(row, i)).filter(key => this._selected.has(key)) : [];
+    return [...shown, ...[...this._selected].filter(key => !shown.includes(key))];
+  }
+  set selected(v) {
+    this._selected = new Set([].concat(v ?? []).map(String));
+    const table = this._table;
+    if (table && this._wrap) this._applyChecks(table);
   }
 }
 

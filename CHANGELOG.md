@@ -7,6 +7,85 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.42.0] – 2026-12-03
+
+Versions stay aligned with GlassKit at 1.42.0, which this release is built against (peer dependency `>=1.42.0`).
+
+### Added
+
+- **Rows to choose in `<glk-table>`: `selectable`.** A list of records that the page acts on in bulk, to archive, export or assign, needed its own checkbox column, and a table rendered again lost what was ticked.
+  - `selectable` adds a first cell with a checkbox to each row of the body, GlassKit 1.42.0's `.glass-table__select`, and one to the header that chooses all rows of the body, mixed while some are and disabled while there are none. A cell in the foot stays empty.
+  - A row is known by its `data-key`, else by its place in the body. Give rows that are sorted or paged a `data-key`.
+  - A click toggles a row, Shift+click the range from the last row clicked, without selecting the text between them, and Space on a focused box toggles it as on any checkbox. Each change by the user emits `glk-table-select { keys, via }`, with `via` `"row"`, `"range"` or `"all"`.
+  - The property `selected` holds the keys, also of rows not shown: another page of results, or rows that come back after the page rendered them again. The page sets it too, without an event.
+  - A chosen row has the class `is-selected`, tinted by `--gl-table-selected-bg`; the box is what assistive technology reads. Each box is named after the first cell of its row, "Select Spring opening": `select-label` words it, with `{row}` where the name goes, and `select-all-label` the header's, "Select all rows". As cards the box stands at the card's start, without a label.
+  - The issue's sketch, with the two labels added.
+
+  ([#72](https://github.com/JUNGHERZ/GlassKit-Elements/issues/72))
+- **A fixed first column in `<glk-table>`: `sticky-first`.** The cells that name the rows stay at the inline start while a wide table scrolls sideways, GlassKit 1.42.0's `.glass-table--sticky-first`. Once the table scrolls they lie on a ground of their own, with a shade at their end edge where the other columns pass under them, and the frame draws no shade at its start. With `sticky-header` the corner lies above both, and the column of checkboxes stays with the first one. As cards nothing changes.
+  - The ground is `--gl-table-sticky-bg`, else `--gl-table-header-bg`, as the issue proposed, and else the theme's middle background, solid. At the 94 % of the actions' ground the names of the columns passing under the first one showed through it.
+
+  ([#71](https://github.com/JUNGHERZ/GlassKit-Elements/issues/71))
+- **A list header that folds and counts: `collapsible`, `collapsed` and `count` on `<glk-list>`.** A long form or a board of sections had no way to fold one of them.
+  - `collapsible` makes the header a button, GlassKit 1.42.0's `.glass-list__fold`: a chevron that turns, the name, and at its end the number of items, which stays while the list is folded. The button says `aria-expanded` and names the list it controls; its label is the control text, which reads 4.5:1 on glass where the muted header did not.
+  - `count` sets a number of the page's own, for a list that loads its rows later, and `count=""` shows none. Items added, removed, hidden or shown change the count.
+  - `collapsed` folds the list. A press on the header toggles it and emits `glk-toggle { collapsed }`, and so does a drag that opens it; set by the page, it emits nothing.
+  - Folded, the items stay in the DOM, out of sight and out of the tab order. The focus in a list that folds goes to its header.
+  - Parts `fold` and `count`.
+
+  ([#75](https://github.com/JUNGHERZ/GlassKit-Elements/issues/75))
+- **Empty and folded lists take a dragged item.** The lists of a sort `group` take an item where no item can.
+  - An empty list takes it on its body and its header. While a drag is on, it is as high as GlassKit's `--gl-sort-empty-min-height`, 56 px, and lights up as a whole under the pointer.
+  - A folded list takes it on its header, at its end, and opens when the pointer rests on it for 600 ms, the delay a tree's closed items have. The header of an open list takes the item before its first one.
+  - The keyboard goes on from list to list: ArrowDown past the last place into the next list of the group, in the order of the page, ArrowUp before the first into the one before it, announced with the list's name. A folded list takes the item at its end, and the drop opens it, so the item keeps the focus.
+  - For such a drop `glk-sort` has `target: null` and `to: { container: the list, index }`. `glk-sort-over` names the `container` the item would land in now, for every target.
+  - The issue's first shape, one list per section, as it exists. It left open whether a keyboard drop opens a folded list; it does, so the focus stays on the item.
+
+  ([#75](https://github.com/JUNGHERZ/GlassKit-Elements/issues/75))
+- **Columns and tiles in `<glk-menu>`: `columns` and `tile`.** A palette of several groups, such as the field types of a form builder, scrolled in one narrow column although a wide screen had room for all of it.
+  - `columns="2"` lays the items out in two columns, GlassKit 1.42.0's `.glass-menu--columns`, and lets the panel grow to `--gl-menu-max-width`, 640 px. The items of each `<glk-menu-group>` flow into the columns, the group's label and the separators span them. A window up to 480 px wide gets one column again.
+  - The arrow keys follow the layout: Down and Up within a column and on into the next or the previous one at its end, Left and Right across a row, where they stop at its edge. Home, End and typed letters keep the order of the items.
+  - `tile` on `<glk-menu-item>` puts the icon on a tinted tile, 26 px, in the item's `--gl-menu-item-tone`. In dark mode the icon takes GlassKit's `--gl-tone-lift`: a mid-tone such as `#7c3aed` read 1.2:1 on its tint, now 3.2:1. Part `icon` on the icon's box, and `--gl-menu-icon-size` (18 px) sizes it.
+
+  ([#74](https://github.com/JUNGHERZ/GlassKit-Elements/issues/74))
+- **A sheet inside a pane: `contained` on `<glk-sheet>`.** A modeless sheet beside a table covered the page's header and the panes beside it. `contained` places it against the nearest positioned element around it, GlassKit 1.42.0's `.glass-sheet-overlay--contained`: the side inset measures from that box, and a sheet from below rises no higher than 88 % of it. A modal sheet lies in the top layer, which no element holds, and there it changes nothing. ([#73](https://github.com/JUNGHERZ/GlassKit-Elements/issues/73))
+- **Actions and a hint in `<glk-textarea>`: `slot="actions"`, `hint`.** A prompt or a message field had no place for its send button.
+  - `slot="actions"` lies inside the field's box, at its bottom end corner, on GlassKit 1.42.0's `.glass-textarea-wrap`. The field keeps the height of the actions free at its bottom, measured, so the text never runs under them, and only what can be used takes the pointer: a click beside the button lands in the field.
+  - While the field is disabled or read-only, the slotted controls are disabled too, and enabled again after; a control the page disabled itself stays so.
+  - `slot="hint"`, or the `hint` attribute for plain text, is a line below the field and describes it, beside the counter.
+  - A page sends from the button's `glk-click` and from Ctrl+Enter or Cmd+Enter with a `keydown` listener of its own, as the docs show. `glk-change` reports a value that is done, on those keys and also on leaving the field, and a click on the button leaves it.
+  - Parts `field` (the text area), `box`, `actions` and `hint`.
+
+  ([#79](https://github.com/JUNGHERZ/GlassKit-Elements/issues/79))
+- **A square button for an icon alone: `size="icon"` on `<glk-button>`.** As wide as it is high, combined as `auto` is: 56, 44 (`sm icon`) or 64 px (`lg icon`), and 40, 32 or 48 px in the compact density. `aria-label` names it, or a `<glk-tooltip as-label>`. ([#76](https://github.com/JUNGHERZ/GlassKit-Elements/issues/76))
+- **The pill's size and inner button: `--gl-pill-size` and part `button` on `<glk-pill>`.** 46 px as before, 40 px in the compact density; a toolbar sets its own. ([#76](https://github.com/JUNGHERZ/GlassKit-Elements/issues/76))
+- **A small segmented control: `size="sm"` on `<glk-segmented>`.** A row of about 32 px beside small buttons in the head of a pane, for a view switch or a preview switch of icons alone, whose options are 26 px square. GlassKit's `--gl-segmented-padding`, `--gl-segmented-item-padding` and `--gl-segmented-icon-item-size` set another size. The issue asked for icon options of 28 to 32 px in the compact step; 26 px keeps the row at 32 px and stays above the 24 px of WCAG 2.5.8. ([#78](https://github.com/JUNGHERZ/GlassKit-Elements/issues/78))
+- **A badge in a tone of the page's own: `tone` on `<glk-badge>`.** For the values of a choice that are no states: a shift that is early, late or at night, the kind of a record, a team. GlassKit 1.42.0's `.glass-badge--tone` gives it a tint of the colour, a stronger border, and a third of it in the theme's text colour as text, so any tone reads 4.5:1 in both themes, chosen or not. A colour as the value, `tone="#7c3aed"`, sets `--gl-badge-tone` on the badge; `tone` without one takes the token from the element around it, a cell or a column. The issue offered a free tint or a set of named tones; this is the free tint, since a mix with the text colour reaches every tone at once. ([#77](https://github.com/JUNGHERZ/GlassKit-Elements/issues/77))
+- **Controls that read on a card, and on glass on glass: `nested` on `<glk-card>`.** In dark mode the controls on a card on a card fell to 2.0 to 2.7:1. GlassKit 1.42.0 gives the controls on a card the values a modal and a sheet give theirs, and glass on glass deeper ones. A `<glk-card>` finds the glass around it itself, on every connect: another `<glk-card>`, a `<glk-modal>` or a `<glk-sheet>`, or an element with `.glass-card`, `.glass-modal` or `.glass-sheet`, through slots and shadow roots. `nested` marks a pane of another kind. The controls of the elements on it, `<glk-segmented>`, a tertiary `<glk-button>` and `<glk-badge>`, follow on their own. ([GlassKit #34](https://github.com/JUNGHERZ/GlassKit/issues/34))
+
+### Changed
+
+- **A side sheet keeps its head and its actions in view** (GlassKit 1.42.0). The body scrolls between them; before, the whole panel scrolled, and with long content the actions were out of sight until its end, where the head was gone. The issue offered an attribute for it, should existing pages keep the old way; the panel that scrolls as a whole has no use that the pinned one lacks, so it is the default. ([#73](https://github.com/JUNGHERZ/GlassKit-Elements/issues/73))
+- **The compact density reaches `<glk-pill>`, `<glk-theme-toggle>` and `<glk-segmented>`** (GlassKit 1.42.0): the pill and the theme toggle are 40 px instead of 46, the segmented control a row of about 32 px instead of 42 and 44. ([#76](https://github.com/JUNGHERZ/GlassKit-Elements/issues/76), [#78](https://github.com/JUNGHERZ/GlassKit-Elements/issues/78))
+
+### Fixed
+
+- **A popover's trigger ran over what came after it.** In a narrow row, a trigger with a one-line label that ends in an ellipsis kept the width of its text. GlassKit 1.42.0's `.glass-popover-anchor` is never wider than its place now, and the part `anchor` reaches it. ([#70](https://github.com/JUNGHERZ/GlassKit-Elements/issues/70))
+- **Firefox scrolled the page to a modeless sheet that was still waiting to slide in.** The first focus that `show()` gives scrolled the page, or the pane of a contained sheet, to the panel outside its box. The sheet puts them back where they were. ([#73](https://github.com/JUNGHERZ/GlassKit-Elements/issues/73))
+- **`<glk-textarea>` missed the same text sent twice.** After the page had set its value, the empty field after sending for instance, the same text typed again and sent with Ctrl+Enter or Cmd+Enter gave no `glk-change`, and leaving a field the page had cleared could report an empty value. A value the page sets, by property, attribute or form reset, is the start from which a change counts now. Since 1.35.0. ([#79](https://github.com/JUNGHERZ/GlassKit-Elements/issues/79))
+- **The header of a numeric column in `<glk-table>` stood at the start** (GlassKit 1.42.0). It stands at the end now, above its figures, the sort arrow before the label, and the header row keeps its height. ([GlassKit #33](https://github.com/JUNGHERZ/GlassKit/issues/33))
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151, the same in all three:
+- **Table:** a click, a Shift+click on the third row after and before, the header's box twice and Space give the keys and `via` expected, with no text selected; the header's box mixed while some rows are chosen. Keys set by the page, one of them not in the table, survive the rows reversed and a row added; the names of the boxes follow the rows. As cards the box stands at the card's start. Scrolled sideways, the first column stays 44 px from the start, after the boxes, and no text shows through it.
+- **Lists:** a drag into an empty list, onto the header of an empty one, onto a folded one (its count 3 after), a rest on a folded one (it opens and the item lands before its first), onto the header of an open one and into another group (cancelled) end as expected. The keyboard passes through five lists and back, with the announcements above; a keyboard drop into a folded list opens it with the focus on the item.
+- **Menu:** two columns, Down from the end of the first column into the second, Left and Right across a row, Home, End and a typed letter in the order of the items; one column in a narrow window, where Down goes through all items.
+- **Sheet:** a contained sheet stays in its pane, 16 px from its edges, and the page, scrolled 2030 px down, stays there in Firefox too; the body scrolls between head and actions.
+- **Text area:** the actions stand 8 px from the end and the bottom; the last line of text ends where they begin; a click beside the button lands in the field.
+- **Card:** a card in a card, in a modal, in a shadow root and in an element with `.glass-card` takes the nested values; a card on the page does not.
+- **Pages:** docs, showcase and landing pages render as in 1.41.0, apart from the new sections and what GlassKit 1.42.0 changes. In dark mode segmented controls, tertiary buttons and badges lie in the well, their labels brighter, in the docs, on the showcase's cards and in the phone of the landing page. In light mode the header of the amount column stands flush with its figures, and a tinted badge on a card lies on the light scrim, one or two levels darker.
+
+---
+
 ## [1.41.0] – 2026-11-19
 
 Versions stay aligned with GlassKit at 1.41.0, which this release is built against (peer dependency `>=1.41.0`).
@@ -1615,6 +1694,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.42.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.42.0
 [1.41.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.41.0
 [1.40.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.40.0
 [1.39.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.39.0

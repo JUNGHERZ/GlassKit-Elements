@@ -10,9 +10,11 @@ import { panelOpenWithin } from '../../overlay.js';
 //             and close-label (a close button in the head; default
 //             "Close"), placement (bottom | start | end) and modeless;
 //             since 1.39.0 initial-focus ("panel": a modal sheet starts at
-//             its panel, not at the first field it holds)
+//             its panel, not at the first field it holds); since 1.42.0
+//             contained (a modeless sheet in a pane: placed against the
+//             nearest positioned element around it, not the window)
 // Properties: open, inline, label, dismissible, closeLabel, placement,
-//             modeless, initialFocus · Methods: show(), close() —
+//             modeless, initialFocus, contained · Methods: show(), close() —
 //             close() returns a promise that settles with glk-closed
 //             (since 1.32.0)
 // Slots:      default (content), actions; since 1.35.0 eyebrow (a short
@@ -42,6 +44,15 @@ import { panelOpenWithin } from '../../overlay.js';
 // first (since 1.36.0) —, a click outside does not, and the focus moves
 // into it on opening and back where it came from on closing.
 //
+// contained (since 1.42.0) keeps a modeless sheet inside a pane: GlassKit's
+// .glass-sheet-overlay--contained puts the overlay against the nearest
+// positioned element around the sheet — the pane, position: relative —
+// and --gl-sheet-side-inset measures from that box, so the panes beside it
+// and the page's header stay in view and usable. A modal sheet lies in the
+// top layer, which no element holds: there it changes nothing. A side
+// sheet's head and actions stay at the panel's two ends, and its body
+// scrolls between them (since 1.42.0, in GlassKit).
+//
 // Since 1.30.0 the overlay is a native <dialog> opened with showModal(), as
 // <glk-modal>'s. It lies in the top layer, above every fixed or transformed
 // element of the page whatever its z-index — a fixed tab bar with a
@@ -59,6 +70,19 @@ const HIDE_FALLBACK_MS = 400;
 const PLACEMENTS = ['start', 'end'];
 const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true" part="close-icon"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
 
+/** The scroll positions of the boxes around an element, through shadow roots, and the page's. */
+function scrollPlaces(el) {
+  const places = [];
+  for (let n = el.parentNode || el.host; n; n = n.parentNode || n.host) {
+    if (n.nodeType === Node.ELEMENT_NODE && (n.scrollTop || n.scrollLeft || n.scrollHeight > n.clientHeight || n.scrollWidth > n.clientWidth)) {
+      places.push([n, n.scrollTop, n.scrollLeft]);
+    }
+  }
+  const page = document.scrollingElement;
+  if (page) places.push([page, page.scrollTop, page.scrollLeft]);
+  return places;
+}
+
 /** The element that has the focus, through shadow roots. */
 function deepActive() {
   let a = document.activeElement;
@@ -72,7 +96,7 @@ function reducedMotion() {
 
 class GlkSheet extends GlkElement {
   static get observedAttributes() {
-    return ['open', 'inline', 'title', 'label', 'dismissible', 'close-label', 'placement', 'modeless', 'initial-focus'];
+    return ['open', 'inline', 'title', 'label', 'dismissible', 'close-label', 'placement', 'modeless', 'initial-focus', 'contained'];
   }
 
   render() {
@@ -156,6 +180,7 @@ class GlkSheet extends GlkElement {
   _applyPlacement() {
     for (const p of PLACEMENTS) this._overlay.classList.toggle(`glass-sheet-overlay--${p}`, this.placement === p);
     this._overlay.classList.toggle('glass-sheet-overlay--modeless', this.modeless);
+    this._overlay.classList.toggle('glass-sheet-overlay--contained', this.modeless && this.contained);
     // Modeless, or with initial-focus="panel" (since 1.39.0), the panel takes
     // the focus when nothing inside asks for it. As the dialog's autofocus
     // the panel is what showModal() focuses, not the first field: a text
@@ -194,9 +219,15 @@ class GlkSheet extends GlkElement {
     const dialog = this._overlay;
     this._settle();
     if (!dialog.open) {
+      let places = [];
       if (this.modeless) {
         // In the page, not over it: where the focus was, it goes back to.
         this._returnFocus = deepActive();
+        // Firefox scrolls to the first focus that show() gives: a sheet in
+        // a pane (contained) lies in the page, and the page or the pane
+        // moved to the panel still waiting outside to slide in. They go
+        // back below.
+        places = scrollPlaces(this);
         dialog.show();
       } else {
         dialog.showModal();
@@ -213,6 +244,9 @@ class GlkSheet extends GlkElement {
       // overlay clips without scrolling anyway.
       dialog.scrollTop = 0;
       dialog.scrollLeft = 0;
+      for (const [el, top, left] of places) {
+        if (el.scrollTop !== top || el.scrollLeft !== left) el.scrollTo({ top, left, behavior: 'instant' });
+      }
       this.emit('glk-open', null, { bubbles: false });
     }
     void dialog.offsetHeight; // reflow, so the transition starts from the closed state
@@ -329,6 +363,7 @@ class GlkSheet extends GlkElement {
       case 'dismissible':
       case 'close-label': this._applyClose(); break;
       case 'placement':
+      case 'contained':
       case 'initial-focus': this._applyPlacement(); break;
       case 'modeless':
         this._applyPlacement();
@@ -403,6 +438,9 @@ class GlkSheet extends GlkElement {
 
   get modeless() { return this.getBoolAttr('modeless'); }
   set modeless(v) { this.setBoolAttr('modeless', v); }
+
+  get contained() { return this.getBoolAttr('contained'); }
+  set contained(v) { this.setBoolAttr('contained', v); }
 }
 
 customElements.define('glk-sheet', GlkSheet);

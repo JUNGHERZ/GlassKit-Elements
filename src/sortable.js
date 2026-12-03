@@ -35,6 +35,13 @@
 // ArrowUp before the first into the one before it — into a folded list at
 // its end, and the drop opens it, so that the item keeps the focus.
 // glk-sort-over also names the container the item would land in.
+//
+// Since 1.43.0 a list may take an item as a whole also while it has rows
+// (<glk-list drop="list">): a column of a board whose order the page
+// keeps. It lights up wherever the item is over it, with no line between
+// rows; glk-sort says to: { container, index: null }. The list an item
+// comes from takes it back as no move, and the keyboard passes such a list
+// in one step.
 
 const groups = new Map();           // group name → Set of hosts
 const DRAG_START = 6;               // px of pointer travel before a drag
@@ -117,6 +124,8 @@ function scrollerOf(el) {
  *                    folded list, the body of an empty one — else null
  *   head()           its header, if one shows
  *   folded()         whether it is folded
+ *   whole()          whether it takes an item as a whole also while it has
+ *                    rows (since 1.43.0)
  *   fill(on)         an empty one grows to a target while a drag is on
  *   shown()          whether it can be seen
  * Returns { keydown(e, item) → handled, dragging, sync(), destroy() }.
@@ -159,6 +168,10 @@ export function attachSortable(host, adapter) {
   const adapterOf = container => ownerOf(container)._sortAdapter;
   /** A list that is folded: it has a place at its end only. */
   const folded = container => Boolean(container._sortAdapter?.zone && container._sortAdapter.folded());
+  /** A list that takes an item as a whole, also while it has rows (since 1.43.0). */
+  const whole = container => Boolean(container._sortAdapter?.zone && container._sortAdapter.whole?.());
+  /** A list with one place only: folded, or whole. */
+  const single = container => folded(container) || whole(container);
   const positionIn = (container, item) => {
     const list = adapterOf(container).childrenOf(container);
     return { position: list.indexOf(item) + 1, size: list.length };
@@ -214,8 +227,10 @@ export function attachSortable(host, adapter) {
    */
   const listTarget = (list, x, y) => {
     const a = list._sortAdapter;
+    // The list the item comes from takes it back as no move.
+    if (list === host && whole(list)) return null;
     const zone = a.zone();
-    if (zone) return { kind: 'list', host: list, item: null, container: list, el: zone, position: 'inside', folded: a.folded() };
+    if (zone) return { kind: 'list', host: list, item: null, container: list, el: zone, position: 'inside', folded: a.folded(), whole: whole(list) };
     const r = a.head()?.getBoundingClientRect();
     if (!r || x < r.left || x > r.right || y < r.top || y > r.bottom) return null;
     const first = a.items()[0];
@@ -242,6 +257,8 @@ export function attachSortable(host, adapter) {
         if (!el.localName.endsWith('-item')) continue;
         const owner = hostOfItem(el);
         if (!owner || el.localName !== drag.item.localName) continue;
+        // An item of a list that takes items as a whole stands for its list.
+        if (whole(owner)) return listTarget(owner, x, y);
         if (el === drag.item || drag.item.contains(el)) return null;
         const a = owner._sortAdapter;
         const row = a.rowOf(el);
@@ -263,7 +280,8 @@ export function attachSortable(host, adapter) {
     if (target.kind === 'crumb') return { container: target.item, index: null };
     const a = target.host._sortAdapter;
     if (target.kind === 'list') {
-      return { container: target.container, index: a.childrenOf(target.container).filter(i => i !== item).length };
+      // Into a list that keeps its own order: no place in it (since 1.43.0).
+      return { container: target.container, index: target.whole ? null : a.childrenOf(target.container).filter(i => i !== item).length };
     }
     if (target.position === 'inside') {
       const list = a.childrenOf(target.item).filter(i => i !== item);
@@ -530,7 +548,8 @@ export function attachSortable(host, adapter) {
     const a = owner._sortAdapter;
     // A list that takes the item as a whole (since 1.42.0): folded, or empty.
     const zone = container === owner && a.zone?.();
-    if (zone) return { kind: 'list', host: owner, item: null, container, el: zone, position: 'inside', folded: a.folded() };
+    if (zone && container === host && whole(container)) return null;      // home: no move
+    if (zone) return { kind: 'list', host: owner, item: null, container, el: zone, position: 'inside', folded: a.folded(), whole: whole(container) };
     const list = a.childrenOf(container).filter(i => i !== drag.item);
     if (list.length === 0) return container === owner ? null : { kind: 'item', host: owner, item: container, el: a.rowOf(container), position: 'inside' };
     const inline = flowsInline(a, container);
@@ -544,6 +563,12 @@ export function attachSortable(host, adapter) {
     const m = messages();
     if (container.localName === 'glk-breadcrumb') { say(m.onto({ container: labelOf(container) })); return; }
     const a = adapterOf(container);
+    // A list that keeps its own order has no position to say (since 1.43.0).
+    if (whole(container)) {
+      if (container === host) { say(m.moved(positionIn(container, drag.item))); return; }
+      say(m.onto({ container: a.nameOf(container) }));
+      return;
+    }
     const size = a.childrenOf(container).filter(i => i !== drag.item).length + 1;
     const where = { position: index + 1, size };
     say(container === drag.kb.home && !crossed ? m.moved(where) : m.into({ ...where, container: a.nameOf(container) }));
@@ -597,22 +622,22 @@ export function attachSortable(host, adapter) {
       const next = at < 0 ? null : lists[at + dir];
       if (!next) return;
       kb.container = next;
-      kb.index = dir > 0 && !folded(next) ? 0 : next._sortAdapter.childrenOf(next).filter(i => i !== drag.item).length;
+      kb.index = dir > 0 && !single(next) ? 0 : next._sortAdapter.childrenOf(next).filter(i => i !== drag.item).length;
       crossed = true;
     };
     switch (key) {
       case 'ArrowUp':
-        if (kb.index > 0 && !folded(kb.container)) kb.index -= 1;
+        if (kb.index > 0 && !single(kb.container)) kb.index -= 1;
         else cross(-1);
         break;
       case 'ArrowDown':
-        if (kb.index < list().length && !folded(kb.container)) kb.index += 1;
+        if (kb.index < list().length && !single(kb.container)) kb.index += 1;
         else cross(1);
         break;
-      case 'Home': if (!folded(kb.container)) kb.index = 0; break;
-      case 'End': kb.index = list().length; break;
+      case 'Home': if (!single(kb.container)) kb.index = 0; break;
+      case 'End': if (!single(kb.container)) kb.index = list().length; break;
       case 'in': {
-        const above = folded(kb.container) ? null : list()[kb.index - 1];
+        const above = single(kb.container) ? null : list()[kb.index - 1];
         const a = adapterOf(kb.container);
         if (!above || !a.canContain(above)) { e.preventDefault(); return true; }
         kb.container = above;

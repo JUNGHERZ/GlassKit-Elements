@@ -33,12 +33,23 @@ import { GlkFormElement, fieldLabelSheet, applyControlName, CONTROL_NAME_ATTRS }
 // field in GlassKit's .glass-hint, and describes the field, as the counter
 // does.
 //
+// A reference above the text (since 1.43.0): slot="reference" lies inside
+// the field's box at its top, GlassKit's .glass-textarea-wrap__reference —
+// the message being replied to, a bar in the accent colour at its start,
+// muted text up to two lines with an ellipsis, and a small button of the
+// page's at its end that removes it (the page takes the reference away on
+// its glk-click). It shows while something is slotted; the field keeps its
+// height free at the top, measured, and it describes the field, so a
+// screen reader hears what is being answered.
+//
 // Attributes: label, placeholder, rows, readonly, name, value, required,
 //             counter, hint (since 1.42.0), minlength, maxlength,
 //             autocomplete, inputmode, label-hidden, aria-label,
 //             aria-labelledby
-// Slots:      label-end, actions, hint (both since 1.42.0)
-// Parts:      label, field, box, actions, hint (all but label since 1.42.0)
+// Slots:      label-end, actions, hint (both since 1.42.0), reference
+//             (since 1.43.0)
+// Parts:      label, field, box, actions, hint (all but label since 1.42.0),
+//             reference (since 1.43.0)
 
 const FORWARDED = ['minlength', 'maxlength', 'autocomplete', 'inputmode'];
 
@@ -49,6 +60,17 @@ actionsSheet.replaceSync(`
   .glass-textarea-wrap__actions ::slotted(:enabled),
   .glass-textarea-wrap__actions ::slotted(a[href]),
   .glass-textarea-wrap__actions ::slotted([tabindex]:not(:disabled)) { pointer-events: auto; }
+  /* The reference (since 1.43.0): its text clamped to two lines, a button
+     of its own at its end and taking the pointer. */
+  .glass-textarea-wrap__reference ::slotted(:not(button, glk-button)) {
+    flex: 1 1 auto; min-width: 0;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .glass-textarea-wrap__reference ::slotted(button),
+  .glass-textarea-wrap__reference ::slotted(glk-button) { flex: none; }
+  .glass-textarea-wrap__reference ::slotted(:enabled),
+  .glass-textarea-wrap__reference ::slotted(a[href]),
+  .glass-textarea-wrap__reference ::slotted([tabindex]:not(:disabled)) { pointer-events: auto; }
 `);
 
 class GlkTextarea extends GlkFormElement {
@@ -89,7 +111,11 @@ class GlkTextarea extends GlkFormElement {
     this._actions = this.createElement('span', ['glass-textarea-wrap__actions'], { part: 'actions', hidden: '' });
     this._actionsSlot = this.createElement('slot', [], { name: 'actions' });
     this._actions.appendChild(this._actionsSlot);
-    this._box.append(this._textarea, this._actions);
+    // The reference above the text (since 1.43.0).
+    this._reference = this.createElement('div', ['glass-textarea-wrap__reference'], { id: 'reference', part: 'reference', hidden: '' });
+    this._referenceSlot = this.createElement('slot', [], { name: 'reference' });
+    this._reference.appendChild(this._referenceSlot);
+    this._box.append(this._reference, this._textarea, this._actions);
 
     // The hint below: the slotted content, else the attribute's text.
     this._hint = this.createElement('div', ['glass-hint'], { id: 'hint', part: 'hint', hidden: '' });
@@ -131,13 +157,16 @@ class GlkTextarea extends GlkFormElement {
     this._onSlotChange = () => this._applySlots();
     this._actionsSlot.addEventListener('slotchange', this._onSlotChange);
     this._hintSlot.addEventListener('slotchange', this._onSlotChange);
+    this._referenceSlot.addEventListener('slotchange', this._onSlotChange);
     this._actionsObserver = new ResizeObserver(entries => {
       for (const entry of entries) {
         const size = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height;
-        if (size > 0) this._box.style.setProperty('--gl-textarea-actions-size', `${size}px`);
+        const name = entry.target === this._reference ? 'reference' : 'actions';
+        if (size > 0) this._box.style.setProperty(`--gl-textarea-${name}-size`, `${size}px`);
       }
     });
     this._actionsObserver.observe(this._actions);
+    this._actionsObserver.observe(this._reference);
     this._applySlots();
   }
 
@@ -148,6 +177,7 @@ class GlkTextarea extends GlkFormElement {
     this._textarea?.removeEventListener('keydown', this._onKeydown);
     this._actionsSlot?.removeEventListener('slotchange', this._onSlotChange);
     this._hintSlot?.removeEventListener('slotchange', this._onSlotChange);
+    this._referenceSlot?.removeEventListener('slotchange', this._onSlotChange);
     this._actionsObserver?.disconnect();
     this._actionsObserver = null;
   }
@@ -157,6 +187,8 @@ class GlkTextarea extends GlkFormElement {
     if (!this._actions) return;
     this._actions.hidden = this._actionsSlot.assignedElements({ flatten: true }).length === 0;
     this._box.classList.toggle('glass-textarea-wrap--actions', !this._actions.hidden);
+    this._reference.hidden = this._referenceSlot.assignedNodes({ flatten: true }).every(n => n.nodeType !== Node.ELEMENT_NODE && !n.textContent.trim());
+    this._box.classList.toggle('glass-textarea-wrap--reference', !this._reference.hidden);
     this._hint.hidden = this._hintSlot.assignedElements({ flatten: true }).length === 0 && !this.getAttribute('hint');
     this._applyDescription();
     this._applyLock();
@@ -245,6 +277,7 @@ class GlkTextarea extends GlkFormElement {
   /** The hint and the counter describe the field while they show. */
   _applyDescription() {
     const ids = [];
+    if (this._reference && !this._reference.hidden) ids.push('reference');
     if (this._hint && !this._hint.hidden) ids.push('hint');
     if (this.getBoolAttr('counter')) ids.push('counter');
     if (ids.length) this._textarea.setAttribute('aria-describedby', ids.join(' '));

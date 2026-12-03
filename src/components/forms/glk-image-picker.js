@@ -1,4 +1,5 @@
 import { GlkElement } from '../../base.js';
+import { acceptsFile, attachFileDrop } from '../../file-drop.js';
 
 // One image with a preview, resized on the client before it goes anywhere.
 // Came back from EhrenPfoten in 1.16.0, where it was the photo picker.
@@ -16,8 +17,10 @@ import { GlkElement } from '../../base.js';
 //             data URL of megabytes never lands in the DOM.
 // Events:     glk-change { dataUrl, width, height, size } — after a pick;
 //             on remove with an empty dataUrl and zeros
-//             glk-error { message, name } — when the file cannot be decoded
-//             (Chrome cannot read HEIC; a corrupt file)
+//             glk-error { message, name, reason } — when the file cannot be
+//             decoded (Chrome cannot read HEIC; a corrupt file), reason
+//             "decode"; since 1.43.0 also when it is not of a kind accept
+//             takes, reason "type", before any decoding
 // Parts:      picker, preview, meta, label, hint, actions
 //
 // Decoding goes through createImageBitmap with imageOrientation 'from-image',
@@ -28,6 +31,12 @@ import { GlkElement } from '../../base.js';
 // again. Not form-associated: the form value would be either the original
 // file, which is not what gets uploaded, or a data URL of megabytes. Listen
 // to glk-change and upload, or copy the data URL into a hidden field.
+//
+// A file dropped on the picker (since 1.43.0) is taken as one chosen in the
+// dialog: while it is dragged over, the picker shows GlassKit's dashed
+// frame (.is-drop-target). accept is checked for every file, dropped or
+// chosen — the dialog's filter can be switched off by the user. For files
+// that are no pictures, a CSV to import, see <glk-file-picker>.
 
 const PLACEHOLDER = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 15l-5-4-8 8"/></svg>';
 
@@ -103,6 +112,10 @@ class GlkImagePicker extends GlkElement {
 
   async _pick(file) {
     if (!file) return;
+    if (!acceptsFile(file, this.getAttribute('accept') || 'image/*')) {
+      this.emit('glk-error', { message: 'The file is not of a kind this picker takes.', name: file.name, reason: 'type' });
+      return;
+    }
     try {
       const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
       const scale = Math.min(1, this._max / Math.max(bitmap.width, bitmap.height));
@@ -121,7 +134,7 @@ class GlkImagePicker extends GlkElement {
       this.src = dataUrl;
       this.emit('glk-change', { dataUrl, width: canvas.width, height: canvas.height, size: dataUrlBytes(dataUrl) });
     } catch (error) {
-      this.emit('glk-error', { message: error?.message || String(error), name: file.name });
+      this.emit('glk-error', { message: error?.message || String(error), name: file.name, reason: 'decode' });
     }
   }
 
@@ -140,9 +153,15 @@ class GlkImagePicker extends GlkElement {
     this._choose.addEventListener('click', this._onChoose);
     this._input.addEventListener('change', this._onChange);
     this._remove.addEventListener('click', this._onRemove);
+    this._undrop = attachFileDrop(this._root, {
+      onOver: on => this._root.classList.toggle('is-drop-target', on),
+      onFiles: files => this._pick(files[0]),
+    });
   }
 
   teardownEvents() {
+    this._undrop?.();
+    this._undrop = null;
     this._choose?.removeEventListener('click', this._onChoose);
     this._input?.removeEventListener('change', this._onChange);
     this._remove?.removeEventListener('click', this._onRemove);

@@ -44,6 +44,7 @@ export { GlkRange } from './components/forms/glk-range.js';
 export { GlkSegmented } from './components/forms/glk-segmented.js';
 export { GlkCalendar } from './components/forms/glk-calendar.js';
 export { GlkImagePicker } from './components/forms/glk-image-picker.js';
+export { GlkFilePicker } from './components/forms/glk-file-picker.js';
 
 // Feedback
 export { GlkProgress } from './components/feedback/glk-progress.js';

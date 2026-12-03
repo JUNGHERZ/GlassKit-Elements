@@ -29,7 +29,30 @@ affixSheet.replaceSync(`
   .glass-input-wrap__suffix ::slotted(:enabled),
   .glass-input-wrap__suffix ::slotted(a[href]),
   .glass-input-wrap__suffix ::slotted([tabindex]:not(:disabled)) { pointer-events: auto; }
+  .glk-hidden-text {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
 `);
+
+// A secret (since 1.43.0): reveal on a password field adds a button that
+// shows and hides the value — GlassKit's .glass-input-wrap__button, an eye,
+// aria-pressed, named by reveal-label ("Show password"); the focus stays
+// in the field. glk-reveal { shown } on every switch, so a page can log who
+// looked. copy adds a button that puts the whole value on the clipboard,
+// glk-copy { copied } after, and says copied-label ("Copied") for a moment.
+// mask="last4" shows a read-only value as dots and its last four
+// characters, "•••• 3f9a", while value, the form and the copy keep the
+// whole of it. locked shows dots only, no buttons, and slot="reason" in
+// their place — GlassKit's .glass-input-wrap__reason: a value someone may
+// not see. Parts: reveal, copy, reason.
+const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.7 17.7 0 0 1-2.6 3.5M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><line x1="2" y1="2" x2="22" y2="22"/></svg>';
+const COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+const DOTS = '\u2022\u2022\u2022\u2022';
+const COPIED_MS = 2000;
 
 // A name without a visible label (since 1.36.0), for fields in a table
 // under one shared header: label-hidden keeps the label the field's name,
@@ -46,7 +69,8 @@ affixSheet.replaceSync(`
 
 class GlkInput extends GlkFormElement {
   static get observedAttributes() {
-    return ['label', 'type', 'placeholder', 'error', 'hint', 'readonly', 'name', 'value', 'required', 'counter', ...FORWARDED, ...CONTROL_NAME_ATTRS];
+    return ['label', 'type', 'placeholder', 'error', 'hint', 'readonly', 'name', 'value', 'required', 'counter',
+      'reveal', 'copy', 'mask', 'locked', 'reveal-label', 'copy-label', 'copied-label', ...FORWARDED, ...CONTROL_NAME_ATTRS];
   }
 
   static get hostStyles() { return [affixSheet, fieldLabelSheet]; }
@@ -76,6 +100,7 @@ class GlkInput extends GlkFormElement {
     const value = this._pendingValue ?? this.getAttribute('value');
     this._pendingValue = undefined;
     if (value) this._input.value = value;
+    this._secret = value || '';
 
     if (this.getBoolAttr('readonly')) this._input.readOnly = true;
     if (this.getBoolAttr('required')) this._input.required = true;
@@ -85,7 +110,16 @@ class GlkInput extends GlkFormElement {
     this._box = this.createElement('div', ['glass-input-wrap'], { part: 'box' });
     this._prefix = this._createAffix('prefix');
     this._suffix = this._createAffix('suffix');
-    this._box.append(this._prefix, this._input, this._suffix);
+    // The field's own buttons and the reason of a locked one (since 1.43.0).
+    this._revealBtn = this.createElement('button', ['glass-input-wrap__button'], { type: 'button', part: 'reveal', 'aria-pressed': 'false', hidden: '' });
+    this._copyBtn = this.createElement('button', ['glass-input-wrap__button'], { type: 'button', part: 'copy', hidden: '' });
+    this._copyBtn.innerHTML = COPY;
+    this._reason = this.createElement('span', ['glass-input-wrap__reason'], { part: 'reason', hidden: '' });
+    this._reason.innerHTML = LOCK;
+    this._reason.appendChild(this.createElement('slot', [], { name: 'reason' }));
+    this._suffix.append(this._reason, this._revealBtn, this._copyBtn);
+    this._live = this.createElement('span', ['glk-hidden-text'], { role: 'status' });
+    this._box.append(this._prefix, this._input, this._suffix, this._live);
 
     // Hint — read out with the field as its description
     this._hintEl = this.createElement('span', this._computeHintClasses(), { id: 'hint' });
@@ -102,7 +136,68 @@ class GlkInput extends GlkFormElement {
 
     this._applyDescription();
     applyControlName(this, this._input);
+    this._applySecret();
     this._syncFormValue();
+  }
+
+  /** Locked, or masked and read-only: the field shows something else than its value. */
+  _hidesValue() {
+    return this.getBoolAttr('locked') || (this.getAttribute('mask') === 'last4' && this.getBoolAttr('readonly'));
+  }
+
+  /** reveal, copy, mask and locked: the buttons, the reason and what the field shows. */
+  _applySecret() {
+    if (!this._input) return;
+    const locked = this.getBoolAttr('locked');
+    const password = (this.getAttribute('type') || 'text') === 'password';
+    const reveal = this.getBoolAttr('reveal') && !locked && (password || this._hidesValue());
+    this._revealBtn.hidden = !reveal;
+    this._copyBtn.hidden = !this.getBoolAttr('copy') || locked;
+    this._reason.hidden = !locked;
+    if (!reveal) this._shown = false;
+    this._revealBtn.setAttribute('aria-pressed', String(Boolean(this._shown)));
+    this._revealBtn.innerHTML = this._shown ? EYE_OFF : EYE;
+    this._revealBtn.setAttribute('aria-label', this.getAttribute('reveal-label') || 'Show password');
+    if (!this._copied) this._copyBtn.setAttribute('aria-label', this.getAttribute('copy-label') || 'Copy');
+    this._input.readOnly = locked || this.getBoolAttr('readonly');
+    // What the field shows: the value, or dots in its place.
+    const hides = this._hidesValue() && !(this._shown && !locked);
+    if (hides) {
+      const last = locked ? '' : this._secret.slice(-4);
+      this._input.type = 'text';
+      this._input.value = locked ? DOTS + DOTS : `${DOTS} ${last}`;
+    } else {
+      this._input.type = this._shown ? 'text' : (this.getAttribute('type') || 'text');
+      if (this._masked) this._input.value = this._secret;
+    }
+    this._masked = hides;
+    this._applyAffixes?.();
+  }
+
+  /** The value: the field's, or the one kept while the field shows dots. */
+  _value() { return this._masked ? this._secret : this._input.value; }
+
+  async _copy() {
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(this._value());
+      copied = true;
+    } catch { copied = false; }
+    if (copied) {
+      const label = this.getAttribute('copied-label') || 'Copied';
+      this._copied = true;
+      this._copyBtn.innerHTML = CHECK;
+      this._copyBtn.setAttribute('aria-label', label);
+      this._live.textContent = label;
+      clearTimeout(this._copiedTimer);
+      this._copiedTimer = setTimeout(() => {
+        this._copied = false;
+        this._copyBtn.innerHTML = COPY;
+        this._live.textContent = '';
+        this._applySecret();
+      }, COPIED_MS);
+    }
+    this.emit('glk-copy', { copied });
   }
 
   _createAffix(name) {
@@ -138,6 +233,27 @@ class GlkInput extends GlkFormElement {
     this._affixObserver.observe(this._prefix);
     this._affixObserver.observe(this._suffix);
     this._applyAffixes();
+    // The field's buttons keep the focus in the field under a pointer.
+    this._keepFocus = (e) => { if (e.button === 0 && this.shadowRoot.activeElement === this._input) e.preventDefault(); };
+    this._onReveal = () => {
+      const { selectionStart: a, selectionEnd: b } = this._input;
+      this._shown = !this._shown;
+      this._applySecret();
+      // The caret stays where it was. Chromium moves it to the start once
+      // the new type is laid out, so it is put back after that as well.
+      const keep = () => {
+        if (this.shadowRoot.activeElement !== this._input || a == null || this._masked) return;
+        try { this._input.setSelectionRange(a, b); } catch { /* a type without a selection */ }
+      };
+      keep();
+      requestAnimationFrame(keep);
+      this.emit('glk-reveal', { shown: this._shown });
+    };
+    this._onCopy = () => this._copy();
+    this._revealBtn.addEventListener('mousedown', this._keepFocus);
+    this._copyBtn.addEventListener('mousedown', this._keepFocus);
+    this._revealBtn.addEventListener('click', this._onReveal);
+    this._copyBtn.addEventListener('click', this._onCopy);
   }
 
   teardownEvents() {
@@ -145,6 +261,11 @@ class GlkInput extends GlkFormElement {
     this._input?.removeEventListener('change', this._onChangeNative);
     this._box?.removeEventListener('slotchange', this._onSlotChange);
     this._affixObserver?.disconnect();
+    this._revealBtn?.removeEventListener('mousedown', this._keepFocus);
+    this._copyBtn?.removeEventListener('mousedown', this._keepFocus);
+    this._revealBtn?.removeEventListener('click', this._onReveal);
+    this._copyBtn?.removeEventListener('click', this._onCopy);
+    clearTimeout(this._copiedTimer);
   }
 
   onAttributeChanged(name) {
@@ -155,6 +276,17 @@ class GlkInput extends GlkFormElement {
         break;
       case 'type':
         this._input.setAttribute('type', this.getAttribute('type') || 'text');
+        this._applySecret();
+        break;
+      case 'reveal':
+      case 'copy':
+      case 'mask':
+      case 'locked':
+      case 'reveal-label':
+      case 'copy-label':
+      case 'copied-label':
+        this._applySecret();
+        this._syncFormValue();
         break;
       case 'placeholder':
         this._input.setAttribute('placeholder', this.getAttribute('placeholder') || '');
@@ -173,12 +305,15 @@ class GlkInput extends GlkFormElement {
         break;
       case 'readonly':
         this._input.readOnly = this.getBoolAttr('readonly');
+        this._applySecret();
         break;
       case 'name':
         this._input.setAttribute('name', this.getAttribute('name') || '');
         break;
       case 'value':
-        this._input.value = this.getAttribute('value') || '';
+        this._secret = this.getAttribute('value') || '';
+        if (this._masked) this._applySecret();
+        else this._input.value = this._secret;
         this._syncFormValue();
         break;
       case 'required':
@@ -205,7 +340,8 @@ class GlkInput extends GlkFormElement {
   /** An affix shows, and makes room in the field, only while something is slotted. */
   _applyAffixes() {
     for (const affix of [this._prefix, this._suffix]) {
-      const filled = affix.firstElementChild.assignedNodes().length > 0;
+      const own = affix === this._suffix && [this._reason, this._revealBtn, this._copyBtn].some(el => el && !el.hidden);
+      const filled = own || affix.firstElementChild.assignedNodes().length > 0;
       affix.hidden = !filled;
       this._box.classList.toggle(`glass-input-wrap--${affix.id}`, filled);
     }
@@ -250,24 +386,48 @@ class GlkInput extends GlkFormElement {
   get _validityField() { return this._input; }
 
   _syncFormValue() {
-    this.setFormValue(this._input.value);
+    if (!this._masked) this._secret = this._input.value;
+    this.setFormValue(this._value());
     this._applyCounter(this._input);
   }
 
   resetValue() {
-    this._input.value = this.getAttribute('value') || '';
+    this._secret = this.getAttribute('value') || '';
+    if (this._masked) this._applySecret();
+    else this._input.value = this._secret;
     this._syncFormValue();
   }
 
-  get value() { return this._input ? this._input.value : (this._pendingValue ?? this.getAttribute('value') ?? ''); }
+  get value() { return this._input ? this._value() : (this._pendingValue ?? this.getAttribute('value') ?? ''); }
   set value(v) {
     const value = v == null ? '' : String(v);
     // Frameworks set properties right after creating the element. Before
     // render() the value waits for it — it used to throw.
     if (!this._input) { this._pendingValue = value; return; }
-    this._input.value = value;
+    this._secret = value;
+    if (this._masked) this._applySecret();
+    else this._input.value = value;
     this._syncFormValue();
   }
+
+  /** A button that shows and hides the value (since 1.43.0). */
+  get reveal() { return this.getBoolAttr('reveal'); }
+  set reveal(v) { this.setBoolAttr('reveal', v); }
+
+  /** Whether the value shows now, by the reveal button (since 1.43.0). */
+  get shown() { return Boolean(this._shown); }
+
+  /** A button that copies the value (since 1.43.0). */
+  get copy() { return this.getBoolAttr('copy'); }
+  set copy(v) { this.setBoolAttr('copy', v); }
+
+  /** "last4", or null (since 1.43.0). */
+  get mask() { return this.getAttribute('mask') === 'last4' ? 'last4' : null; }
+  set mask(v) { if (v === 'last4') this.setAttribute('mask', 'last4'); else this.removeAttribute('mask'); }
+
+  /** Dots only, no buttons, the reason in their place (since 1.43.0). */
+  get locked() { return this.getBoolAttr('locked'); }
+  set locked(v) { this.setBoolAttr('locked', v); }
 
   get readOnly() { return this.getBoolAttr('readonly'); }
   set readOnly(v) { this.setBoolAttr('readonly', v); }

@@ -224,11 +224,16 @@ class GlkListItem extends GlkElement {
     else this._item.appendChild(this._handle);
   }
 
-  /** A tile in a <glk-list grid> (since 1.34.0). */
+  /** A tile in a <glk-list grid> (since 1.34.0), a card, a stacked row (since 1.43.0). */
   _applyTile() {
     if (!this._item) return;
     const list = this.parentElement?.localName === 'glk-list' ? this.parentElement : null;
-    this._item.classList.toggle('glass-list__item--tile', Boolean(list?.hasAttribute('grid')));
+    const grid = Boolean(list?.hasAttribute('grid'));
+    this._item.classList.toggle('glass-list__item--tile', grid);
+    // A card of <glk-list cards>, and a row stacked below the list's
+    // stack-below width (both since 1.43.0).
+    this._item.classList.toggle('glass-list__item--card', !grid && Boolean(list?.hasAttribute('cards')));
+    this._item.classList.toggle('glass-list__item--stacked', !grid && Boolean(list?._stacked));
   }
 
   /**

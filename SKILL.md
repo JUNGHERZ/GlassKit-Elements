@@ -1,6 +1,6 @@
 ---
 name: glasskit-elements
-description: GlassKit Elements is a vanilla-JS Web Components library (v1.42.1) wrapping GlassKit CSS v1.42.1. It provides 47 custom elements with the `glk-` prefix, Dark/Light mode with automatic theme sync, Shadow DOM encapsulation, and form-associated custom elements. Use this reference whenever generating HTML that uses `<glk-*>` tags to ensure correct attributes, slots, events, and composition.
+description: GlassKit Elements is a vanilla-JS Web Components library (v1.43.0) wrapping GlassKit CSS v1.43.0. It provides 48 custom elements with the `glk-` prefix, Dark/Light mode with automatic theme sync, Shadow DOM encapsulation, and form-associated custom elements. Use this reference whenever generating HTML that uses `<glk-*>` tags to ensure correct attributes, slots, events, and composition.
 ---
 
 # GlassKit Elements – AI Component Reference
@@ -13,6 +13,8 @@ description: GlassKit Elements is a vanilla-JS Web Components library (v1.42.1) 
 > **New in 1.28.0 — icons of any kind, and a tab that keeps the current one.** `<glk-tab-item>` takes an icon that is not inline SVG in `slot="icon"` — Material Icons, an `<img>`, a custom element — and it follows every state; `<glk-segmented>` takes one per option in `slot="icon-<value>"` and shows them alone with `icon-only`. `glk-tab-select` is cancelable, for an item that opens a drawer or a link. **Where a project styles tab icons through `hostStyles`, or puts `active` back after `glk-tab-select`, replace that** (3.3, 3.25).
 
 > **New in 1.32.0 — one tab bar for every edge, ten elements, panels in the top layer.** `<glk-tab-bar>` leaves the bottom edge: `orientation="vertical"` makes it a sidebar, `dock="start"` or `"end"` fixes it to that side of the viewport — where the thumb rests on a phone held open, or a foldable that moved its system controls to a side — `rail` shows the icons alone with the labels as tooltips, `placement="top"` lays it out for the top of a page, and `<glk-tab-dock orientation="vertical">` stands the floating bar upright. One set of items serves every layout, and the drop runs along y in a column. New: `<glk-tooltip>`, `<glk-menu>` with `<glk-menu-item>`, `-separator` and `-group`, `<glk-tree>` with `<glk-tree-item>` (children that load on opening, with errors and a retry), `<glk-breadcrumbs>` with `<glk-breadcrumb>`, `<glk-table>` around a native table, and `sortable` on `<glk-list>` and `<glk-tree>` — drag and drop by mouse, touch and keyboard, onto breadcrumbs too. Lists and trees change single items in place, keeping the focus, and `highlight()` points a changed item out. `<glk-popover>` opens in the top layer, `<glk-modal>` and `<glk-sheet>` emit `glk-closed` once they are gone, interactive list items take the keyboard. **Where a project builds its own sidebar, tooltip, menu, tree, breadcrumbs or table wrapper, or waits for a sheet's slide-out with a timer, replace that** (3.3, 3.19, 3.24, 3.27, 3.32–3.37).
+
+> **New in 1.43.0 — a file picker, spans of days, several sort keys, tones and the states of a matrix of rights.** `<glk-file-picker>` (3.39) is a drop zone for files that are no pictures, with a check of their kind; `<glk-image-picker>` takes a dropped file too. `<glk-calendar range presets>` picks a span; `<glk-table>` sorts by several keys, keeps an action beside a header, and with `sticky-footer` a foot in view. `<glk-segmented overflow="menu">` folds what does not fit into a last option, a row that scrolls fades where more wait, and `inherited` shows a general rule's value, as on `<glk-checkbox>`, which also has `state="denied"`, `indeterminate` and `on-media`. `<glk-list>` has `cards`, `stack-below` and `drop="list"`; `<glk-input>` `reveal`, `copy`, `mask="last4"` and `locked`; `<glk-textarea>` `slot="reference"`; `<glk-modal variant="media">` the whole window; `<glk-status>` `tone`, `size="sm"` and `slot="action"`; `<glk-progress>` more tones and `tinted`; and a sheet from below keeps its actions in view. **Where a project built its own drop zone, date range, multi-sort, overflow menu, password buttons, reply quote, picture viewer or toned hint, replace that** (3.8–3.39).
 
 > **New in 1.42.1 — the other glass gives its controls a card's values.** Through GlassKit 1.42.1 the controls in a `<glk-list>` and on its tiles, in a `<glk-accordion-item>`, a `<glk-popover>`, a `<glk-menu>`, in the rows of a `<glk-table>` as cards and among the actions of a `<glk-textarea>` take a card's values in dark mode, and the deeper ones on other glass, through slots and shadow roots, without an attribute (3.6). **Where a project lightened or darkened the controls in its lists, accordions or popovers by hand, check whether that is still needed.**
 
@@ -50,12 +52,12 @@ description: GlassKit Elements is a vanilla-JS Web Components library (v1.42.1) 
 npm install @jungherz-de/glasskit-elements @jungherz-de/glasskit
 ```
 
-Peer dependency `@jungherz-de/glasskit >=1.42.1` is required: each release of the elements is built against the GlassKit release of the same number, and its additions need that release's classes. Of the older ones, 1.32.0 brings the tab bar's sidebar, rail, top and side-dock layouts, the droplet's y axis and timing tokens, the top-layer popover and the classes behind the tooltip, menu, tree, breadcrumbs, table and sorting, 1.26.0 brings `--gl-color-primary-text` and `--gl-tab-bar-active-color` for primary-coloured text, 1.25.0 the tint surface preset and the toggle, radio and field tokens, 1.24.0 the solid surface preset behind `data-surface`, 1.23.0 lets list text wrap app-wide through tokens, 1.22.2 hands a click on a disabled control in an input affix to the field, 1.22.1 lets date and time fields shrink in narrow columns, 1.22.0 brings the input affixes behind the `prefix` / `suffix` slots, 1.21.2 gives disabled controls their look, 1.21.1 keeps the controls' state on paper, 1.21.0 brings the density tokens behind `data-density`, 1.20.0 the rules the elements build on since then (the dialog overlay, hidden list slots, empty control labels, control inputs on top); 1.9.0 is the release that made the stylesheet splittable, which is what lets document-level branding reach the elements at all.
+Peer dependency `@jungherz-de/glasskit >=1.43.0` is required: each release of the elements is built against the GlassKit release of the same number, and its additions need that release's classes. Of the older ones, 1.32.0 brings the tab bar's sidebar, rail, top and side-dock layouts, the droplet's y axis and timing tokens, the top-layer popover and the classes behind the tooltip, menu, tree, breadcrumbs, table and sorting, 1.26.0 brings `--gl-color-primary-text` and `--gl-tab-bar-active-color` for primary-coloured text, 1.25.0 the tint surface preset and the toggle, radio and field tokens, 1.24.0 the solid surface preset behind `data-surface`, 1.23.0 lets list text wrap app-wide through tokens, 1.22.2 hands a click on a disabled control in an input affix to the field, 1.22.1 lets date and time fields shrink in narrow columns, 1.22.0 brings the input affixes behind the `prefix` / `suffix` slots, 1.21.2 gives disabled controls their look, 1.21.1 keeps the controls' state on paper, 1.21.0 brings the density tokens behind `data-density`, 1.20.0 the rules the elements build on since then (the dialog overlay, hidden list slots, empty control labels, control inputs on top); 1.9.0 is the release that made the stylesheet splittable, which is what lets document-level branding reach the elements at all.
 
 ### Import (ES modules)
 
 ```js
-// Full bundle — registers all 47 elements
+// Full bundle — registers all 48 elements
 import '@jungherz-de/glasskit-elements';
 
 // Named imports (for direct references to constructor classes)
@@ -352,7 +354,7 @@ to resolve against. A host stretched by a grid keeps `height: auto`, which is wh
 
 ---
 
-## 3. Element Catalog (47 elements)
+## 3. Element Catalog (48 elements)
 
 ### 3.1 `<glk-nav>`
 
@@ -805,6 +807,13 @@ Inline status notice (muted surface).
 
 Slots: `icon`; default (since 1.35.0) — the message with markup, winning over `message`. Parts (since 1.35.0): `status`, `message`. GlassKit's `--gl-status-color` sets the message's colour; style a `<b>` inside with a rule of your own. Since 1.36.0 the message has no margin of its own (GlassKit 1.36.0): the browser's 1em above and below made the notice 82px high instead of 54px — drop a `::part(message) { margin: 0 }`.
 
+
+**Tones, small, an action (since 1.43.0).** `tone` — `info`, `success`, `warning`, `error` — colours icon, ground and text in the tone (GlassKit 1.43.0's `.glass-status--info` …), 5.0:1 or more; without `slot="icon"` a tone brings its own icon. `size="sm"`: a one-line hint inside a card, a list row or under a field, no glass. `slot="action"`: one small button at the end, wrapping below the text where the line is too narrow; part `action`. A status without an icon starts its text at its padding (the empty icon place kept 12px before 1.43.0).
+
+```html
+<glk-status tone="info" size="sm">You have no group yet. <glk-button slot="action" size="sm auto" variant="tertiary">Create group</glk-button></glk-status>
+```
+
 ---
 
 ### 3.9 `<glk-title>`
@@ -904,6 +913,15 @@ Events: `glk-change` → `{ checked }`; also dispatches native `change`. Propert
 
 `element.click()` and a `<label>` around the element or naming it tick it, as they do a native checkbox (since 1.20.0). A press on the element's empty width (it is a block, the control narrower) still does nothing.
 
+
+**Mixed, inherited, denied, on a picture (since 1.43.0).** `indeterminate` (property and attribute) reaches the inner checkbox, read as mixed; a click makes it whole. `inherited` shows `checked` as a general rule's value: dashed edge, muted fill for "yes", described "inherited" (`inherited-label`). `state="denied"`: a cross on the error colour, unticked, described "denied" (`denied-label`). A click emits `glk-change { checked, inherited, state }`; the page removes the attribute when it sets the value here. `on-media`: an opaque plate with a white edge for a box on a photo.
+
+```html
+<glk-checkbox label="See" inherited checked></glk-checkbox>
+<glk-checkbox label="Delete" state="denied"></glk-checkbox>
+<glk-checkbox label="Pick photo" label-hidden on-media></glk-checkbox>
+```
+
 ---
 
 ### 3.12 `<glk-input>`
@@ -987,6 +1005,14 @@ It needs style queries on custom properties — Chrome 111, Safari 18, Firefox 1
 
 **Label and focus (since 1.20.0).** The `label` is tied to the field: it names it for screen readers, and a click on it focuses it — as do `element.focus()` and a `<label for>` naming the element. An outer `<label for>` focuses, but cannot name, the field inside the shadow root; use `label` for the name.
 
+
+**A secret (since 1.43.0).** `reveal` (password fields): a show/hide button, `aria-pressed`, named by `reveal-label` ("Show password"); focus and caret stay in the field; `glk-reveal { shown }`. `copy`: copies the whole value, `glk-copy { copied }`, says `copied-label` ("Copied") for a moment. `mask="last4"` (with `readonly`): dots and the last four characters, while `value`, the form and the copy keep the whole value. `locked`: dots only, no buttons, `slot="reason"` in their place. Parts `reveal`, `copy`, `reason`.
+
+```html
+<glk-input label="Signing key" type="password" readonly reveal copy mask="last4" value="whsec_…"></glk-input>
+<glk-input label="Password" type="password" locked><span slot="reason">Managers only</span></glk-input>
+```
+
 ---
 
 ### 3.13 `<glk-radio>`
@@ -1034,6 +1060,9 @@ provides. Wrap them yourself if you need it:
   <glk-radio name="plan" label="Pro Plan" value="pro"></glk-radio>
 </div>
 ```
+
+
+**On a picture (since 1.43.0):** `on-media`, as on `<glk-checkbox>`.
 
 ---
 
@@ -1189,6 +1218,17 @@ Events: `glk-input` on every key; `glk-change` `{ value }` (since 1.35.0; before
 </script>
 ```
 
+
+**A reference above the text (since 1.43.0).** `slot="reference"` inside the field's box at its top: the message being replied to, up to two lines with an ellipsis, a bar in the accent colour; a button of the page's in the same slot removes it (on its `glk-click`). The field keeps its height free, measured; it describes the field. Part `reference`.
+
+```html
+<glk-textarea label="Reply">
+  <span slot="reference">Replying to Alex: …</span>
+  <glk-button slot="reference" size="sm icon" variant="tertiary" aria-label="Remove the reference">×</glk-button>
+  <glk-button slot="actions" size="sm auto" variant="primary">Send</glk-button>
+</glk-textarea>
+```
+
 ---
 
 ### 3.18 `<glk-toggle>`
@@ -1288,6 +1328,17 @@ While it is open, **everything outside is inert** — a `<glk-toast>` shown then
 
 **The actions are copies** of the `<button>`s in `slot="actions"`; a click on one is handed to its original. Since 1.28.0 they follow every change of the originals, attributes included: a confirm button that starts `disabled` unlocks once the page or a framework enables it — no `refresh()` needed. With the same number of actions the copies change in place, so the focused one keeps the focus while it is relabelled or disabled. An inline `onclick` runs once per click, on the original; until 1.28.0 the copy carried it too and it ran twice.
 
+
+**The whole window (since 1.43.0).** `variant="media"`: the window less its safe areas, a dark scrim in both themes, no card; a head bar with the title, `slot="meta"`, `slot="head-actions"` and a close button that is always there (`close-label`, emits `glk-close`); the body centres a picture and fits it whole. Escape closes; arrow keys stay the page's. `slot="meta"` works on the card too. Parts `heading`, `meta`, `head-actions`, `close`.
+
+```html
+<glk-modal variant="media" title="Photo 1 of 2">
+  <span slot="meta">Taken by Alex · 2 Dec 2026</span>
+  <glk-button slot="head-actions" variant="tertiary" size="sm icon" aria-label="Download">…</glk-button>
+  <img src="photo.jpg" alt="…">
+</glk-modal>
+```
+
 ---
 
 ### 3.20 `<glk-popover>`
@@ -1356,6 +1407,9 @@ Progress bar with its label and value.
 Properties: `value`, `max`, `valueText`. Parts: `label`, `value`, `track`, `fill` (since 1.33.2).
 
 **A progress bar for assistive technology (since 1.33.2).** The element carries `role="progressbar"` through `ElementInternals`, with `aria-valuenow`, `aria-valuemin` (0), `aria-valuemax` and `aria-valuetext` (the value text), named by `label`. A bar without a visible label takes `aria-label` or `aria-labelledby` on the element. Until 1.33.2 it had no role, `value` was a percentage, and `value="3" max="20"` showed "3%" with a 3% fill.
+
+
+**More tones, a tinted track (since 1.43.0):** `variant="warning"`, `"neutral"` (in the text colour), `"primary"` (the default, named); `tinted` draws the track in a light step of the fill's colour. Properties `variant`, `tinted`.
 
 ---
 
@@ -1637,6 +1691,14 @@ item.highlight();
 
 Both elements use pure Shadow DOM with slot projection — no child node cloning — so they compose cleanly inside lit-html, HybridsJS, React, Vue, and Svelte templates. `<glk-list>` observes its direct children via `MutationObserver` and sets a `data-last` attribute on the final `<glk-list-item>`; each item's shadow carries a one-line override sheet (`:host([data-last]) .glass-list__item::after { content: none; }`) to suppress the auto-divider on the last row. Divider inset automatically adjusts for `leading-lg` via CSS `:has()`. Zero CSS duplication.
 
+
+**Cards, stacked rows, a whole list as a drop target (since 1.43.0).** `cards`: every row its own pane of glass with a gap, in the row's layout; a `selected` row wears a ring. `stack-below="400px"`: below that width of the list (measured) every row puts its trailing content under its text; property `stacked`. `drop="list"` (with `sortable` and `group`): the list takes a dragged item as a whole, also with rows — a column of a board ordered by the page; `glk-sort` says `to: { container, index: null }`, `target: null`; its own items cannot land in it again; `drop-label` shows what the drop does ("Set to Done").
+
+```html
+<glk-list cards><glk-list-item title="My team" subtitle="…" wrap selected></glk-list-item></glk-list>
+<glk-list sortable group="status" header="Done" drop="list" drop-label="Set to Done">…</glk-list>
+```
+
 ---
 
 ### 3.25 `<glk-segmented>`
@@ -1724,6 +1786,14 @@ The attribute is `overflow`, not `scroll`: `scroll` is a method of every element
   </glk-segmented>
   <glk-button variant="secondary" size="sm auto">Export</glk-button>
 </div>
+```
+
+
+**A last option that holds the rest, edges that fade, an inherited value (since 1.43.0).** `overflow="menu"`: the element measures itself and folds what does not fit into a last option that opens a `<glk-menu>`; the chosen option never folds; a choice in the menu emits `glk-change { value }`. `more-label` (`"{count} more"`), `more-badge` (`sum` or `dot`) for the counts of folded options; part `more`. Give it its own width (a block, or `flex: 1 1 auto`). `overflow="scroll"` marks `data-more-start` / `data-more-end`, and the row fades there. `inherited`: a dashed frame, the option outlined, described "inherited" (`inherited-label`).
+
+```html
+<glk-segmented label="Views" overflow="menu" value="all" options='[…]'></glk-segmented>
+<glk-segmented label="See" inherited value="short" options='[…]'></glk-segmented>
 ```
 
 ---
@@ -1817,6 +1887,9 @@ Methods: `show()`, `close()` — since 1.32.0 `close()` returns a promise that s
 </section>
 ```
 
+
+**From below too (since 1.43.0, GlassKit 1.43.0):** the head and the actions of a sheet from below stay in view and its body scrolls, also with `contained`.
+
 ---
 
 ### 3.28 `<glk-empty>`
@@ -1885,6 +1958,13 @@ One month with a day to pick (since 1.16.0). The days are buttons in a `role="gr
 
 Events: `glk-change { value }` on a pick by the user; `glk-month { month }` when the user moves to another month. Properties: `month`, `value`, `marks`, `locale`, `label`, `disabled`. Parts: `calendar`, `head`, `title`, `grid`.
 
+
+**A span of days (since 1.43.0).** `range`: first click (Enter, Space) one end, second the other, in either order; the pointer previews; Shift+arrow extends; Escape lets go of a first end. `value` = `"2026-11-01/2026-11-30"`, properties `from`, `to`; `glk-change { value, from, to, preset? }`. `presets="today,last-7,this-month,last-month"` (also `yesterday`, `last-30`, `last-90`, `this-week`, `last-week`, `this-year`, `last-year`), `preset-labels` (JSON by key); `slot="presets"` for chips of the page's own; part `presets`.
+
+```html
+<glk-calendar range presets="today,last-7,this-month,last-month" value="2026-11-08/2026-11-20"></glk-calendar>
+```
+
 ---
 
 ### 3.31 `<glk-image-picker>`
@@ -1908,6 +1988,9 @@ One image with a preview, resized on the client before it goes anywhere (since 1
 | `choose-label`, `change-label`, `remove-label` | String | Button texts ("Choose", "Change", "Remove") |
 
 Events: `glk-change { dataUrl, width, height, size }` after a pick, on remove with an empty `dataUrl` and zeros; `glk-error { message, name }` when the file cannot be decoded. Property: `src` (not reflected). Parts: `picker`, `preview`, `meta`, `label`, `hint`, `actions`.
+
+
+**Drops and the kind of a file (since 1.43.0).** A dropped file is taken as one chosen in the dialog; `accept` is checked for every file before decoding: another kind ends in `glk-error { message, name, reason: "type" }`, an undecodable one in `reason: "decode"`. For files that are no pictures use `<glk-file-picker>` (3.39).
 
 ---
 
@@ -2214,6 +2297,9 @@ Properties: `sort`, `direction`, `stickyHeader`, `listBelow`; since 1.42.0 `stic
 </script>
 ```
 
+
+**Several sort keys, an action beside a header, a foot that stays (since 1.43.0).** `sort="status due"` with `direction="ascending descending"`; ranks show from two keys on; `aria-sort` on the first key only, the others described by `rank-label`. Click sorts by one column; Shift+click adds, turns round, removes. `glk-table-sort { key, direction, keys }`; property `sortKeys`. Controls in a header cell (`<glk-menu>`, buttons, links) or children with `slot="header-action"` / `data-header-action` stay beside the sort button, never inside it. `sticky-footer` keeps `<tfoot>` at the wrap's bottom; with `sticky-header` a second header row sticks below the first; a summary row in `<thead>` carries `data-summary`. Warning: `sort` is a list now — a key with a space in it reads as two.
+
 ---
 
 ### 3.37 Sorting: `sortable` on `<glk-list>` and `<glk-tree>`
@@ -2277,6 +2363,9 @@ list.messages = {
 
 - **Motion:** the rows making room and the drop gliding into place take `--gl-sort-duration` (180ms) and `--gl-sort-easing` (`ease-out`) from GlassKit; nothing slides under `prefers-reduced-motion`. The look of every state — the faded source, the drop line, a target that takes the item inside or refuses it — is GlassKit's (its 3.40).
 
+
+**A whole list (since 1.43.0):** `drop="list"` on a `<glk-list>` makes it take an item as a whole, also while it has rows; `to.index` is `null`, the page orders it (3.24).
+
 ---
 
 ### 3.38 `<glk-theme-toggle>`
@@ -2320,6 +2409,34 @@ A round button that switches the page between light, dark and auto (since 1.41.0
 ```
 
 - A page script that switches only `data-theme` removes `data-theme-mode` too, or the toggles keep showing auto.
+
+
+---
+
+### 3.39 `<glk-file-picker>`
+
+A place to drop a file or to choose one (since 1.43.0) — GlassKit 1.43.0's `.glass-dropzone`. Nothing is decoded; the page gets the `File`.
+
+```html
+<glk-file-picker label="Drop a CSV or JSON file here" hint="Up to 10 MB" accept=".csv,.json"></glk-file-picker>
+<script>
+  picker.addEventListener('glk-reject', e => picker.setAttribute('message', 'This is an Excel file. Save it as CSV first.'));
+  picker.addEventListener('glk-change', async e => { picker.state = 'busy'; await importRecords(e.detail.file); picker.state = 'ready'; });
+</script>
+```
+
+| Attribute | Type | Description |
+|---|---|---|
+| `label` | String | The zone's line ("Drop a file here") |
+| `hint` | String | One line of help |
+| `accept` | String | File name endings, MIME types, kinds such as `image/*`; checked for every file, dropped or chosen |
+| `state` | String | `ready` (a file taken), `wrong` (refused), `busy` (being read); set by the element on a file, and by the page |
+| `message` | String | The state's sentence in place of the line; or `slot="message"` |
+| `progress` | Number | 0–1 while busy; unset, the bar runs |
+| `choose-label`, `retry-label` | String | The button ("Choose a file", "Choose another file") |
+| `disabled` | Boolean | Takes no file |
+
+Events: `glk-change { file, name, size, type }`, `glk-reject { file, name, size, type, reason: "type" }`. Properties: `file`, `state`, `progress`, `disabled`, `label`, `accept`. Method: `reset()`. Slots: `icon`, `message`. Parts: `zone`, `icon`, `title`, `hint`, `file`, `progress`, `actions`, `button`.
 
 ---
 
@@ -2548,12 +2665,12 @@ Key points:
 | `<glk-theme-toggle>` | `.mode` | `mode` | `glk-change` (after a press; since 1.41.0) | `{ mode, theme }` |
 | `<glk-tab-item>` | — | `active` (`aria-current="page"` since 1.32.0) | `glk-tab-select` (cancelable since 1.28.0; `glk-tab-change` `{ tab }` follows on the bar) | — |
 | `<glk-tab-accessory>` | — | `disabled` | `glk-click` | — |
-| `<glk-input>` | `.value` | `value` | `glk-input`, `glk-change` (+ native `input`, `change`) | `{ value }` |
+| `<glk-input>` | `.value` | `value` | `glk-input`, `glk-change` (+ native `input`, `change`); `glk-reveal`, `glk-copy` (since 1.43.0) | `{ value }`; `{ shown }`, `{ copied }` |
 | `<glk-textarea>` | `.value` | `value` | `glk-input`, `glk-change` (since 1.35.0) | `{ value }` |
 | `<glk-select>` | `.value` | `value` | `glk-change` | `{ value }` |
 | `<glk-search>` | `.value` | `value` | `glk-input`, `glk-change` | `{ value }` |
 | `<glk-toggle>` | `.checked` | `checked` | `glk-change` (+ native `change`) | `{ checked }` |
-| `<glk-checkbox>` | `.checked` | `checked` | `glk-change` | `{ checked }` |
+| `<glk-checkbox>` | `.checked` | `checked` | `glk-change` | `{ checked, inherited, state }` (the last two since 1.43.0) |
 | `<glk-radio>` | `.checked` | `checked` | `glk-change` | `{ checked, value }` |
 | `<glk-range>` | `.value` | `value` | `glk-input`, `glk-change` | `{ value }` |
 | `<glk-modal>` | `.open` | `open` | `glk-open`, `glk-close` (user close only), `glk-closed` (faded out, any close; since 1.32.0) | — |
@@ -2566,12 +2683,13 @@ Key points:
 | `<glk-list>` / `<glk-tree>` (sortable) | — | `sortable`, `group` | `glk-sort-start`, `glk-sort-over` (cancelable), `glk-sort` (cancelable), `glk-sort-cancel` | `{ item, from, via }`, `{ item, target, position, container, via }` (`container` since 1.42.0), `{ item, from, to, target, position, via }`, `{ item, via }` |
 | `<glk-tree>` | `.value`, `.items` | `selected`, `expanded`, `has-children`, `load-error` on items | `glk-tree-toggle`, `glk-tree-select`, `glk-tree-load` (all cancelable) | `{ item, expanded }`, `{ item, value }`, `{ item, retry }` |
 | `<glk-breadcrumbs>` | — | `current` on a crumb | `glk-navigate` (cancelable) | `{ item, value, href, index }` |
-| `<glk-table>` | `.sort`, `.direction`, `.selected` (since 1.42.0) | `sort`, `direction`, `selectable` | `glk-table-sort` (cancelable), `glk-table-select` (user only; since 1.42.0) | `{ key, direction }`, `{ keys, via }` |
+| `<glk-table>` | `.sort`, `.direction`, `.selected` (since 1.42.0), `.sortKeys` (since 1.43.0) | `sort`, `direction`, `selectable` | `glk-table-sort` (cancelable), `glk-table-select` (user only; since 1.42.0) | `{ key, direction, keys }` (`keys` since 1.43.0), `{ keys, via }` |
 | `<glk-segmented>` | `.value` | `value` | `glk-change` | `{ value }` |
 | `<glk-sheet>` | `.open` | `open` | `glk-open`, `glk-close` (user close only), `glk-closed` (slid out, any close; since 1.32.0) | — |
 | `<glk-date-strip>` | `.value` | `value` | `glk-change` (user only) | `{ value }` |
-| `<glk-calendar>` | `.value`, `.month` | `value`, `month` | `glk-change` (user only), `glk-month` (user only) | `{ value }`, `{ month }` |
-| `<glk-image-picker>` | `.src` (not reflected) | `src` | `glk-change`, `glk-error` | `{ dataUrl, width, height, size }`, `{ message, name }` |
+| `<glk-calendar>` | `.value`, `.month`; `.from`, `.to` (range, since 1.43.0) | `value`, `month`, `range` | `glk-change` (user only), `glk-month` (user only) | `{ value }` — with `range` `{ value, from, to, preset? }` —, `{ month }` |
+| `<glk-image-picker>` | `.src` (not reflected) | `src` | `glk-change`, `glk-error` | `{ dataUrl, width, height, size }`, `{ message, name, reason }` (`reason` since 1.43.0) |
+| `<glk-file-picker>` | `.file`, `.state` | `state`, `accept` | `glk-change`, `glk-reject` (since 1.43.0) | `{ file, name, size, type }`, `{ …, reason }` |
 | `<glk-badge>` | `.selected` | `interactive`, `selected` | `glk-click` (only when interactive) | — |
 | `<glk-toast>` | `.show()` | `visible` | `glk-action`, `glk-close`, `glk-dismiss` | `{ action, label }`, —, — |
 
@@ -2667,42 +2785,43 @@ All `glk-*` events bubble and are `composed: true`, so they pierce shadow bounda
 | `<glk-avatar>` | Content | `size`, `src`, `alt` | default (initials) | — |
 | `<glk-badge>` | Content | `variant`, `interactive`, `selected`, `size`, `tone` | default | `glk-click` (only when interactive) |
 | `<glk-empty>` | Content | `title`, `text` | default (icon), `action` | — |
-| `<glk-segmented>` | Forms | `options`, `value`, `full`, `overflow`, `droplet`, `icon-only`, `icon-style`, `tooltip-placement`, `size`, `label`, `name` | `icon-<value>` | `glk-change` |
+| `<glk-segmented>` | Forms | `options`, `value`, `full`, `overflow` (`menu` since 1.43.0), `more-label`, `more-badge`, `inherited`, `droplet`, `icon-only`, `icon-style`, `tooltip-placement`, `size`, `label`, `name` | `icon-<value>` | `glk-change` |
 | `<glk-steps>` | Navigation | `steps` (JSON with states since 1.35.0), `current`, `label`, `done-label` | — | — |
 | `<glk-sheet>` | Feedback | `open`, `inline`, `title`, `label`, `dismissible`, `close-label`, `placement`, `modeless`, `contained`, `initial-focus` | default, `actions`, `eyebrow`, `leading`, `trailing` | `glk-open`, `glk-close`, `glk-closed` (not bubbling since 1.35.0) |
 | `<glk-date-strip>` | Navigation | `start`, `days`, `value`, `today`, `marks`, `locale`, `label` | — | `glk-change` |
-| `<glk-calendar>` | Forms | `month`, `value`, `today`, `min`, `max`, `marks`, `locale`, `week-start`, `label`, `name` | — | `glk-change`, `glk-month` |
+| `<glk-calendar>` | Forms | `month`, `value`, `today`, `min`, `max`, `marks`, `locale`, `week-start`, `label`, `name`, `range`, `presets`, `preset-labels` | `presets` | `glk-change`, `glk-month` |
 | `<glk-image-picker>` | Forms | `src`, `label`, `hint`, `round`, `max`, `type`, `quality`, `accept` | — | `glk-change`, `glk-error` |
+| `<glk-file-picker>` | Forms | `label`, `hint`, `accept`, `state`, `message`, `progress`, `choose-label`, `retry-label`, `disabled` | `icon`, `message` | `glk-change`, `glk-reject` |
 | `<glk-card>` | Content | `glow`, `fill`, `nested` | default | — |
 | `<glk-divider>` | Content | — | — | — |
-| `<glk-status>` | Content | `message` | default (message, since 1.35.0), `icon` | — |
+| `<glk-status>` | Content | `message`, `tone`, `size` | default (message, since 1.35.0), `icon`, `action` | — |
 | `<glk-title>` | Content | — | default | — |
 | `<glk-button>` | Buttons | `variant`, `size`, `disabled`, `type` | default | `glk-click` |
 | `<glk-theme-toggle>` | Buttons | `mode`, `label`, `light-label`, `dark-label`, `auto-label`, `storage-key`, `disabled` | — | `glk-change` |
-| `<glk-checkbox>` | Forms | `label`, `checked`, `disabled`, `name`, `value`, `required`, `label-hidden`, `label-position` | — | `glk-change` |
-| `<glk-input>` | Forms | `label`, `type`, `placeholder`, `hint`, `error`, `disabled`, `readonly`, `required`, `name`, `value`, `min`, `max`, `step`, `minlength`, `maxlength`, `pattern`, `autocomplete`, `inputmode` | `prefix`, `suffix`, `label-end` | `glk-input`, `glk-change` |
-| `<glk-radio>` | Forms | `label`, `name`, `value`, `checked`, `disabled`, `required`, `label-hidden`, `label-position` | — | `glk-change` |
+| `<glk-checkbox>` | Forms | `label`, `checked`, `disabled`, `name`, `value`, `required`, `label-hidden`, `label-position`, `indeterminate`, `inherited`, `state`, `on-media` | — | `glk-change` |
+| `<glk-input>` | Forms | `label`, `type`, `placeholder`, `hint`, `error`, `disabled`, `readonly`, `required`, `name`, `value`, `min`, `max`, `step`, `minlength`, `maxlength`, `pattern`, `autocomplete`, `inputmode`, `reveal`, `copy`, `mask`, `locked` | `prefix`, `suffix`, `label-end`, `reason` | `glk-input`, `glk-change`, `glk-reveal`, `glk-copy` |
+| `<glk-radio>` | Forms | `label`, `name`, `value`, `checked`, `disabled`, `required`, `label-hidden`, `label-position`, `on-media` | — | `glk-change` |
 | `<glk-range>` | Forms | `label`, `min`, `max`, `value`, `step`, `name`, `disabled` | — | `glk-input`, `glk-change` |
 | `<glk-search>` | Forms | `placeholder`, `label`, `value`, `name`, `disabled` | — | `glk-input`, `glk-change` |
 | `<glk-select>` | Forms | `label`, `name`, `value`, `disabled`, `required` | default (`<option>`), `label-end` | `glk-change` |
-| `<glk-textarea>` | Forms | `label`, `rows`, `placeholder`, `hint`, `name`, `value`, `disabled`, `readonly`, `required`, `counter` | `label-end`, `actions`, `hint` | `glk-input`, `glk-change` |
+| `<glk-textarea>` | Forms | `label`, `rows`, `placeholder`, `hint`, `name`, `value`, `disabled`, `readonly`, `required`, `counter` | `label-end`, `actions`, `hint`, `reference` | `glk-input`, `glk-change` |
 | `<glk-toggle>` | Forms | `label`, `checked`, `disabled`, `name`, `value`, `required`, `label-hidden`, `label-position` | — | `glk-change` |
-| `<glk-modal>` | Feedback | `open`, `title` | default, `actions` | `glk-open`, `glk-close`, `glk-closed` |
+| `<glk-modal>` | Feedback | `open`, `title`, `variant`, `close-label` | default, `actions`, `meta`, `head-actions` | `glk-open`, `glk-close`, `glk-closed` |
 | `<glk-popover>` | Feedback | `open`, `placement` | `trigger`, default | `glk-open`, `glk-close` |
 | `<glk-tooltip>` | Feedback | `for`, `placement`, `show-delay`, `as-label` | default (text), `trigger` | — |
 | `<glk-menu>` | Feedback | `open`, `placement`, `columns` | `trigger`, default (items) | `glk-select` (cancelable), `glk-open`, `glk-close` |
 | `<glk-menu-item>` | Feedback | `value`, `type`, `checked`, `disabled`, `variant`, `tile` | default (label), `icon`, `trailing` | — |
 | `<glk-menu-separator>` | Feedback | — | — | — |
 | `<glk-menu-group>` | Feedback | `label` | default (items) | — |
-| `<glk-progress>` | Feedback | `value`, `max`, `value-text`, `label`, `variant`, `size` | — | — |
+| `<glk-progress>` | Feedback | `value`, `max`, `value-text`, `label`, `variant`, `size`, `tinted` | — | — |
 | `<glk-toast>` | Feedback | `message`, `variant`, `duration`, `visible`, `action-label`, `action-value`, `dismissible`, `close-label` | `icon` | `glk-action`, `glk-close`, `glk-dismiss` |
 | `<glk-accordion>` | Containers | — | default | — |
 | `<glk-accordion-item>` | Containers | `title`, `open` | default | `glk-toggle` |
-| `<glk-list>` | Containers | `header`, `flush`, `bare`, `grid`, `sortable`, `group`, `handle`, `collapsible`, `collapsed`, `count` | default | `glk-sort-start`, `glk-sort-over`, `glk-sort`, `glk-sort-cancel` (when sortable), `glk-toggle` (when collapsible) |
+| `<glk-list>` | Containers | `header`, `flush`, `bare`, `grid`, `cards`, `stack-below`, `sortable`, `group`, `handle`, `drop`, `drop-label`, `collapsible`, `collapsed`, `count` | default | `glk-sort-start`, `glk-sort-over`, `glk-sort`, `glk-sort-cancel` (when sortable), `glk-toggle` (when collapsible) |
 | `<glk-list-item>` | Containers | `title`, `subtitle`, `interactive`, `selected`, `center`, `leading-lg`, `wrap`, `detail`, `variant`, `container`, `no-drag`, `handle` | `leading`, `trailing`, `handle`, `title-trailing`, `extra` | `glk-click` (when interactive) |
 | `<glk-tree>` | Containers | `label`, `selection`, `sortable`, `group` | default (`<glk-tree-item>`) | `glk-tree-toggle`, `glk-tree-select`, `glk-tree-load`, `glk-sort-*` |
 | `<glk-tree-item>` | Containers | `label`, `value`, `expanded`, `selected`, `disabled`, `has-children`, `load-error`, `container`, `no-drag` | default (child items), `icon`, `trailing`, `handle` | — |
-| `<glk-table>` | Containers | `sort`, `direction`, `sticky-header`, `list-below`, `sticky-first`, `selectable`, `select-label`, `select-all-label` | default (`<table>`), `empty` | `glk-table-sort` (cancelable), `glk-table-select` |
+| `<glk-table>` | Containers | `sort` (a list since 1.43.0), `direction`, `sticky-header`, `sticky-footer`, `list-below`, `sticky-first`, `selectable`, `select-label`, `select-all-label`, `rank-label` | default (`<table>`), `empty` | `glk-table-sort` (cancelable), `glk-table-select` |
 
 ---
 
@@ -2834,7 +2953,7 @@ GlassKit 1.42.0 adds, by inheritance as well: `--gl-pill-size` (`<glk-pill>` and
 | Theme sync | Single module-level `MutationObserver` in `base.js` |
 | Adopted stylesheets | `componentsSheet` (from `@jungherz-de/glasskit/glasskit-styles.js`) + module-level `hostSheet` / `inlineHostSheet` (they also set `color-scheme` per theme) + an element's own `hostStyles` |
 | Per-component structure | One `.js` file per element in `src/components/{category}/glk-{name}.js` |
-| Barrel | `src/index.js` — exports and registers all 47 elements, and exports `GlkElement` / `GlkFormElement` (since 1.14.0) |
+| Barrel | `src/index.js` — exports and registers all 48 elements, and exports `GlkElement` / `GlkFormElement` (since 1.14.0) |
 | Shared behaviour | `src/overlay.js` — panels in the top layer, their placement and the tooltip's behaviour (`<glk-popover>`, `<glk-tooltip>`, `<glk-menu>`, the rail's labels, the "…" crumb); `src/sortable.js` — drag and drop for `<glk-list>`, `<glk-tree>` and `<glk-breadcrumbs>` (since 1.32.0) |
 | Build | Rollup → IIFE (`glasskit-elements.js`), minified IIFE, ESM (`glasskit-elements.esm.js`), and per-element ESM in `dist/components/` with `base.js` as a stable entry and the shared modules in `dist/components/shared/` |
 

@@ -8,6 +8,9 @@ import '@jungherz-de/glasskit/glasskit-styles.js';
 // before the control, and full (since 1.39.0) spreads the control over
 // its row — with label-position="start" the control at the row's end, as
 // in the settings of iOS. Parts: label, and the control's circle.
+// on-media (since 1.43.0) lays the circle on a picture: an opaque plate with
+// a white edge, GlassKit's .glass-radio--on-media — tiles of photos to pick
+// one of.
 
 // ── Grouping ──
 // Every <glk-radio> keeps its <input type="radio"> in its own shadow root, and
@@ -38,7 +41,7 @@ function syncGroupTabIndex(group) {
 
 class GlkRadio extends GlkFormElement {
   static get observedAttributes() {
-    return ['checked', 'label', 'name', 'value', 'required', ...CONTROL_NAME_ATTRS];
+    return ['checked', 'label', 'name', 'value', 'required', 'on-media', ...CONTROL_NAME_ATTRS];
   }
 
   static get hostStyles() { return checkControlSheet; }
@@ -66,6 +69,8 @@ class GlkRadio extends GlkFormElement {
     label.appendChild(this._input);
     label.appendChild(circle);
     label.appendChild(this._labelEl);
+    this._label = label;
+    label.classList.toggle('glass-radio--on-media', this.getBoolAttr('on-media'));
 
     if (this.getBoolAttr('checked')) this._input.checked = true;
 
@@ -185,6 +190,9 @@ class GlkRadio extends GlkFormElement {
         this._input.setAttribute('value', this.getAttribute('value') || '');
         this._syncFormValue();
         break;
+      case 'on-media':
+        this._label.classList.toggle('glass-radio--on-media', this.getBoolAttr('on-media'));
+        break;
     }
   }
 
@@ -227,6 +235,10 @@ class GlkRadio extends GlkFormElement {
   set labelHidden(v) { this.setBoolAttr('label-hidden', v); }
 
   /** The control over the whole row, text and control at its ends (since 1.39.0). */
+  /** The circle on a picture (since 1.43.0). */
+  get onMedia() { return this.getBoolAttr('on-media'); }
+  set onMedia(v) { this.setBoolAttr('on-media', v); }
+
   get full() { return this.getBoolAttr('full'); }
   set full(v) { this.setBoolAttr('full', v); }
 

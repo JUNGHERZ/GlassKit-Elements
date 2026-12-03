@@ -24,8 +24,32 @@ import { scrollLock } from '../../scroll-lock.js';
 // out and its dialog closed, however it closed, and close() returns a
 // promise that settles then: a page that renders the modal from state drops
 // it there, and the fade shows.
+//
+// variant="media" (since 1.43.0) shows a picture or a document large: the
+// whole window less its safe areas, a dark scrim in both themes, no card —
+// GlassKit's .glass-modal--media. A head bar with the title, slot="meta"
+// (one muted line: who took it, when) and slot="head-actions" (a download,
+// say), and a close button, always there (close-label, default "Close"),
+// which closes it as the user does (glk-close). The body centres what it
+// holds and a picture fits whole. Escape closes as ever; the arrow keys are
+// the page's, for a gallery. slot="meta" works on the card as well.
+// Parts since 1.43.0: heading, meta, head-actions, close.
 
 const CLOSE_FALLBACK_MS = 400;
+const VARIANTS = ['media'];
+
+// What GlassKit's rules for the body's children cannot reach in a slot.
+const mediaSheet = new CSSStyleSheet();
+mediaSheet.replaceSync(`
+  .glass-modal--media .glass-modal__body ::slotted(*) { margin: auto; }
+  .glass-modal--media .glass-modal__body ::slotted(img),
+  .glass-modal--media .glass-modal__body ::slotted(video),
+  .glass-modal--media .glass-modal__body ::slotted(picture),
+  .glass-modal--media .glass-modal__body ::slotted(canvas),
+  .glass-modal--media .glass-modal__body ::slotted(svg),
+  .glass-modal--media .glass-modal__body ::slotted(iframe) { max-width: 100%; max-height: 100%; object-fit: contain; }
+`);
+const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
 
 function reducedMotion() {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -60,22 +84,39 @@ function mirror(copy, original) {
 
 class GlkModal extends GlkElement {
   static get observedAttributes() {
-    return ['open', 'title'];
+    return ['open', 'title', 'variant', 'close-label'];
   }
 
   static get observesLightDom() { return true; }
+
+  static get hostStyles() { return mediaSheet; }
 
   render() {
     this._overlay = this.createElement('dialog', ['glass-modal-overlay'], { part: 'overlay' });
 
     const modal = this.createElement('div', ['glass-modal'], { part: 'modal' });
+    this._modal = modal;
 
-    // Header — the title names the dialog
+    // Header — the title names the dialog; meta below it, actions and a
+    // close button after it (since 1.43.0).
     const header = this.createElement('div', ['glass-modal__header'], { part: 'header' });
+    const heading = this.createElement('div', ['glass-modal__heading'], { part: 'heading' });
     this._titleEl = this.createElement('h2', ['glass-modal__title'], { id: 'title' });
     this.takeTitle();
     this._applyTitle();
-    header.appendChild(this._titleEl);
+    this._places = {};
+    const place = (name, cls) => {
+      const el = this.createElement('div', [cls], { part: name, hidden: '' });
+      const slot = this.createElement('slot', [], { name });
+      slot.addEventListener('slotchange', () => { el.hidden = slot.assignedNodes().length === 0; });
+      el.appendChild(slot);
+      this._places[name] = el;
+      return el;
+    };
+    heading.append(this._titleEl, place('meta', 'glass-modal__meta'));
+    this._closeBtn = this.createElement('button', ['glass-modal__close'], { type: 'button', part: 'close', hidden: '' });
+    this._closeBtn.innerHTML = CLOSE;
+    header.append(heading, place('head-actions', 'glass-modal__head-actions'), this._closeBtn);
 
     // Body
     const body = this.createElement('div', ['glass-modal__body'], { part: 'body' });
@@ -94,6 +135,7 @@ class GlkModal extends GlkElement {
     this._overlay.appendChild(modal);
     this._wrapper.appendChild(this._overlay);
     this._scrollLock = scrollLock();
+    this._applyVariant();
     // `open` is applied in setupEvents, which also runs when a moved element
     // comes back.
   }
@@ -132,6 +174,8 @@ class GlkModal extends GlkElement {
       if (e.target === this._overlay) this._dismiss();
     };
     this._overlay.addEventListener('click', this._onOverlayClick);
+    this._onCloseClick = () => this._dismiss();
+    this._closeBtn.addEventListener('click', this._onCloseClick);
 
     // Escape: the dialog would close at once; it fades out like a click outside.
     this._onCancel = (e) => {
@@ -156,6 +200,7 @@ class GlkModal extends GlkElement {
 
   teardownEvents() {
     this._overlay?.removeEventListener('click', this._onOverlayClick);
+    this._closeBtn?.removeEventListener('click', this._onCloseClick);
     this._overlay?.removeEventListener('cancel', this._onCancel);
     this._overlay?.removeEventListener('close', this._onClose);
     // Taken out of the document, the dialog leaves the top layer but stays
@@ -190,7 +235,20 @@ class GlkModal extends GlkElement {
       case 'title':
         if (this.takeTitle(value)) this._applyTitle();
         break;
+      case 'variant':
+      case 'close-label':
+        this._applyVariant();
+        break;
     }
+  }
+
+  /** variant="media": the whole window, a head bar and a close button (since 1.43.0). */
+  _applyVariant() {
+    const media = this.variant === 'media';
+    this._overlay.classList.toggle('glass-modal-overlay--media', media);
+    this._modal.classList.toggle('glass-modal--media', media);
+    this._closeBtn.hidden = !media;
+    this._closeBtn.setAttribute('aria-label', this.getAttribute('close-label') || 'Close');
   }
 
   _show() {
@@ -260,6 +318,16 @@ class GlkModal extends GlkElement {
 
   get open() { return this.getBoolAttr('open'); }
   set open(v) { this.setBoolAttr('open', v); }
+
+  /** "media", or null for the card (since 1.43.0). */
+  get variant() {
+    const v = this.getAttribute('variant');
+    return VARIANTS.includes(v) ? v : null;
+  }
+  set variant(v) {
+    if (VARIANTS.includes(v)) this.setAttribute('variant', v);
+    else this.removeAttribute('variant');
+  }
 }
 
 customElements.define('glk-modal', GlkModal);

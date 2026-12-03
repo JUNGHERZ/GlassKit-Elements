@@ -52,17 +52,45 @@ import '@jungherz-de/glasskit/glasskit-styles.js';
 // goes), the header's "Select all rows" (select-all-label). As cards the
 // box stands at the card's start, without a label.
 //
+// Sorted by more than one column (since 1.43.0): sort takes a list of
+// keys, "status due", and direction a list to match, "ascending
+// descending". From two keys on each sorted header shows its rank,
+// GlassKit's .glass-table__sort-rank; aria-sort stands on the first key's
+// header only — ARIA allows one —, and each sorted button is described by
+// rank-label ("sort key {rank}, ascending|sort key {rank}, descending":
+// the text for each direction, split at |). A click sorts by that column
+// alone; Shift+click — Shift+Enter, Shift+Space — adds it as the next key,
+// turns it round, and takes it out again. glk-table-sort { key, direction,
+// keys: [{ key, direction }] }, cancelable as before.
+//
+// An action beside a header's label (since 1.43.0): children of a header
+// cell that are controls — a <glk-menu> for the column, a button, a link —
+// or marked with slot="header-action" or data-header-action stay out of
+// the sort button, after it, on GlassKit's
+// .glass-table__head; until 1.43.0 they were moved into the button, a
+// button in a button. Content of a sortable header that arrives later
+// joins its button, so the result no longer depends on how the page
+// renders.
+//
+// sticky-footer (since 1.43.0) keeps the rows of <tfoot> — a total, an
+// average — at the bottom of the wrap while the body scrolls, GlassKit's
+// .glass-table--sticky-foot, on the header's ground. With sticky-header a
+// second header row sticks below the first: the element measures the rows
+// and sets --gl-table-head-offset on each. A summary row in <thead> carries
+// data-summary, so that the column names are taken from the row above it.
+//
 // Attributes: sort, direction (ascending | descending), sticky-header,
 //             list-below, sticky-first, selectable, select-label,
-//             select-all-label (the last four since 1.42.0)
+//             select-all-label (the last four since 1.42.0), rank-label,
+//             sticky-footer (both since 1.43.0)
 // Properties: sort, direction, stickyHeader, listBelow, stickyFirst,
-//             selectable, selected (an array of keys)
+//             selectable, selected (an array of keys), sortKeys (an array
+//             of { key, direction }, since 1.43.0), stickyFooter
 // Slots:      default (the table), empty
 // Events:     glk-table-sort, glk-table-select (since 1.42.0)
 // Parts:      wrap, empty
 
 const ARROW = '<svg class="glass-table__sort-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
-const DIRECTIONS = ['ascending', 'descending'];
 const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
 
 /** The cell of the checkbox column; one in the foot stays empty. */
@@ -76,6 +104,22 @@ function selectCell(tag, box) {
 
 const text = el => el.textContent.replace(/\s+/g, ' ').trim();
 
+/**
+ * An action of a header cell, beside its label (since 1.43.0): marked as
+ * one, or a control of its own — a control cannot lie in the sort button.
+ */
+const ACTION = '[slot="header-action"], [data-header-action], button, a[href], input, select, textarea, [tabindex], glk-menu, glk-button, glk-popover, glk-select, glk-checkbox, glk-toggle, glk-pill';
+const isAction = node => node.nodeType === Node.ELEMENT_NODE && !node.classList.contains('glass-table__sort') && node.matches(ACTION);
+
+/** A header's name: its label, without its actions and the sort rank. */
+function headerName(th) {
+  const label = th.querySelector(':scope > .glass-table__head > :first-child') ?? th;
+  const copy = label.cloneNode(true);
+  for (const el of copy.querySelectorAll('.glass-table__sort-rank')) el.remove();
+  for (const el of [...copy.children]) if (isAction(el)) el.remove();
+  return text(copy);
+}
+
 /** Sets an attribute only where it changes: each write would wake the observer. */
 function put(el, name, value) {
   if (value == null) { if (el.hasAttribute(name)) el.removeAttribute(name); }
@@ -83,7 +127,7 @@ function put(el, name, value) {
 }
 
 class GlkTable extends GlkElement {
-  static get observedAttributes() { return ['sort', 'direction', 'sticky-header', 'list-below', 'sticky-first', 'selectable', 'select-label', 'select-all-label']; }
+  static get observedAttributes() { return ['sort', 'direction', 'sticky-header', 'list-below', 'sticky-first', 'selectable', 'select-label', 'select-all-label', 'rank-label', 'sticky-footer']; }
 
   static get observesLightDom() { return true; }
 
@@ -126,31 +170,99 @@ class GlkTable extends GlkElement {
     this._applyEdges();
   }
 
-  _headers(table) { return [...(table.tHead?.rows[table.tHead.rows.length - 1]?.cells ?? [])]; }
+  /**
+   * The row that names the columns: the last header row with a sortable
+   * cell, else the last one — a summary row (data-summary) does not count.
+   */
+  _headerRow(table) {
+    const rows = [...(table.tHead?.rows ?? [])].filter(row => !row.hasAttribute('data-summary'));
+    return rows.findLast(row => [...row.cells].some(cell => cell.dataset.sort)) ?? rows[rows.length - 1] ?? null;
+  }
+
+  _headers(table) { return [...(this._headerRow(table)?.cells ?? [])]; }
+
+  /** The keys sorted by, in their order (since 1.43.0). */
+  _sortKeys() {
+    const keys = (this.getAttribute('sort') || '').split(/\s+/).filter(Boolean);
+    const directions = (this.getAttribute('direction') || '').split(/\s+/).filter(Boolean);
+    return keys.map((key, i) => ({ key, direction: directions[i] === 'descending' ? 'descending' : 'ascending' }));
+  }
 
   _applySort(table) {
-    const key = this.getAttribute('sort');
-    const direction = DIRECTIONS.includes(this.getAttribute('direction')) ? this.getAttribute('direction') : 'ascending';
+    const keys = this._sortKeys();
+    const [ascText, descText] = (this.getAttribute('rank-label') || 'sort key {rank}, ascending|sort key {rank}, descending').split('|');
     for (const th of this._headers(table)) {
-      if (!th.dataset.sort) continue;
-      let button = th.querySelector(':scope > .glass-table__sort');
+      if (th.hasAttribute('data-glk-select')) continue;
+      const actions = [...th.childNodes].filter(isAction);
+      let head = th.querySelector(':scope > .glass-table__head');
+      if (!th.dataset.sort) {
+        // A plain header with an action: its label and the action side by side.
+        if (!actions.length && !head) continue;
+        if (!head) {
+          head = Object.assign(document.createElement('span'), { className: 'glass-table__head' });
+          const label = Object.assign(document.createElement('span'), { className: 'glass-table__label' });
+          label.append(...[...th.childNodes].filter(n => !isAction(n)));
+          head.append(label, ...actions);
+          th.appendChild(head);
+        } else {
+          const label = head.firstElementChild;
+          for (const node of [...th.childNodes]) if (node !== head) (isAction(node) ? head : label).append(node);
+        }
+        continue;
+      }
+      let button = th.querySelector(':scope > .glass-table__sort, :scope > .glass-table__head > .glass-table__sort');
       if (!button) {
         button = document.createElement('button');
         button.type = 'button';
         button.className = 'glass-table__sort';
-        button.append(...th.childNodes);
+        button.append(...[...th.childNodes].filter(n => !isAction(n) && n !== head));
         button.insertAdjacentHTML('beforeend', ARROW);
+        const rank = Object.assign(document.createElement('span'), { className: 'glass-table__sort-rank', hidden: true });
+        rank.setAttribute('aria-hidden', 'true');
+        button.appendChild(rank);
         th.appendChild(button);
       }
-      put(th, 'aria-sort', th.dataset.sort === key ? direction : 'none');
+      // What arrived after the button was made: actions beside it, the rest into it.
+      const arrow = button.querySelector('.glass-table__sort-icon');
+      for (const node of [...th.childNodes]) {
+        if (node === button || node === head) continue;
+        if (isAction(node)) continue;
+        if (node.nodeType === Node.TEXT_NODE && !node.textContent.trim()) continue;
+        button.insertBefore(node, arrow);
+      }
+      const allActions = [...th.childNodes, ...(head ? head.childNodes : [])].filter(isAction);
+      if (allActions.length && !head) {
+        head = Object.assign(document.createElement('span'), { className: 'glass-table__head' });
+        th.appendChild(head);
+      }
+      if (head) {
+        if (button.parentNode !== head || head.firstElementChild !== button) head.insertBefore(button, head.firstChild);
+        for (const action of allActions) if (action.parentNode !== head) head.appendChild(action);
+      }
+      const index = keys.findIndex(k => k.key === th.dataset.sort);
+      const sorted = index >= 0 ? keys[index] : null;
+      put(th, 'aria-sort', index === 0 ? sorted.direction : 'none');
+      put(button, 'data-direction', sorted ? sorted.direction : null);
+      let rank = button.querySelector('.glass-table__sort-rank');
+      if (!rank) {
+        rank = Object.assign(document.createElement('span'), { className: 'glass-table__sort-rank', hidden: true });
+        rank.setAttribute('aria-hidden', 'true');
+        button.appendChild(rank);
+      }
+      const ranked = sorted && keys.length > 1;
+      if (rank.hidden === Boolean(ranked)) rank.hidden = !ranked;
+      if (ranked && rank.textContent !== String(index + 1)) rank.textContent = String(index + 1);
+      const said = ranked ? (sorted.direction === 'descending' ? (descText ?? ascText) : ascText).replace('{rank}', String(index + 1)).trim() : null;
+      put(button, 'aria-description', said);
     }
   }
 
   /** Each cell knows its column's name, for the cards; the checkbox column has none. */
   _applyLabels(table) {
     const names = this._headers(table).filter(th => !th.hasAttribute('data-glk-select'))
-      .map(th => th.classList.contains('glass-table__actions') ? '' : text(th));
-    for (const body of table.tBodies) {
+      .map(th => th.classList.contains('glass-table__actions') ? '' : headerName(th));
+    // The foot too (since 1.43.0): as cards its row is a card of its own.
+    for (const body of [...table.tBodies, ...(table.tFoot ? [table.tFoot] : [])]) {
       for (const row of body.rows) {
         let col = 0;
         for (const cell of row.cells) {
@@ -256,12 +368,32 @@ class GlkTable extends GlkElement {
     if (table.classList.contains('glass-table--list') !== list) table.classList.toggle('glass-table--list', list);
     // As cards the header is hidden, and the page scrolls them, not a box.
     const sticky = this.hasAttribute('sticky-header') && !list;
-    this._wrap.classList.toggle('glass-table-wrap--sticky', sticky);
+    const foot = this.hasAttribute('sticky-footer') && !list;
+    this._wrap.classList.toggle('glass-table-wrap--sticky', sticky || foot);
     if (table.classList.contains('glass-table--sticky') !== sticky) table.classList.toggle('glass-table--sticky', sticky);
+    if (table.classList.contains('glass-table--sticky-foot') !== foot) table.classList.toggle('glass-table--sticky-foot', foot);
+    this._applyHeadOffsets(table, sticky);
     const first = this.hasAttribute('sticky-first') && !list;
     this._frame.classList.toggle('glass-table-frame--sticky-first', first);
     if (table.classList.contains('glass-table--sticky-first') !== first) table.classList.toggle('glass-table--sticky-first', first);
     this._applyRoles(table, list);
+  }
+
+  /**
+   * Each header row sticks below the ones above it (since 1.43.0): their
+   * height, measured, as --gl-table-head-offset on the row.
+   */
+  _applyHeadOffsets(table, sticky) {
+    const rows = [...(table.tHead?.rows ?? [])];
+    let top = 0;
+    for (const row of rows) {
+      const value = sticky && rows.length > 1 ? `${top}px` : '';
+      if (row.style.getPropertyValue('--gl-table-head-offset') !== value) {
+        if (value) row.style.setProperty('--gl-table-head-offset', value);
+        else row.style.removeProperty('--gl-table-head-offset');
+      }
+      top += row.getBoundingClientRect().height;
+    }
   }
 
   /** As cards the table drops its display; the roles stay explicit. */
@@ -299,11 +431,21 @@ class GlkTable extends GlkElement {
       const th = button?.closest('th');
       if (!th || th.closest('glk-table') !== this) return;
       const key = th.dataset.sort;
-      const current = th.getAttribute('aria-sort');
-      const direction = current === 'ascending' ? 'descending' : 'ascending';
-      if (!this.emit('glk-table-sort', { key, direction }, { cancelable: true })) return;
-      this.setAttribute('sort', key);
-      this.setAttribute('direction', direction);
+      const keys = this._sortKeys();
+      const at = keys.findIndex(k => k.key === key);
+      let next;
+      if (e.shiftKey) {
+        // Shift: the next key; again, turned round; once more, taken out.
+        if (at < 0) next = [...keys, { key, direction: 'ascending' }];
+        else if (keys[at].direction === 'ascending') next = keys.map((k, i) => (i === at ? { key, direction: 'descending' } : k));
+        else next = keys.filter((_, i) => i !== at);
+      } else {
+        next = [{ key, direction: at >= 0 && keys[at].direction === 'ascending' ? 'descending' : 'ascending' }];
+      }
+      const mine = next.find(k => k.key === key);
+      const direction = mine ? mine.direction : 'none';
+      if (!this.emit('glk-table-sort', { key, direction, keys: next.map(k => ({ ...k })) }, { cancelable: true })) return;
+      this.sortKeys = next;
     };
     this.addEventListener('click', this._onClick);
     // Shift+click on a box must not select the text between it and the last one.
@@ -341,8 +483,21 @@ class GlkTable extends GlkElement {
     else this.removeAttribute('sort');
   }
 
-  get direction() { return this.getAttribute('direction') === 'descending' ? 'descending' : 'ascending'; }
+  /** The direction of the first key. */
+  get direction() { return this._sortKeys()[0]?.direction ?? (this.getAttribute('direction') === 'descending' ? 'descending' : 'ascending'); }
   set direction(v) { this.setAttribute('direction', v === 'descending' ? 'descending' : 'ascending'); }
+
+  /** The keys sorted by, [{ key, direction }], in their order (since 1.43.0). */
+  get sortKeys() { return this._sortKeys(); }
+  set sortKeys(v) {
+    const keys = [].concat(v ?? []).filter(k => k && k.key);
+    if (!keys.length) { this.removeAttribute('sort'); this.removeAttribute('direction'); return; }
+    this.setAttribute('sort', keys.map(k => String(k.key)).join(' '));
+    this.setAttribute('direction', keys.map(k => (k.direction === 'descending' ? 'descending' : 'ascending')).join(' '));
+  }
+
+  get stickyFooter() { return this.getBoolAttr('sticky-footer'); }
+  set stickyFooter(v) { this.setBoolAttr('sticky-footer', v); }
 
   get stickyHeader() { return this.getBoolAttr('sticky-header'); }
   set stickyHeader(v) { this.setBoolAttr('sticky-header', v); }

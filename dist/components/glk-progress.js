@@ -1,12 +1,19 @@
 import { GlkElement } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 
-const VARIANTS = ['success', 'error'];
+// variant: success or error; since 1.43.0 also warning (a deadline that
+// comes close), neutral (a share that is neither good nor bad, in the text
+// colour) and primary, the default by name — GlassKit's
+// .glass-progress--warning and --neutral. tinted (since 1.43.0) draws the
+// track as a light step of the fill's colour, GlassKit's
+// .glass-progress--tinted; --gl-progress-track sets its ground.
+
+const VARIANTS = ['primary', 'success', 'error', 'warning', 'neutral'];
 const SIZES = ['sm', 'lg'];
 
 class GlkProgress extends GlkElement {
   static get observedAttributes() {
-    return ['value', 'max', 'value-text', 'label', 'variant', 'size'];
+    return ['value', 'max', 'value-text', 'label', 'variant', 'size', 'tinted'];
   }
 
   // The element is the progress bar (since 1.33.2): role and values sit on
@@ -57,6 +64,7 @@ class GlkProgress extends GlkElement {
         break;
       case 'variant':
       case 'size':
+      case 'tinted':
         this._container.className = this._computeClasses().join(' ');
         break;
     }
@@ -88,9 +96,10 @@ class GlkProgress extends GlkElement {
   _computeClasses() {
     const classes = ['glass-progress'];
     const variant = this.getAttribute('variant');
-    if (variant && VARIANTS.includes(variant)) {
+    if (variant && VARIANTS.includes(variant) && variant !== 'primary') {
       classes.push(`glass-progress--${variant}`);
     }
+    if (this.getBoolAttr('tinted')) classes.push('glass-progress--tinted');
     const size = this.getAttribute('size');
     if (size && SIZES.includes(size)) {
       classes.push(`glass-progress--${size}`);
@@ -107,6 +116,20 @@ class GlkProgress extends GlkElement {
     return max > 0 ? max : 100;
   }
   set max(v) { this.setAttribute('max', String(v)); }
+
+  /** primary (the default), success, error, warning or neutral. */
+  get variant() {
+    const v = this.getAttribute('variant');
+    return VARIANTS.includes(v) ? v : 'primary';
+  }
+  set variant(v) {
+    if (v && VARIANTS.includes(v) && v !== 'primary') this.setAttribute('variant', v);
+    else this.removeAttribute('variant');
+  }
+
+  /** A track in the fill's hue (since 1.43.0). */
+  get tinted() { return this.getBoolAttr('tinted'); }
+  set tinted(v) { this.setBoolAttr('tinted', v); }
 
   get valueText() { return this.getAttribute('value-text'); }
   set valueText(v) {

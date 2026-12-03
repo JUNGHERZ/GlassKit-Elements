@@ -8,15 +8,41 @@ import '@jungherz-de/glasskit/glasskit-styles.js';
 // before the control, and full (since 1.39.0) spreads the control over
 // its row — with label-position="start" the control at the row's end, as
 // in the settings of iOS. Parts: label, and the control's box.
+//
+// Since 1.43.0, for a matrix of rights and for tiles of photos:
+// - indeterminate: the mixed state GlassKit draws since 1.42.0, handed to
+//   the inner checkbox, so it is read as mixed. A click makes it whole: the
+//   attribute goes, glk-change reports the new state.
+// - inherited: the box shows `checked` as the value that applies from a
+//   general rule, not one set here — GlassKit's .glass-checkbox--inherited,
+//   a dashed edge, a muted fill for "yes". Described as "inherited"
+//   (inherited-label).
+// - state="denied": forbidden here — a cross on the error colour,
+//   GlassKit's .glass-checkbox--denied. The box is unticked and described
+//   as "denied" (denied-label).
+//   A click on either emits glk-change { checked, inherited, state } as
+//   ever; the page decides what follows and removes the attribute when it
+//   sets the value here.
+// - on-media: the box on a picture, on an opaque plate with a white edge —
+//   GlassKit's .glass-checkbox--on-media.
 
 const CHECKMARK_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+const STATES = ['denied'];
+
+const sheet = new CSSStyleSheet();
+sheet.replaceSync(`
+  .glk-hidden-text {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+`);
 
 class GlkCheckbox extends GlkFormElement {
   static get observedAttributes() {
-    return ['checked', 'label', 'name', 'value', 'required', ...CONTROL_NAME_ATTRS];
+    return ['checked', 'label', 'name', 'value', 'required', 'indeterminate', 'inherited', 'state', 'on-media', 'inherited-label', 'denied-label', ...CONTROL_NAME_ATTRS];
   }
 
-  static get hostStyles() { return checkControlSheet; }
+  static get hostStyles() { return [checkControlSheet, sheet]; }
 
   render() {
     const label = this.createElement('label', ['glass-checkbox']);
@@ -34,9 +60,14 @@ class GlkCheckbox extends GlkFormElement {
     this._labelEl = this.createElement('span', ['glass-checkbox__label'], { part: 'label' });
     this._labelEl.textContent = this.getAttribute('label') || '';
 
+    // What an inherited or denied box is: its description (since 1.43.0).
+    this._note = this.createElement('span', ['glk-hidden-text'], { id: 'state-note', hidden: '' });
+
     label.appendChild(this._input);
     label.appendChild(box);
     label.appendChild(this._labelEl);
+    label.appendChild(this._note);
+    this._label = label;
 
     if (this.getBoolAttr('checked')) this._input.checked = true;
     if (this.getBoolAttr('required')) this._input.required = true;
@@ -44,7 +75,32 @@ class GlkCheckbox extends GlkFormElement {
     this._defaultChecked = this.getBoolAttr('checked');
     this._wrapper.appendChild(label);
     applyControlName(this, this._input);
+    this._applyLook();
     this._syncFormValue();
+  }
+
+  /** indeterminate, inherited, state and on-media: GlassKit's classes and the description. */
+  _applyLook() {
+    const inherited = this.getBoolAttr('inherited');
+    const state = this.state;
+    this._label.classList.toggle('glass-checkbox--inherited', inherited);
+    this._label.classList.toggle('glass-checkbox--denied', state === 'denied');
+    this._label.classList.toggle('glass-checkbox--on-media', this.getBoolAttr('on-media'));
+    this._input.indeterminate = this.getBoolAttr('indeterminate') && state !== 'denied';
+    // Denied is unticked: read as not checked.
+    if (state === 'denied' && this._input.checked) {
+      this._input.checked = false;
+      this._syncing = true;
+      this.setBoolAttr('checked', false);
+      this._syncing = false;
+      this._syncFormValue();
+    }
+    const notes = [];
+    if (state === 'denied') notes.push(this.getAttribute('denied-label') || 'denied');
+    else if (inherited) notes.push(this.getAttribute('inherited-label') || 'inherited');
+    this._note.textContent = notes.join(', ');
+    if (notes.length) this._input.setAttribute('aria-describedby', 'state-note');
+    else this._input.removeAttribute('aria-describedby');
   }
 
   setupEvents() {
@@ -53,9 +109,11 @@ class GlkCheckbox extends GlkFormElement {
     this._onChange = () => {
       this._syncing = true;
       this.setBoolAttr('checked', this._input.checked);
+      // A click makes a mixed box whole.
+      this.setBoolAttr('indeterminate', false);
       this._syncing = false;
       this._syncFormValue();
-      this.emit('glk-change', { checked: this._input.checked });
+      this.emit('glk-change', { checked: this._input.checked, inherited: this.getBoolAttr('inherited'), state: this.state });
       this.dispatchEvent(new Event('change', { bubbles: true }));
     };
     this._input.addEventListener('change', this._onChange);
@@ -88,6 +146,14 @@ class GlkCheckbox extends GlkFormElement {
       case 'required':
         this._input.required = this.getBoolAttr('required');
         break;
+      case 'indeterminate':
+      case 'inherited':
+      case 'state':
+      case 'on-media':
+      case 'inherited-label':
+      case 'denied-label':
+        this._applyLook();
+        break;
     }
   }
 
@@ -113,6 +179,28 @@ class GlkCheckbox extends GlkFormElement {
     this.setBoolAttr('checked', v);
     if (this._input) this._syncFormValue();
   }
+
+  /** The mixed state (since 1.43.0), as on a native checkbox. */
+  get indeterminate() { return this._input ? this._input.indeterminate : this.getBoolAttr('indeterminate'); }
+  set indeterminate(v) { this.setBoolAttr('indeterminate', v); }
+
+  /** The value applies from a general rule, not set here (since 1.43.0). */
+  get inherited() { return this.getBoolAttr('inherited'); }
+  set inherited(v) { this.setBoolAttr('inherited', v); }
+
+  /** "denied", or null (since 1.43.0). */
+  get state() {
+    const v = this.getAttribute('state');
+    return STATES.includes(v) ? v : null;
+  }
+  set state(v) {
+    if (STATES.includes(v)) this.setAttribute('state', v);
+    else this.removeAttribute('state');
+  }
+
+  /** The box on a picture (since 1.43.0). */
+  get onMedia() { return this.getBoolAttr('on-media'); }
+  set onMedia(v) { this.setBoolAttr('on-media', v); }
 
   get name() { return this.getAttribute('name'); }
   set name(v) { this.setAttribute('name', v); }

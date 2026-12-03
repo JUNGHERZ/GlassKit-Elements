@@ -39,8 +39,30 @@ import { keepFocus } from '../../keep-focus.js';
 // place into the next list of the group, ArrowUp before the first into the
 // one before it — into a folded one at its end, and the drop opens it.
 //
+// cards (since 1.43.0) makes every row a pane of glass of its own, with a
+// gap between them, keeping the row's layout — GlassKit's
+// .glass-list--cards and .glass-list__item--card; a chosen row wears a
+// ring in the accent colour. A column of choices that each need a
+// sentence.
+//
+// stack-below (since 1.43.0), a width such as "400px": below it — the
+// list's own width, measured — the trailing content of every row moves
+// under its text, GlassKit's .glass-list__item--stacked, where it kept its
+// width and cut the title to nothing.
+//
+// drop="list" (since 1.43.0), with sortable and a group: the list takes a
+// dragged item as a whole, also while it has rows — a column of a board
+// whose order the page keeps. It lights up wherever the item is over it,
+// with no line between rows; glk-sort says to: { container: the list,
+// index: null } and target null. Not cancelled, the item goes to its end
+// and the page puts it where its order says; cancelled, it stays where it
+// came from. Its own items cannot land in it again; the keyboard goes on
+// from list to list, past such a list in one step. drop-label words what
+// the drop does ("Set to Done"), shown in the lit list.
+//
 // Attributes: flush, bare, header, sortable, group, handle, grid,
-//             collapsible, collapsed, count
+//             collapsible, collapsed, count; since 1.43.0 cards,
+//             stack-below, drop, drop-label
 // Parts:      header, list, fold (the header's button), count
 // Events:     glk-toggle { collapsed } (since 1.42.0); glk-sort-start,
 //             glk-sort-over, glk-sort, glk-sort-cancel (see sortable.js)
@@ -55,7 +77,7 @@ const within = (node, host) => {
 
 class GlkList extends GlkElement {
   static get observedAttributes() {
-    return ['flush', 'bare', 'header', 'sortable', 'group', 'handle', 'grid', 'collapsible', 'collapsed', 'count'];
+    return ['flush', 'bare', 'header', 'sortable', 'group', 'handle', 'grid', 'collapsible', 'collapsed', 'count', 'cards', 'stack-below', 'drop', 'drop-label'];
   }
 
   render() {
@@ -67,9 +89,40 @@ class GlkList extends GlkElement {
     if (this.getBoolAttr('flush')) this._ul.classList.add('glass-list--flush');
     if (this.getBoolAttr('bare')) this._ul.classList.add('glass-list--bare');
     if (this.getBoolAttr('grid')) this._ul.classList.add('glass-list--grid');
+    this._ul.classList.toggle('glass-list--cards', this._cards());
     this._ul.appendChild(document.createElement('slot'));
     this._wrapper.appendChild(this._ul);
     this._applyHeader();
+    this._applyDropLabel();
+  }
+
+  /** Cards: a pane of glass per row; tiles win where both are set. */
+  _cards() { return this.getBoolAttr('cards') && !this.getBoolAttr('grid'); }
+
+  /** The list takes a dragged item as a whole (drop="list", since 1.43.0). */
+  _dropsWhole() { return this.getAttribute('drop') === 'list'; }
+
+  _applyDropLabel() {
+    const label = this.getAttribute('drop-label');
+    if (label) this._ul.setAttribute('data-drop-label', label);
+    else this._ul.removeAttribute('data-drop-label');
+  }
+
+  /** stack-below: whether the list is narrower than that width (since 1.43.0). */
+  _measureStack() {
+    const raw = this.getAttribute('stack-below');
+    let stacked = false;
+    if (raw) {
+      const probe = this._stackProbe ??= this.createElement('div', [], { 'aria-hidden': 'true', style: 'position:absolute;visibility:hidden;height:0;overflow:hidden' });
+      if (!probe.isConnected) this._wrapper.appendChild(probe);
+      probe.style.width = /^\d+(\.\d+)?$/.test(raw.trim()) ? `${raw.trim()}px` : raw;
+      const limit = probe.getBoundingClientRect().width;
+      const width = this._widthProbe?.getBoundingClientRect().width ?? this.getBoundingClientRect().width;
+      stacked = width > 0 && limit > 0 && width < limit;
+    }
+    if (stacked === this._stacked) return;
+    this._stacked = stacked;
+    for (const item of this.querySelectorAll(':scope > glk-list-item')) item._applyTile?.();
   }
 
   /** The header: its text, or with collapsible a button that folds the list (since 1.42.0). */
@@ -147,9 +200,33 @@ class GlkList extends GlkElement {
       shown: (item) => !item.hidden,
     });
     this._applySortable();
+    this._applyStackObserver();
+  }
+
+  /**
+   * stack-below watches the list's width, through a probe of no height:
+   * stacked rows change the list's height, and an observer of the list
+   * itself reported a loop in WebKit. Only a list with stack-below has it.
+   */
+  _applyStackObserver() {
+    const on = this.hasAttribute('stack-below') && this.isConnected;
+    if (on && !this._resize) {
+      this._widthProbe ??= this.createElement('div', [], { 'aria-hidden': 'true', style: 'height:0;overflow:hidden' });
+      if (!this._widthProbe.isConnected) this._wrapper.prepend(this._widthProbe);
+      this._resize = new ResizeObserver(() => this._measureStack());
+      this._resize.observe(this._widthProbe);
+    } else if (!on && this._resize) {
+      this._resize.disconnect();
+      this._resize = null;
+      this._widthProbe?.remove();
+      this._stackProbe?.remove();
+    }
+    this._measureStack();
   }
 
   teardownEvents() {
+    this._resize?.disconnect();
+    this._resize = null;
     this._mutObserver?.disconnect();
     this._keep?.destroy();
     this._keep = null;
@@ -180,7 +257,9 @@ class GlkList extends GlkElement {
         // The list as a whole (since 1.42.0): folded, its header takes an
         // item; empty, its body, which grows while a drag is on.
         open: (container) => { if (container === this) this._toggle(false); },
-        zone: () => (this._folded() ? this._fold : this._items().length ? null : this._ul),
+        // drop="list" (since 1.43.0): the body also while it has rows.
+        zone: () => (this._folded() ? this._fold : this._items().length && !this._dropsWhole() ? null : this._ul),
+        whole: () => this._dropsWhole() && !this._folded(),
         head: () => (this._header.hidden ? null : this._header),
         folded: () => this._folded(),
         fill: (on) => this._ul.classList.toggle('is-sort-empty', on && !this._items().length),
@@ -217,8 +296,16 @@ class GlkList extends GlkElement {
         for (const item of this.querySelectorAll(':scope > glk-list-item')) item._applyHandle?.();
         break;
       case 'grid':
+      case 'cards':
         this._ul.classList.toggle('glass-list--grid', this.getBoolAttr('grid'));
+        this._ul.classList.toggle('glass-list--cards', this._cards());
         for (const item of this.querySelectorAll(':scope > glk-list-item')) item._applyTile?.();
+        break;
+      case 'stack-below':
+        this._applyStackObserver();
+        break;
+      case 'drop-label':
+        this._applyDropLabel();
         break;
       case 'group':
         // A new group: join it afresh.
@@ -245,6 +332,25 @@ class GlkList extends GlkElement {
 
   get grid() { return this.getBoolAttr('grid'); }
   set grid(v) { this.setBoolAttr('grid', v); }
+
+  /** Every row a pane of glass of its own (since 1.43.0). */
+  get cards() { return this.getBoolAttr('cards'); }
+  set cards(v) { this.setBoolAttr('cards', v); }
+
+  /** The width below which the rows stack their trailing content (since 1.43.0), or null. */
+  get stackBelow() { return this.getAttribute('stack-below'); }
+  set stackBelow(v) { if (v) this.setAttribute('stack-below', String(v)); else this.removeAttribute('stack-below'); }
+
+  /** Whether the rows are stacked now (since 1.43.0). */
+  get stacked() { return Boolean(this._stacked); }
+
+  /** "list": a dragged item lands in the list as a whole (since 1.43.0); null otherwise. */
+  get drop() { return this._dropsWhole() ? 'list' : null; }
+  set drop(v) { if (v === 'list') this.setAttribute('drop', 'list'); else this.removeAttribute('drop'); }
+
+  /** What a drop into the list does, shown while it is the target (since 1.43.0). */
+  get dropLabel() { return this.getAttribute('drop-label'); }
+  set dropLabel(v) { if (v) this.setAttribute('drop-label', v); else this.removeAttribute('drop-label'); }
 
   get sortable() { return this.getBoolAttr('sortable'); }
   set sortable(v) { this.setBoolAttr('sortable', v); }

@@ -2,6 +2,8 @@ import { GlkFormElement } from '../../base.js';
 import { revealCentered } from '../../reveal.js';
 import { tooltipBehaviour } from '../../overlay.js';
 import { attachDroplet } from '@jungherz-de/glasskit/glasskit-droplet.js';
+import '../feedback/glk-menu.js';
+import '../feedback/glk-menu-item.js';
 
 // One button per option, the chosen one marked aria-pressed="true" — GlassKit
 // styles exactly that attribute. Came back from EhrenPfoten in 1.15.0.
@@ -31,7 +33,14 @@ import { attachDroplet } from '@jungherz-de/glasskit/glasskit-droplet.js';
 //             the options' tooltips open), size (since 1.42.0: "sm", a row
 //             of about 32px beside small buttons, the icon-only options
 //             26px square — GlassKit's .glass-segmented--sm; the compact
-//             density gives every row that size)
+//             density gives every row that size); since 1.43.0
+//             overflow="menu" (the options that do not fit fold into a last
+//             option that opens a menu of them), more-label (its text, with
+//             {count}; default "{count} more"), more-badge ("sum", the
+//             default, or "dot": how the counts of folded options show on
+//             it), inherited (the value is not set here, a general rule's
+//             applies — GlassKit's .glass-segmented--inherited) and
+//             inherited-label (its description, default "inherited")
 //
 // Tooltips (since 1.39.0): an option of an icon-only row shows its label in
 // a tooltip, as <glk-tooltip> does — on hover after a moment, at once on
@@ -41,14 +50,15 @@ import { attachDroplet } from '@jungherz-de/glasskit/glasskit-droplet.js';
 // and the button's aria-description; in a row with labels an option with a
 // hint shows the hint alone.
 // Properties: value, options (array or JSON text), full, overflow, label,
-//             disabled, droplet, iconOnly, iconStyle, size
+//             disabled, droplet, iconOnly, iconStyle, size; since 1.43.0
+//             moreLabel, moreBadge, inherited, inheritedLabel
 // Slots:      icon-<value> (since 1.28.0) — the icon of the option with that
 //             value: an <svg>, a font icon, an <img>. It sits in GlassKit's
 //             .glass-segmented__icon before the label and takes the option's
 //             colour; an option without one has no icon box.
 // Event:      glk-change { value } — only on a change made by the user
 // Parts:      group, item (each option's button), badge (its count) — item
-//             and badge since 1.31.0
+//             and badge since 1.31.0; more (the "more" option, since 1.43.0)
 //
 // Form-associated: a surrounding <form> receives name=value, reset restores
 // the initial value. A value change only re-sets aria-pressed, never rebuilds,
@@ -63,11 +73,47 @@ import { attachDroplet } from '@jungherz-de/glasskit/glasskit-droplet.js';
 // element, and a framework that sets a property whenever the element has one
 // (hybrids, Vue, React 19) would overwrite the method instead of setting the
 // attribute.
+//
+// The edges of a row that scrolls (since 1.43.0): while it can scroll
+// towards its start or its end, the row carries data-more-start or
+// data-more-end, and GlassKit fades it out over --gl-segmented-fade there,
+// as the table shades the edge where more columns wait.
+//
+// overflow="menu" (since 1.43.0) keeps the row one line and every option
+// one step away: the element measures itself — on every change of its
+// width, its options or its value — and folds the options that do not fit
+// into a last option, GlassKit's .glass-segmented__more, that opens a
+// <glk-menu> of them. The chosen option never folds: it takes the place of
+// the last one shown. A choice in the menu is a choice like any other
+// (glk-change { value }), and the focus goes to the chosen option. The
+// counts of folded options show on "more": their sum, or a dot where one
+// is no number or more-badge="dot". The element measures its own width, so
+// give it its room: a block of its own, or flex: 1 1 auto in a row.
+//
+// inherited (since 1.43.0): the row shows the value that applies from a
+// general rule, not one set here — a dashed frame and the option outlined.
+// The group is described as "inherited" (inherited-label). A choice emits
+// glk-change as ever; the page removes inherited when it sets the value.
 
 const TONES = ['success', 'warning', 'error'];
 const BADGE_TONES = ['primary', ...TONES];
-const OVERFLOWS = ['scroll', 'wrap'];
+const OVERFLOWS = ['scroll', 'wrap', 'menu'];
 const PLACEMENTS = ['top', 'bottom', 'start', 'end'];
+const TONE_ORDER = ['error', 'warning', 'success', 'primary'];
+const CHEVRON = '<svg class="glass-segmented__chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+
+// The menu of folded options is a flex item of the row, so the "more"
+// option stretches like the others.
+const sheet = new CSSStyleSheet();
+sheet.replaceSync(`
+  .glass-segmented > glk-menu { display: flex; }
+  .glass-segmented > glk-menu[hidden] { display: none; }
+  .glass-segmented__more > span[hidden] { display: none; }
+  .glk-hidden-text {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+`);
 
 function parseList(json) {
   try {
@@ -86,7 +132,9 @@ function badgeText(badge) {
 }
 
 class GlkSegmented extends GlkFormElement {
-  static get observedAttributes() { return ['options', 'value', 'full', 'overflow', 'label', 'droplet', 'icon-only', 'icon-style', 'tooltip-placement', 'size']; }
+  static get observedAttributes() { return ['options', 'value', 'full', 'overflow', 'label', 'droplet', 'icon-only', 'icon-style', 'tooltip-placement', 'size', 'more-label', 'more-badge', 'inherited', 'inherited-label']; }
+
+  static get hostStyles() { return sheet; }
 
   // A row of buttons with one tab stop: delegated focus would land on the
   // first button, not the chosen one.
@@ -94,26 +142,36 @@ class GlkSegmented extends GlkFormElement {
 
   render() {
     this._group = this.createElement('div', ['glass-segmented'], { role: 'group', part: 'group' });
-    this._wrapper.appendChild(this._group);
+    // The description of an inherited value (since 1.43.0).
+    this._inheritedNote = this.createElement('span', ['glk-hidden-text'], { id: 'inherited-note', hidden: '' });
+    this._wrapper.append(this._group, this._inheritedNote);
     this._initialValue = this.value;
     this._build();
     this._applyLayout();
     this._applyLabel();
+    this._applyInherited();
   }
+
+  /** The options' buttons, without the "more" option. */
+  _buttons() { return [...this._group.querySelectorAll(':scope > button[data-value]')]; }
 
   _build() {
     const list = parseList(this.getAttribute('options'));
     const iconOnly = this.iconOnly;
     // The same values in the same order keep their buttons; anything else
     // starts the row afresh.
-    const buttons = [...this._group.children];
+    const buttons = this._buttons();
     const same = buttons.length === list.length
       && list.every((option, i) => buttons[i].dataset.value === String(option.value ?? ''));
+    let fresh = buttons;
     if (!same) {
       for (const button of buttons) this._applyTip(button, '', '');
-      this._group.replaceChildren(...list.map(() => this.createElement('button', [], { type: 'button', part: 'item' })));
+      fresh = list.map(() => this.createElement('button', [], { type: 'button', part: 'item' }));
+      this._group.replaceChildren(...fresh);
+      if (this._menu && this.overflow === 'menu') this._group.appendChild(this._menu);
     }
-    [...this._group.children].forEach((button, i) => this._fill(button, list[i], iconOnly));
+    this._menuSignature = null;
+    fresh.forEach((button, i) => this._fill(button, list[i], iconOnly));
     this._syncIcons();
     this.applyDisabled(this._actuallyDisabled);
     this._syncValue();
@@ -204,14 +262,17 @@ class GlkSegmented extends GlkFormElement {
     this._group.querySelectorAll('button[data-value]').forEach((button, i) => {
       button.disabled = disabled || Boolean(options[i]?.disabled);
     });
+    if (this._moreButton) this._moreButton.disabled = disabled;
+    this._menuSignature = null;
   }
 
   _syncValue() {
     const value = this.value;
-    for (const button of this._group.querySelectorAll('button[data-value]')) {
+    for (const button of this._buttons()) {
       button.setAttribute('aria-pressed', String(button.dataset.value === value));
     }
     this.setFormValue(value);
+    this._fit();
     this._reveal(this._revealedAt ? 'smooth' : 'instant');
   }
 
@@ -221,14 +282,141 @@ class GlkSegmented extends GlkFormElement {
     this._group.classList.toggle('glass-segmented--droplet', this.getBoolAttr('droplet'));
     this._group.classList.toggle('glass-segmented--icons', this.iconOnly);
     this._group.classList.toggle('glass-segmented--sm', this.size === 'sm');
-    for (const mode of OVERFLOWS) this._group.classList.toggle(`glass-segmented--${mode}`, overflow === mode);
+    // menu is no class of GlassKit's: the row stays one line and folds.
+    for (const mode of ['scroll', 'wrap']) this._group.classList.toggle(`glass-segmented--${mode}`, overflow === mode);
+    if (overflow === 'menu') {
+      this._ensureMenu();
+      if (this._menu.parentNode !== this._group) this._group.appendChild(this._menu);
+    } else if (this._menu?.parentNode) {
+      this._menu.remove();
+      for (const button of this._buttons()) button.hidden = false;
+    }
+    this._fit();
     this._reveal('instant');
+    this._markEdges();
   }
 
   _reveal(behavior) {
     if (this.overflow !== 'scroll') return;
     const pressed = this._group.querySelector('[aria-pressed="true"]');
     if (revealCentered(this._group, pressed, behavior === 'smooth')) this._revealedAt = this._group.clientWidth;
+    this._markEdges();
+  }
+
+  /** data-more-start and data-more-end while the row can scroll that way. */
+  _markEdges() {
+    const group = this._group;
+    let start = false, end = false;
+    if (this.overflow === 'scroll') {
+      const left = Math.abs(group.scrollLeft), room = group.scrollWidth - group.clientWidth;
+      start = left > 1;
+      end = room - left > 1;
+    }
+    group.toggleAttribute('data-more-start', start);
+    group.toggleAttribute('data-more-end', end);
+  }
+
+  /** The "more" option and its menu, made once and kept while overflow is "menu". */
+  _ensureMenu() {
+    if (this._menu) return;
+    this._menu = document.createElement('glk-menu');
+    this._menu.setAttribute('placement', 'end');
+    this._moreButton = this.createElement('button', ['glass-segmented__item', 'glass-segmented__more'], { type: 'button', slot: 'trigger', part: 'more' });
+    this._moreText = document.createElement('span');
+    this._moreSign = this.createElement('span', [], { hidden: '' });
+    this._moreButton.append(this._moreText, this._moreSign);
+    this._moreButton.insertAdjacentHTML('beforeend', CHEVRON);
+    this._menu.appendChild(this._moreButton);
+    this._menu.hidden = true;
+  }
+
+  /**
+   * Folds the options that do not fit into the "more" option's menu. The
+   * chosen one stays and takes the place of the last one shown.
+   */
+  _fit() {
+    if (this.overflow !== 'menu' || !this._menu) return;
+    const buttons = this._buttons(), n = buttons.length;
+    const chosen = buttons.findIndex(b => b.dataset.value === this.value);
+    const show = (k) => {
+      const shown = new Set();
+      for (let i = 0; i < Math.min(k, n); i++) shown.add(i);
+      if (k < n && chosen >= k && k > 0) { shown.delete(k - 1); shown.add(chosen); }
+      buttons.forEach((b, i) => { b.hidden = !shown.has(i); });
+      this._menu.hidden = k >= n;
+      const folded = buttons.filter((_, i) => !shown.has(i));
+      this._fillMore(folded);
+      return folded;
+    };
+    const overflows = () => this._group.scrollWidth > this._group.clientWidth + 1;
+    let folded = show(n);
+    for (let k = n - 1; k >= 1 && overflows(); k--) folded = show(k);
+    this._fillMenu(folded);
+  }
+
+  /** The "more" option's text — its count — and the sign of the counts it holds. */
+  _fillMore(folded) {
+    const options = this.options;
+    const label = (this.getAttribute('more-label') || '{count} more').replace('{count}', String(folded.length));
+    this._moreText.textContent = label;
+    const counted = folded.map(b => options[this._buttons().indexOf(b)]).filter(o => o && badgeText(o.badge));
+    let name = label;
+    this._moreSign.hidden = !counted.length;
+    if (counted.length) {
+      const tone = TONE_ORDER.find(t => counted.some(o => (BADGE_TONES.includes(o.badgeTone) ? o.badgeTone : o.tone) === t));
+      const numbers = counted.map(o => Number(badgeText(o.badge)));
+      const sum = this.getAttribute('more-badge') !== 'dot' && numbers.every(Number.isFinite);
+      if (sum) {
+        const total = String(numbers.reduce((a, b) => a + b, 0));
+        this._moreSign.className = ['glass-segmented__badge', ...(tone ? [`glass-segmented__badge--${tone}`] : [])].join(' ');
+        this._moreSign.removeAttribute('style');
+        this._moreSign.textContent = total;
+        const one = counted.length === 1 && counted[0].badgeLabel;
+        name = `${label}, ${one ? String(counted[0].badgeLabel) : total}`;
+      } else {
+        this._moreSign.className = 'glass-segmented__dot';
+        this._moreSign.textContent = '';
+        if (tone) this._moreSign.style.setProperty('--gl-segmented-tone', `var(--gl-color-${tone})`);
+        else this._moreSign.removeAttribute('style');
+      }
+    }
+    this._moreButton.setAttribute('aria-label', name);
+  }
+
+  /** The menu's items: the folded options in their order, with their counts. */
+  _fillMenu(folded) {
+    const options = this.options, buttons = this._buttons();
+    const signature = folded.map(b => b.dataset.value).join('\u0001') + '|' + JSON.stringify(folded.map(b => options[buttons.indexOf(b)]));
+    if (signature === this._menuSignature) return;
+    this._menuSignature = signature;
+    const items = folded.map(button => {
+      const option = options[buttons.indexOf(button)] || {};
+      const label = String(option.label ?? button.dataset.value);
+      const item = document.createElement('glk-menu-item');
+      item.setAttribute('value', button.dataset.value);
+      item.append(label);
+      if (button.disabled) item.setAttribute('disabled', '');
+      const badge = badgeText(option.badge);
+      if (badge) {
+        const tone = BADGE_TONES.includes(option.badgeTone) ? [`glass-segmented__badge--${option.badgeTone}`] : [];
+        const pill = this.createElement('span', ['glass-segmented__badge', ...tone], { slot: 'trailing' });
+        if (!tone.length && TONES.includes(option.tone)) pill.classList.add(`glass-segmented__badge--${option.tone}`);
+        pill.textContent = badge;
+        item.append(pill);
+        item.setAttribute('aria-label', `${label}, ${option.badgeLabel ? String(option.badgeLabel) : badge}`);
+      }
+      return item;
+    });
+    this._menu.replaceChildren(this._moreButton, ...items);
+  }
+
+  /** inherited: GlassKit's dashed row, and the group described as such. */
+  _applyInherited() {
+    const on = this.getBoolAttr('inherited');
+    this._group.classList.toggle('glass-segmented--inherited', on);
+    this._inheritedNote.textContent = this.getAttribute('inherited-label') || 'inherited';
+    if (on) this._group.setAttribute('aria-describedby', 'inherited-note');
+    else this._group.removeAttribute('aria-describedby');
   }
 
   _applyLabel() {
@@ -242,26 +430,56 @@ class GlkSegmented extends GlkFormElement {
       // The option's button from the event's path. A click on a slotted icon
       // has that icon as its target, in the light DOM, where closest() never
       // meets the button — until 1.28.1 such a tap chose nothing.
-      const button = event.composedPath().find(node => node.parentNode === this._group);
+      const button = event.composedPath().find(node => node.parentNode === this._group && node.localName === 'button');
       if (!button || button.disabled) return;
       const { value } = button.dataset;
       if (value === this.value) return;
       this.value = value;
       this.emit('glk-change', { value });
     };
-    this._onResize = () => { if (this._group.clientWidth !== this._revealedAt) this._reveal('instant'); };
-    this._onSlotChange = () => this._syncIcons();
+    // Any change of the row's or the element's size measures again: a font
+    // that arrives late widens the options without widening the element.
+    this._onResize = () => {
+      if (this._group.clientWidth !== this._revealedAt) this._reveal('instant');
+      this._fit();
+      this._markEdges();
+    };
+    this._onSlotChange = () => { this._syncIcons(); this._fit(); };
+    this._onScroll = () => this._markEdges();
+    // A choice in the menu of folded options (since 1.43.0). The menu's own
+    // event stays inside: the page hears glk-change.
+    this._onMenuSelect = (event) => {
+      if (!this._menu || !event.composedPath().includes(this._menu)) return;
+      event.stopPropagation();
+      const value = String(event.detail?.value ?? '');
+      const button = this._buttons().find(b => b.dataset.value === value);
+      if (!button || button.disabled) return;
+      if (value !== this.value) {
+        this.value = value;
+        this.emit('glk-change', { value });
+      }
+      // After the menu has given the focus back to "more".
+      requestAnimationFrame(() => this._buttons().find(b => b.dataset.value === value)?.focus());
+    };
     this._group.addEventListener('click', this._onClick);
     this._group.addEventListener('slotchange', this._onSlotChange);
+    this._group.addEventListener('scroll', this._onScroll, { passive: true });
+    this._wrapper.addEventListener('glk-select', this._onMenuSelect);
     this._resizeObserver = new ResizeObserver(this._onResize);
     this._resizeObserver.observe(this._group);
+    this._resizeObserver.observe(this);
     this._syncIcons();
     this._applyDroplet();
+    this._fit();
+    this._markEdges();
+    document.fonts?.ready.then(() => { if (this.isConnected) { this._fit(); this._markEdges(); } });
   }
 
   teardownEvents() {
     this._group?.removeEventListener('click', this._onClick);
     this._group?.removeEventListener('slotchange', this._onSlotChange);
+    this._group?.removeEventListener('scroll', this._onScroll);
+    this._wrapper?.removeEventListener('glk-select', this._onMenuSelect);
     this._resizeObserver?.disconnect();
     this._resizeObserver = null;
     this._droplet?.destroy();
@@ -285,6 +503,10 @@ class GlkSegmented extends GlkFormElement {
       case 'full':
       case 'size':
       case 'overflow': this._applyLayout(); break;
+      case 'more-label':
+      case 'more-badge': this._menuSignature = null; this._fit(); break;
+      case 'inherited':
+      case 'inherited-label': this._applyInherited(); break;
       case 'droplet': this._applyLayout(); this._applyDroplet(); break;
       case 'icon-only': this._build(); this._applyLayout(); break;
       case 'icon-style': this._build(); break;
@@ -345,6 +567,20 @@ class GlkSegmented extends GlkFormElement {
     const v = this.getAttribute('overflow');
     return OVERFLOWS.includes(v) ? v : '';
   }
+
+  /** The "more" option's text, with {count}; "{count} more" when unset. */
+  get moreLabel() { return this.getAttribute('more-label') || '{count} more'; }
+  set moreLabel(v) { if (v) this.setAttribute('more-label', v); else this.removeAttribute('more-label'); }
+
+  /** "sum" (the default) or "dot". */
+  get moreBadge() { return this.getAttribute('more-badge') === 'dot' ? 'dot' : 'sum'; }
+  set moreBadge(v) { if (v === 'dot') this.setAttribute('more-badge', 'dot'); else this.removeAttribute('more-badge'); }
+
+  get inherited() { return this.getBoolAttr('inherited'); }
+  set inherited(v) { this.setBoolAttr('inherited', v); }
+
+  get inheritedLabel() { return this.getAttribute('inherited-label') || 'inherited'; }
+  set inheritedLabel(v) { if (v) this.setAttribute('inherited-label', v); else this.removeAttribute('inherited-label'); }
   set overflow(v) {
     if (v) this.setAttribute('overflow', String(v));
     else this.removeAttribute('overflow');

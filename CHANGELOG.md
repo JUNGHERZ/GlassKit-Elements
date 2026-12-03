@@ -7,6 +7,69 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.43.0] – 2026-12-03
+
+Versions stay aligned with GlassKit at 1.43.0, which this release is built against (peer dependency `>=1.43.0`).
+
+### Added
+
+- **A new element: `<glk-file-picker>`, a place to drop a file or to choose one.** The first step of an import needed a zone of its own, with its own drop handlers, states and styles. GlassKit 1.43.0's `.glass-dropzone`: an icon, a line (`label`), one of help (`hint`) and a button that opens the file dialog, behind a dashed edge.
+  - A file dragged over it lights it up. Dropped or chosen, it is checked against `accept`, file name endings, MIME types and whole kinds such as `image/*`, as the dialog reads them; the user can switch the dialog's filter off.
+  - A file that passes is taken: `glk-change { file, name, size, type }`, and the zone shows its name and size (`state="ready"`). Nothing is decoded or resized; the page gets the `File`.
+  - One that does not: `glk-reject { file, name, size, type, reason: "type" }`, and the zone turns to the error tone with its message (`state="wrong"`) and a button to choose another. A listener words the message for the file it got, `message` or `slot="message"`: "This is an Excel file. Save it as CSV first."
+  - `state="busy"` while the page reads the file shows its name and a progress bar, `progress` from 0 to 1, running while it is unset. `reset()` returns to the start.
+
+  ([#86](https://github.com/JUNGHERZ/GlassKit-Elements/issues/86))
+- **`<glk-image-picker>` takes a dropped file, and checks its kind.** A file dragged onto it is taken as one chosen in the dialog, under a dashed frame while it is over the picker; until 1.43.0 the browser opened it in place of the page. `accept` is checked for every file before decoding: one of another kind ends in `glk-error { reason: "type" }`, an undecodable one in `reason: "decode"`. ([#86](https://github.com/JUNGHERZ/GlassKit-Elements/issues/86))
+- **A span of days in `<glk-calendar>`: `range` and `presets`.** A filter by date needs a span; a second click replaced the first.
+  - The first click, Enter or Space sets one end, the second the other, in either order; the days between lie on a band, and while the second end waits the pointer previews the span. Shift with an arrow key extends the span from the day the focus left, Escape lets go of a first end.
+  - `value` is an ISO 8601 interval, `"2026-11-01/2026-11-30"`, the properties `from` and `to` its ends; `glk-change { value, from, to }` once both are set. The ends are pressed, and the span is said in a live region.
+  - `presets="today,last-7,this-month,last-month"` puts chips above the month that choose their span and show its month: `today`, `yesterday`, `last-7`, `last-30`, `last-90`, `this-week`, `last-week`, `this-month`, `last-month`, `this-year`, `last-year`. `preset-labels` names them, a JSON object by key; the chosen one stays marked while the span is its own, and `glk-change` names it (`preset`). `slot="presets"` takes chips of the page's own in the same row.
+
+  ([#81](https://github.com/JUNGHERZ/GlassKit-Elements/issues/81))
+- **`<glk-table>` sorted by several columns, with an action beside a header.**
+  - `sort` takes a list of keys, `"status due"`, and `direction` a list to match. From two keys on each sorted header shows its rank after the arrow. ARIA allows `aria-sort` on one header only, the first key's; each sorted button is described by `rank-label`, "sort key 2, descending" unless set. A click sorts by that column alone, Shift+click adds it as the next key, turns it round and takes it out again. `glk-table-sort` carries `keys: [{ key, direction }]` beside `key` and `direction`, cancelable as before, and `sortKeys` gets and sets the list.
+  - Children of a header cell that are controls, a `<glk-menu>` for the column, a button, a link, or that carry `slot="header-action"` or `data-header-action` stay out of the sort button, beside it at the cell's end. Until 1.43.0 they were moved into the button, a button in a button, which assistive technology read as one control. Content of a sortable header that arrives later joins its button, so the result no longer depends on how the page renders.
+
+  ([#82](https://github.com/JUNGHERZ/GlassKit-Elements/issues/82))
+- **`<glk-table>` keeps its foot in view: `sticky-footer`.** A row that sums up the columns scrolled away with the body. The rows of `<tfoot>` now stick to the bottom of the wrap while the body scrolls, on the header's ground; the first cell stays with `sticky-first`. A summary row in `<thead>` carries `data-summary`, so that the column names come from the row above it. As cards, the foot is a card of its own with the names of the columns. ([#83](https://github.com/JUNGHERZ/GlassKit-Elements/issues/83))
+- **A last option that holds the rest: `<glk-segmented overflow="menu">`.** A row of saved views had room for one line, and the options that did not fit ran past its edge. The element measures itself and folds what does not fit into a last option that opens a `<glk-menu>` of them, the chosen option never among them: it takes the place of the last one shown. A choice in the menu emits `glk-change { value }` as one in the row, and the focus goes to the chosen option. `more-label` words the option, `"{count} more"` unless set; the counts of the folded options show on it as their sum, or as a dot (`more-badge="dot"`, or where one is no number). ([#80](https://github.com/JUNGHERZ/GlassKit-Elements/issues/80))
+- **`<glk-segmented overflow="scroll">` shows where more options wait.** While the row can scroll towards its start or its end it carries `data-more-start` or `data-more-end`, and GlassKit fades it out over 24 px there, right to left too. ([#96](https://github.com/JUNGHERZ/GlassKit-Elements/issues/96))
+- **An inherited value and a denial: `inherited`, `state="denied"` and `indeterminate` on `<glk-checkbox>`, `inherited` on `<glk-segmented>`.** For a matrix of rights where most cells take a general rule's answer.
+  - `inherited` shows `checked` as the value that applies from elsewhere: a dashed edge, a muted fill for "yes", described as "inherited" (`inherited-label`). On `<glk-segmented>` a dashed frame and the option outlined.
+  - `state="denied"`: a cross on the error colour, unticked, described as "denied" (`denied-label`).
+  - `indeterminate`, as a property and an attribute, reaches the inner checkbox now and is read as mixed; a click makes it whole.
+  - A click on either emits `glk-change { checked, inherited, state }`; the page decides what follows and removes the attribute when it sets the value here.
+
+  ([#89](https://github.com/JUNGHERZ/GlassKit-Elements/issues/89))
+- **A checkbox and a radio on a picture: `on-media`.** The unticked box took the colours of the photo below it and could hardly be seen on a light one. With `on-media` it lies on an opaque plate with a white edge, ticked or not, in both themes, with a larger target. ([#93](https://github.com/JUNGHERZ/GlassKit-Elements/issues/93))
+- **`<glk-list cards>`: rows as separate cards.** Every row a pane of glass of its own with a gap between, keeping the row's layout, where tiles in one column put the icon above the title; a chosen row wears a ring in the accent colour. ([#90](https://github.com/JUNGHERZ/GlassKit-Elements/issues/90))
+- **`<glk-list stack-below="400px">`: the trailing content under the title in a narrow row.** Measured on the list itself; below that width every row puts its trailing content under its text, where two buttons kept their width and cut the title to nothing. ([#91](https://github.com/JUNGHERZ/GlassKit-Elements/issues/91))
+- **`<glk-list drop="list">`: a list that takes a dragged item as a whole.** A column of a board whose order the page keeps lights up wherever the item is over it, with no line between rows; `glk-sort` says `to: { container, index: null }` and `target: null`. Not cancelled, the item goes to the list's end and the page puts it where its order says; its own items cannot land in it again, and the keyboard passes such a list in one step. `drop-label` words what the drop does, "Set to Done", in the lit list. ([#94](https://github.com/JUNGHERZ/GlassKit-Elements/issues/94))
+- **A secret in `<glk-input>`: `reveal`, `copy`, `mask="last4"` and `locked`.** `reveal` on a password field adds a button that shows and hides the value, `aria-pressed`, the focus and the caret staying in the field, and emits `glk-reveal { shown }`. `copy` puts the whole value on the clipboard, `glk-copy { copied }`, and says "Copied" for a moment. `mask="last4"` shows a read-only value as dots and its last four characters, while `value`, the form and the copy keep the whole of it. `locked` shows dots only, no buttons, and `slot="reason"` in their place. ([#88](https://github.com/JUNGHERZ/GlassKit-Elements/issues/88))
+- **A reference above the text of `<glk-textarea>`: `slot="reference"`.** The message being replied to, inside the field's box at its top, up to two lines with an ellipsis, a bar in the accent colour at its start and a button of the page's at its end. The field keeps its height free, measured, and it describes the field. ([#85](https://github.com/JUNGHERZ/GlassKit-Elements/issues/85))
+- **The whole window for a picture: `<glk-modal variant="media">`.** The window less its safe areas, a dark scrim in both themes, no card: a head bar with the title, `slot="meta"` and `slot="head-actions"`, a close button that is always there (`close-label`), and a body that centres a picture and fits it whole. Escape closes as before; the arrow keys stay the page's, for a gallery. `slot="meta"` works on the card as well. ([#87](https://github.com/JUNGHERZ/GlassKit-Elements/issues/87))
+- **Tones and a small size for `<glk-status>`: `tone`, `size="sm"` and `slot="action"`.** `tone` is `info`, `success`, `warning` or `error`, with an icon of its own where none is slotted; `size="sm"` a one-line hint inside a card or a list row; `slot="action"` one small button at the end, which wraps below the text where the line is too narrow. ([#92](https://github.com/JUNGHERZ/GlassKit-Elements/issues/92))
+- **More tones for `<glk-progress>`, and a tinted track: `variant="warning"`, `"neutral"`, `"primary"` and `tinted`.** A property `variant` too. ([#84](https://github.com/JUNGHERZ/GlassKit-Elements/issues/84))
+
+### Fixed
+
+- **A sheet from below keeps its head and actions in view.** Through GlassKit 1.43.0 its body scrolls between them, as a side sheet's does since 1.42.0, also with `contained`. ([#95](https://github.com/JUNGHERZ/GlassKit-Elements/issues/95))
+- **A second header row under `sticky-header` sticks below the first.** Both stuck at the top, and the second covered the column names; the element measures the rows now and sets their offset. ([#83](https://github.com/JUNGHERZ/GlassKit-Elements/issues/83))
+- **A `<glk-status>` without an icon starts its text at its padding.** The empty place of the icon kept a gap of 12 px before the message.
+- **A segmented row reports none of its menu's events to the page:** a choice in the menu of folded options is a `glk-change`, not a `glk-select`.
+
+### Compatibility
+
+- **`sort` on `<glk-table>` is a list now, separated by spaces.** A key with a space in it, `data-sort="due date"`, reads as two keys; give such keys a word of their own.
+- **Controls put into a sortable header stay beside its sort button.** A page that relied on their place inside the button, or moved them out itself, finds them beside it.
+- **A sheet from below is a column now:** its body scrolls, not the panel. Content with margins at its top and bottom stands a little further from the head and the actions.
+- **`<glk-status>` without an icon:** its text starts 12 px further at the start.
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151 with the issues' own pages and the elements themselves. Each behaviour above works in all three engines: the menu of folded options with the keyboard and the pointer, the edges of a row that scrolls, right to left too, the span of days by pointer, keyboard and preset, the drops of the file and the image picker, a whole list as a drop target, the stacked row at 300 px, the caret kept in a password field while its value shows, and the sticky foot and second header row. The contrast of the new parts is in GlassKit 1.43.0's changelog. The landing pages render as in 1.42.1; in the docs and the showcase a status without an icon starts its text at its padding, and the segmented rows that scroll fade out where more options wait.
+
+---
+
 ## [1.42.1] – 2026-12-03
 
 Versions stay aligned with GlassKit at 1.42.1, which this release is built against (peer dependency `>=1.42.1`).
@@ -1715,6 +1778,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.43.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.43.0
 [1.42.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.42.1
 [1.42.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.42.0
 [1.41.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.41.0

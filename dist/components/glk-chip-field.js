@@ -1,5 +1,5 @@
 import { GlkFormElement, CONTROL_NAME_ATTRS, fieldLabelSheet, applyControlName } from './base.js';
-import { o as openPanel } from './shared/overlay-zsSL3Ygw.js';
+import { o as openPanel } from './shared/overlay-Cqo4TAXj.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 
 // A field that holds its chosen values as chips (since 1.44.0), with a text

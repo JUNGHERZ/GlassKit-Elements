@@ -1,4 +1,4 @@
-import { GlkElement } from '../../base.js';
+import { GlkElement, giveControlName } from '../../base.js';
 import { tooltipBehaviour, focusTarget } from '../../overlay.js';
 
 // A short name or hint for a control, on hover and focus (since 1.32.0) —
@@ -19,7 +19,9 @@ import { tooltipBehaviour, focusTarget } from '../../overlay.js';
 // The text describes the control: it becomes the aria-description of the
 // element that takes the focus — inside <glk-button>, <glk-pill> or
 // <glk-tab-item> their native button. With as-label it is the control's
-// name instead (aria-label), for an icon-only control.
+// name instead (aria-label), for an icon-only control — on <glk-button> and
+// the fields before an aria-label of the element, whose own name comes back
+// when the tooltip goes (since 1.44.1).
 //
 // Attributes: for, placement (top | bottom | start | end), show-delay,
 //             as-label
@@ -109,24 +111,40 @@ class GlkTooltip extends GlkElement {
       customElements.whenDefined(bound.localName).then(() => requestAnimationFrame(() => this._applyText()));
       return;
     }
+    // Nor has one that connects after the tooltip, created with it but later
+    // in the tree (for="…" before its control): a frame later it has. Until
+    // 1.44.0 the text went onto that element's own aria-label meanwhile, and
+    // the tooltip took an aria-label of the page with it when it went.
+    if (bound instanceof GlkElement && !bound._initialized) {
+      requestAnimationFrame(() => { if (bound._initialized) this._applyText(); });
+      return;
+    }
     const target = focusTarget(bound);
     const attr = this.getBoolAttr('as-label') ? 'aria-label' : 'aria-description';
     if (target !== this._target || attr !== this._attr) {
       this._clearText();
-      // What the control said before, given back when the tooltip goes.
-      this._previous = target.getAttribute(attr);
       this._target = target;
       this._attr = attr;
+      // The control of <glk-button> and the fields takes the name through
+      // the element's own naming, which keeps it when the element names its
+      // control again and gives its own name back when the tooltip goes
+      // (since 1.44.1, #103). Any other control gets the attribute, and what
+      // it said before comes back when the tooltip goes.
+      this._given = attr === 'aria-label' && giveControlName(target, this._text);
+      if (!this._given) this._previous = target.getAttribute(attr);
     }
-    target.setAttribute(attr, this._text);
+    if (this._given) giveControlName(target, this._text);
+    else target.setAttribute(attr, this._text);
   }
 
   _clearText() {
     if (!this._target) return;
-    if (this._previous == null) this._target.removeAttribute(this._attr);
+    if (this._given) giveControlName(this._target, null);
+    else if (this._previous == null) this._target.removeAttribute(this._attr);
     else this._target.setAttribute(this._attr, this._previous);
     this._target = null;
     this._previous = null;
+    this._given = false;
   }
 
   show() { this._behaviour?.show(); }

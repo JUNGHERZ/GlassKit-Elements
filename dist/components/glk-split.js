@@ -2,7 +2,7 @@ import { GlkElement } from './base.js';
 import './glk-popover.js';
 import './glk-sheet.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
-import './shared/overlay-zsSL3Ygw.js';
+import './shared/overlay-Cqo4TAXj.js';
 import './shared/scroll-lock-CPPPbHHK.js';
 
 // A surface for wide tools (since 1.44.0), GlassKit's .glass-split: three

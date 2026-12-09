@@ -263,7 +263,7 @@
     <aside class="docs-sidebar">
       <div class="docs-sidebar__title">&#129482; <a href="/">GlassKit Elements</a></div>
       <div class="docs-sidebar__subtitle">Web Components for GlassKit CSS.</div>
-      <div class="docs-sidebar__version">v1.44.0 &ndash; Jungherz GmbH</div>
+      <div class="docs-sidebar__version">v1.44.1 &ndash; Jungherz GmbH</div>
 
       <div class="docs-sidebar__group">
         <div class="docs-sidebar__group-title">Basics</div>
@@ -365,7 +365,7 @@
         <h1>GlassKit Elements</h1>
         <p>Complete reference for all 47 web components &ndash; built by Jungherz GmbH. Vanilla JS, Shadow DOM, native form participation.</p>
         <div class="docs-hero__badges">
-          <span class="docs-hero__badge">v1.44.0</span>
+          <span class="docs-hero__badge">v1.44.1</span>
           <span class="docs-hero__badge">Shadow DOM</span>
           <span class="docs-hero__badge">47 Components</span>
           <span class="docs-hero__badge">Vanilla JS</span>
@@ -642,7 +642,8 @@ addEventListener(<span class="val">'afterprint'</span>, () =&gt; {
             <tr><td><code>title</code></td><td>String</td><td>Heading; hidden when empty</td></tr>
             <tr><td><code>text</code></td><td>String</td><td>Muted text; hidden when empty</td></tr>
           </table>
-          <p><strong>Slots:</strong> default (an <code>&lt;svg&gt;</code> icon; a plain circle as fallback), <code>action</code>. <strong>Parts:</strong> <code>empty</code>, <code>icon</code>, <code>title</code>, <code>text</code>, <code>action</code>.</p>
+          <p><strong>Slots:</strong> default (an <code>&lt;svg&gt;</code> icon; a plain circle while none is given), <code>action</code>. <strong>Parts:</strong> <code>empty</code>, <code>icon</code>, <code>title</code>, <code>text</code>, <code>action</code>.</p>
+          <p>The circle shows whenever no element and no text but white space is slotted as the icon (since 1.44.1): the line break before an action left the plate empty. Without an action the element keeps no room for one, as GlassKit&rsquo;s own empty state.</p>
         </div>
         <div class="docs-component" id="glk-code">
           <h3><code>&lt;glk-code&gt;</code></h3>
@@ -2031,7 +2032,7 @@ document.querySelector(<span class="val">'glk-popover'</span>).toggle();</div>
             <tr><td><code>show-delay</code></td><td>Number</td><td>ms on hover before it shows, default 400; focus and a long press do not wait</td></tr>
             <tr><td><code>as-label</code></td><td>Boolean</td><td>The text is the control&rsquo;s name (<code>aria-label</code>) rather than its description &mdash; for an icon-only control</td></tr>
           </table>
-          <p>The text describes the control: it becomes the <code>aria-description</code> of the element that takes the focus &mdash; inside <code>&lt;glk-button&gt;</code>, <code>&lt;glk-pill&gt;</code> or <code>&lt;glk-tab-item&gt;</code> their native button &mdash; and follows changes of the text; with <code>as-label</code> it is the control&rsquo;s name. Whatever the control said there before comes back when the tooltip goes. It shows on hover after <code>show-delay</code>, on keyboard focus at once, and by touch while a finger rests on the control &mdash; a long press of 500&nbsp;ms, after which it stays 1.5&nbsp;s; a tap never shows it and is never held up. It hides when the pointer leaves the control and the tooltip, so the pointer may move onto it (WCAG 1.4.13), on blur, on a press, and on Escape, which leaves the focus where it is and a dialog around it open. It lies in the top layer &mdash; <code>popover="hint"</code> where the browser knows it &mdash;, never cut off by a box around it, flipped and shifted to stay in the viewport.</p>
+          <p>The text describes the control: it becomes the <code>aria-description</code> of the element that takes the focus &mdash; inside <code>&lt;glk-button&gt;</code>, <code>&lt;glk-pill&gt;</code> or <code>&lt;glk-tab-item&gt;</code> their native button &mdash; and follows changes of the text; with <code>as-label</code> it is the control&rsquo;s name. Whatever the control said there before comes back when the tooltip goes. On <code>&lt;glk-button&gt;</code> and the fields &mdash; <code>&lt;glk-input&gt;</code>, <code>&lt;glk-textarea&gt;</code>, <code>&lt;glk-select&gt;</code>, <code>&lt;glk-toggle&gt;</code>, <code>&lt;glk-checkbox&gt;</code>, <code>&lt;glk-radio&gt;</code>, <code>&lt;glk-chip-field&gt;</code> &mdash; the name goes before an <code>aria-label</code> of the element and stays while the element names its control again; the element&rsquo;s own name comes back when the tooltip goes (since 1.44.1; before, it was gone a frame later). On <code>&lt;glk-chip-field&gt;</code> the text goes to its text field. It shows on hover after <code>show-delay</code>, on keyboard focus at once, and by touch while a finger rests on the control &mdash; a long press of 500&nbsp;ms, after which it stays 1.5&nbsp;s; a tap never shows it and is never held up. It hides when the pointer leaves the control and the tooltip, so the pointer may move onto it (WCAG 1.4.13), on blur, on a press, and on Escape, which leaves the focus where it is and a dialog around it open. It lies in the top layer &mdash; <code>popover="hint"</code> where the browser knows it &mdash;, never cut off by a box around it, flipped and shifted to stay in the viewport.</p>
           <p><strong>Methods:</strong> <code>show()</code>, <code>hide()</code>. <strong>Properties:</strong> <code>placement</code>, <code>htmlFor</code>. <strong>Slots:</strong> default (the text), <code>trigger</code>. <strong>Part:</strong> <code>tooltip</code>. GlassKit&rsquo;s tokens reach it by inheritance: <code>--gl-tooltip-bg</code>, <code>--gl-tooltip-color</code>, <code>--gl-tooltip-max-width</code> (240&nbsp;px) and <code>--gl-tooltip-offset</code>, its distance from the control (8&nbsp;px).</p>
         </div>
 

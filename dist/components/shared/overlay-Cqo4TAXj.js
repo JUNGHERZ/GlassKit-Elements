@@ -1,3 +1,5 @@
+import { namedControl } from '../base.js';
+
 // Panels that open over the page — <glk-tooltip>, <glk-menu>, <glk-popover>
 // and the overflow of <glk-breadcrumbs> — sit in the top layer (the popover
 // API) since 1.32.0: above every stacking context and outside every box
@@ -116,9 +118,13 @@ function openPanel(panel, anchor, { side = 'bottom', align = 'center', offset = 
 /**
  * The element that takes the focus for a trigger: the trigger itself, or
  * where it is an element with its own shadow root (<glk-button>, <glk-pill>,
- * <glk-tab-item>), the first focusable element in there.
+ * <glk-tab-item>), the first focusable element in there. An element that
+ * names a control of its own gives that one (since 1.44.1): the text field
+ * of <glk-chip-field>, not the remove button of its first chip.
  */
 function focusTarget(trigger) {
+  const named = namedControl(trigger);
+  if (named) return named;
   const inner = trigger?.shadowRoot?.querySelector('button, a[href], input, select, textarea, [tabindex]');
   return inner || trigger;
 }

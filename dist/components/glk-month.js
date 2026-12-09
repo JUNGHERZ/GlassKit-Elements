@@ -1,5 +1,5 @@
 import { GlkElement } from './base.js';
-import { o as openPanel } from './shared/overlay-zsSL3Ygw.js';
+import { o as openPanel } from './shared/overlay-Cqo4TAXj.js';
 import { p as parseIso, i as isoDate, a as parseJsonObject, r as resolveLocale, d as dateFormat, f as formatters, b as resolveWeekStart, c as addDays, w as weekdayIndex, g as gridStart, e as weekdayShort, h as isoMonth, j as addMonths, k as isMonth } from './shared/dates-DKTSft7C.js';
 import './glk-segmented.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';

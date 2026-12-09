@@ -3,7 +3,7 @@ import { r as resolveLocale } from './shared/dates-DKTSft7C.js';
 import './glk-menu.js';
 import './glk-menu-item.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
-import './shared/overlay-zsSL3Ygw.js';
+import './shared/overlay-Cqo4TAXj.js';
 
 // A pager (since 1.44.0) — GlassKit's .glass-pager: the foot of a long
 // list or table that says where the user is and moves them on. The page

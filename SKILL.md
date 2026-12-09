@@ -1,6 +1,6 @@
 ---
 name: glasskit-elements
-description: GlassKit Elements is a vanilla-JS Web Components library (v1.44.0) wrapping GlassKit CSS v1.44.0. It provides 56 custom elements with the `glk-` prefix, Dark/Light mode with automatic theme sync, Shadow DOM encapsulation, and form-associated custom elements. Use this reference whenever generating HTML that uses `<glk-*>` tags to ensure correct attributes, slots, events, and composition.
+description: GlassKit Elements is a vanilla-JS Web Components library (v1.44.1) wrapping GlassKit CSS v1.44.1. It provides 56 custom elements with the `glk-` prefix, Dark/Light mode with automatic theme sync, Shadow DOM encapsulation, and form-associated custom elements. Use this reference whenever generating HTML that uses `<glk-*>` tags to ensure correct attributes, slots, events, and composition.
 ---
 
 # GlassKit Elements – AI Component Reference
@@ -13,6 +13,8 @@ description: GlassKit Elements is a vanilla-JS Web Components library (v1.44.0) 
 > **New in 1.28.0 — icons of any kind, and a tab that keeps the current one.** `<glk-tab-item>` takes an icon that is not inline SVG in `slot="icon"` — Material Icons, an `<img>`, a custom element — and it follows every state; `<glk-segmented>` takes one per option in `slot="icon-<value>"` and shows them alone with `icon-only`. `glk-tab-select` is cancelable, for an item that opens a drawer or a link. **Where a project styles tab icons through `hostStyles`, or puts `active` back after `glk-tab-select`, replace that** (3.3, 3.25).
 
 > **New in 1.32.0 — one tab bar for every edge, ten elements, panels in the top layer.** `<glk-tab-bar>` leaves the bottom edge: `orientation="vertical"` makes it a sidebar, `dock="start"` or `"end"` fixes it to that side of the viewport — where the thumb rests on a phone held open, or a foldable that moved its system controls to a side — `rail` shows the icons alone with the labels as tooltips, `placement="top"` lays it out for the top of a page, and `<glk-tab-dock orientation="vertical">` stands the floating bar upright. One set of items serves every layout, and the drop runs along y in a column. New: `<glk-tooltip>`, `<glk-menu>` with `<glk-menu-item>`, `-separator` and `-group`, `<glk-tree>` with `<glk-tree-item>` (children that load on opening, with errors and a retry), `<glk-breadcrumbs>` with `<glk-breadcrumb>`, `<glk-table>` around a native table, and `sortable` on `<glk-list>` and `<glk-tree>` — drag and drop by mouse, touch and keyboard, onto breadcrumbs too. Lists and trees change single items in place, keeping the focus, and `highlight()` points a changed item out. `<glk-popover>` opens in the top layer, `<glk-modal>` and `<glk-sheet>` emit `glk-closed` once they are gone, interactive list items take the keyboard. **Where a project builds its own sidebar, tooltip, menu, tree, breadcrumbs or table wrapper, or waits for a sheet's slide-out with a timer, replace that** (3.3, 3.19, 3.24, 3.27, 3.32–3.37).
+
+> **New in 1.44.1 — a tooltip's name stays, an empty state's circle shows.** `<glk-tooltip as-label>` keeps the name it gives `<glk-button>` and the fields; it was gone a frame later (3.32). `<glk-empty>` shows its plain circle with a line break before the action and keeps no room for an action it does not have (3.28). Through GlassKit 1.44.1, `hidden` hides every part. **Where a project repeated a tooltip's text in an `aria-label`, or put the icon right after `<glk-empty>`'s start tag to get the circle, both can go.**
 
 > **New in 1.44.0 — eight elements: a code block, a pager, three small figures, a month of records, a split surface and a chip field.** `<glk-code>` (3.40) shows text to read and copy, with the copy of `<glk-input>`. `<glk-pager>` (3.41) pages a long list and reports the user's wish. `<glk-distribution>`, `<glk-meter>` and `<glk-columns>` (3.42) draw a distribution, a share and a few periods beside their figure. `<glk-month>` (3.43) lays records out by day, with a week view and a list on narrow widths. `<glk-split>` (3.44) sets a rail, a work area and a detail column side by side and folds them by its own width. `<glk-chip-field>` (3.45) is a combobox of several values as chips. `--gl-list-trailing-shrink: 1` on a `<glk-list>` works now, and `<glk-badge>` and `<glk-button size="… auto">` keep their text on one line. **Where a project built its own code box, pager, marks of a summary row, month grid, three-pane editor or tag input, replace that** (3.40–3.45).
 
@@ -1908,7 +1910,9 @@ Empty state for lists and result pages (since 1.15.0): icon plate, title, short 
 | `title` | String | Heading; hidden when empty |
 | `text` | String | Muted text; hidden when empty |
 
-Slots: default (an `<svg>` icon, 24 px stroked; a plain circle as fallback), `action`. Parts: `empty`, `icon`, `title`, `text`, `action`.
+Slots: default (an `<svg>` icon, 24 px stroked; a plain circle while none is given), `action`. Parts: `empty`, `icon`, `title`, `text`, `action`.
+
+The circle shows whenever no element and no text but white space is slotted as the icon (since 1.44.1; the line break before an action used to leave the plate empty), so markup may break its lines freely. Without an action the element keeps no room for one (since 1.44.1, needs GlassKit 1.44.1).
 
 ### 3.29 `<glk-date-strip>`
 
@@ -2026,7 +2030,8 @@ A short name or hint for a control on hover and focus (since 1.32.0) — GlassKi
 Slots: default (the text), `trigger`. Part: `tooltip`. Methods: `show()`, `hide()`.
 
 - **When it shows:** on hover after `show-delay`, at once on keyboard focus, and on touch while a finger rests on the control — a long press of 500ms; a tap never shows it and is never held up, and it stays 1.5s after the finger lifts. It hides when the pointer leaves the control and the tooltip — the pointer may move onto it (WCAG 1.4.13) — on blur, on a press, and on <kbd>Escape</kbd>, which leaves the focus where it is and a dialog around open.
-- **Where the text goes:** onto the element that takes the focus — inside `<glk-button>`, `<glk-pill>` and `<glk-tab-item>` their native button — as `aria-description`, or as `aria-label` with `as-label`. A value the control had before comes back when the tooltip goes.
+- **Where the text goes:** onto the element that takes the focus — inside `<glk-button>`, `<glk-pill>` and `<glk-tab-item>` their native button, inside `<glk-chip-field>` its text field — as `aria-description`, or as `aria-label` with `as-label`. A value the control had before comes back when the tooltip goes.
+- **A name that stays (since 1.44.1):** with `as-label` on `<glk-button>`, `<glk-input>`, `<glk-textarea>`, `<glk-select>`, `<glk-toggle>`, `<glk-checkbox>`, `<glk-radio>` and `<glk-chip-field>` the tooltip's text goes before an `aria-label` of the element and stays while the element names its control again; the element's own name comes back when the tooltip goes. Until 1.44.0 it was gone a frame later, and icon-only buttons had no name. **Do not** repeat the tooltip's text in an `aria-label` of the element any more.
 - In the top layer (`popover="hint"` where the browser knows it), `--gl-tooltip-offset` (8px) from the control. The host is `display: contents`, so it takes no room in a flex or grid row.
 - Text only — a link or a button in a tooltip cannot be reached; take `<glk-popover>`. Never the `title` attribute instead: it shows neither on keyboard focus nor on touch.
 

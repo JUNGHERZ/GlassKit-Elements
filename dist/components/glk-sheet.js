@@ -1,6 +1,6 @@
 import { GlkElement } from './base.js';
 import { s as scrollLock } from './shared/scroll-lock-CPPPbHHK.js';
-import { p as panelOpenWithin } from './shared/overlay-zsSL3Ygw.js';
+import { p as panelOpenWithin } from './shared/overlay-Cqo4TAXj.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 
 // Bottom sheet — the mobile sibling of <glk-modal>. Came back from

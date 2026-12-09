@@ -265,7 +265,7 @@
     <aside class="docs-sidebar">
       <div class="docs-sidebar__title">&#129482; <a href="../de/">GlassKit Elements</a></div>
       <div class="docs-sidebar__subtitle">Web Components f&uuml;r GlassKit CSS.</div>
-      <div class="docs-sidebar__version">v1.44.0 &ndash; Jungherz GmbH</div>
+      <div class="docs-sidebar__version">v1.44.1 &ndash; Jungherz GmbH</div>
 
       <div class="docs-sidebar__group">
         <div class="docs-sidebar__group-title">Grundlagen</div>
@@ -367,7 +367,7 @@
         <h1>GlassKit Elements</h1>
         <p>Vollst&auml;ndige Referenz f&uuml;r alle 47 Web Components &ndash; entwickelt von Jungherz GmbH. Vanilla JS, Shadow DOM, native Formular-Teilnahme.</p>
         <div class="docs-hero__badges">
-          <span class="docs-hero__badge">v1.44.0</span>
+          <span class="docs-hero__badge">v1.44.1</span>
           <span class="docs-hero__badge">Shadow DOM</span>
           <span class="docs-hero__badge">47 Komponenten</span>
           <span class="docs-hero__badge">Vanilla JS</span>
@@ -644,7 +644,8 @@ addEventListener(<span class="val">'afterprint'</span>, () =&gt; {
             <tr><td><code>title</code></td><td>String</td><td>Überschrift; leer = ausgeblendet</td></tr>
             <tr><td><code>text</code></td><td>String</td><td>Gedämpfter Text; leer = ausgeblendet</td></tr>
           </table>
-          <p><strong>Slots:</strong> Standard (ein <code>&lt;svg&gt;</code>-Icon; ein Kreis als Rückfall), <code>action</code>. <strong>Parts:</strong> <code>empty</code>, <code>icon</code>, <code>title</code>, <code>text</code>, <code>action</code>.</p>
+          <p><strong>Slots:</strong> Standard (ein <code>&lt;svg&gt;</code>-Icon; ein Kreis, solange keins kommt), <code>action</code>. <strong>Parts:</strong> <code>empty</code>, <code>icon</code>, <code>title</code>, <code>text</code>, <code>action</code>.</p>
+          <p>Der Kreis erscheint, sobald kein Element und kein Text außer Leerraum als Icon im Slot liegt (seit 1.44.1): Der Zeilenumbruch vor einer Aktion ließ die Platte leer. Ohne Aktion hält das Element keinen Platz für eine frei, wie GlassKits eigener Leerzustand.</p>
         </div>
         <div class="docs-component" id="glk-code">
           <h3><code>&lt;glk-code&gt;</code></h3>
@@ -2038,7 +2039,7 @@ document.querySelector(<span class="val">'glk-popover'</span>).toggle();</div>
             <tr><td><code>show-delay</code></td><td>Number</td><td>ms bei Hover, bevor er erscheint, Standard 400; Fokus und langes Drücken warten nicht darauf</td></tr>
             <tr><td><code>as-label</code></td><td>Boolean</td><td>Der Text ist der Name des Bedienelements (<code>aria-label</code>) statt seiner Beschreibung &mdash; für ein Bedienelement nur mit Icon</td></tr>
           </table>
-          <p>Der Text beschreibt das Bedienelement: Er wird zur <code>aria-description</code> des Elements, das den Fokus nimmt &mdash; in <code>&lt;glk-button&gt;</code>, <code>&lt;glk-pill&gt;</code> oder <code>&lt;glk-tab-item&gt;</code> deren nativer Button &mdash;, und folgt Änderungen des Texts; mit <code>as-label</code> ist er der Name des Bedienelements. Was das Bedienelement dort vorher sagte, kommt zurück, wenn der Tooltip geht. Er erscheint bei Hover nach <code>show-delay</code>, bei Tastaturfokus sofort und per Touch, solange ein Finger auf dem Bedienelement ruht &mdash; nach 500&nbsp;ms langem Drücken, danach bleibt er 1,5&nbsp;s; ein Tipp zeigt ihn nie und wird nie aufgehalten. Er verschwindet, wenn der Zeiger Bedienelement und Tooltip verlässt, der Zeiger darf also auf ihn wechseln (WCAG 1.4.13), beim Verlassen des Fokus, bei einem Klick und bei Escape, das den Fokus lässt, wo er ist, und einen Dialog drumherum offen. Er liegt im Top Layer &mdash; <code>popover="hint"</code>, wo der Browser es kennt &mdash;, wird nie von einer Box drumherum abgeschnitten und kippt und verschiebt sich, um im Viewport zu bleiben.</p>
+          <p>Der Text beschreibt das Bedienelement: Er wird zur <code>aria-description</code> des Elements, das den Fokus nimmt &mdash; in <code>&lt;glk-button&gt;</code>, <code>&lt;glk-pill&gt;</code> oder <code>&lt;glk-tab-item&gt;</code> deren nativer Button &mdash;, und folgt Änderungen des Texts; mit <code>as-label</code> ist er der Name des Bedienelements. Was das Bedienelement dort vorher sagte, kommt zurück, wenn der Tooltip geht. Bei <code>&lt;glk-button&gt;</code> und den Feldern &mdash; <code>&lt;glk-input&gt;</code>, <code>&lt;glk-textarea&gt;</code>, <code>&lt;glk-select&gt;</code>, <code>&lt;glk-toggle&gt;</code>, <code>&lt;glk-checkbox&gt;</code>, <code>&lt;glk-radio&gt;</code>, <code>&lt;glk-chip-field&gt;</code> &mdash; geht der Name einem <code>aria-label</code> des Elements vor und bleibt, wenn das Element sein Bedienelement neu benennt; der eigene Name des Elements kommt zurück, wenn der Tooltip geht (seit 1.44.1; vorher war er einen Frame später weg). Bei <code>&lt;glk-chip-field&gt;</code> geht der Text an sein Textfeld. Er erscheint bei Hover nach <code>show-delay</code>, bei Tastaturfokus sofort und per Touch, solange ein Finger auf dem Bedienelement ruht &mdash; nach 500&nbsp;ms langem Drücken, danach bleibt er 1,5&nbsp;s; ein Tipp zeigt ihn nie und wird nie aufgehalten. Er verschwindet, wenn der Zeiger Bedienelement und Tooltip verlässt, der Zeiger darf also auf ihn wechseln (WCAG 1.4.13), beim Verlassen des Fokus, bei einem Klick und bei Escape, das den Fokus lässt, wo er ist, und einen Dialog drumherum offen. Er liegt im Top Layer &mdash; <code>popover="hint"</code>, wo der Browser es kennt &mdash;, wird nie von einer Box drumherum abgeschnitten und kippt und verschiebt sich, um im Viewport zu bleiben.</p>
           <p><strong>Methoden:</strong> <code>show()</code>, <code>hide()</code>. <strong>Eigenschaften:</strong> <code>placement</code>, <code>htmlFor</code>. <strong>Slots:</strong> Standard (der Text), <code>trigger</code>. <strong>Part:</strong> <code>tooltip</code>. GlassKits Tokens erreichen ihn durch Vererbung: <code>--gl-tooltip-bg</code>, <code>--gl-tooltip-color</code>, <code>--gl-tooltip-max-width</code> (240&nbsp;px) und <code>--gl-tooltip-offset</code>, sein Abstand zum Bedienelement (8&nbsp;px).</p>
         </div>
 

@@ -1,6 +1,6 @@
 import { GlkFormElement } from './base.js';
 import { r as revealCentered } from './shared/reveal-CjjzoxTa.js';
-import { t as tooltipBehaviour } from './shared/overlay-zsSL3Ygw.js';
+import { t as tooltipBehaviour } from './shared/overlay-Cqo4TAXj.js';
 import { a as attachDroplet } from './shared/glasskit-droplet-hzz2ey4D.js';
 import './glk-menu.js';
 import './glk-menu-item.js';

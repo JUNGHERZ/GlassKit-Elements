@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.44.1] – 2026-12-09
+
+Versions stay aligned with GlassKit at 1.44.1, which this release is built against (peer dependency `>=1.44.1`).
+
+### Fixed
+
+- **`<glk-tooltip as-label>` keeps the name it gives.** On an icon-only `<glk-button>` the tooltip set the name on the native button inside, and one frame later the button took it away again: it names its control once more after it connects, for an `aria-labelledby` parsed after it, found no name on the host and removed the attribute. The fields did the same. Now the tooltip gives the name through the element's own naming, on `<glk-button>`, `<glk-input>`, `<glk-textarea>`, `<glk-select>`, `<glk-toggle>`, `<glk-checkbox>`, `<glk-radio>` and `<glk-chip-field>`: it goes before an `aria-label` of the element and stays while the element names its control again, and when the tooltip goes, the element's own name comes back. Any other control keeps the attribute as before, and what it said before comes back when the tooltip goes. A tooltip whose `for` stands before its control, both created at once, waits a frame for the control instead of writing the element's own `aria-label` meanwhile; an `aria-label` the page sets later stays when the tooltip goes, where it was removed with it. ([#103](https://github.com/JUNGHERZ/GlassKit-Elements/issues/103))
+- **A tooltip on `<glk-chip-field>` describes or names its text field.** It went to the first focusable element inside, the × of the first chip, and with `as-label` that button said "Tags" instead of "Remove Alpha". A `<glk-popover>` or `<glk-menu>` with a chip field as its trigger now opens at the text field and gives the focus back to it: it took the same ×, which shows only while the field has the focus, so it opened in the top left corner of the window, and Escape left the focus on the page. Found while testing #103.
+- **`<glk-empty>` shows its plain circle while no icon is given.** The circle was the default slot's fallback, and a slot shows its fallback only while nothing is assigned to it: the line break before the action button is a text node, it was assigned, and the plate stayed empty. The circle now stands beside the slot and shows while no element and no text but white space is slotted. Text such as an emoji still counts as the icon. ([#104](https://github.com/JUNGHERZ/GlassKit-Elements/issues/104))
+- **`<glk-empty>` without an action keeps no room for one.** The row for the action stayed, 16 px below the text with nothing in it; it goes now while the `action` slot is empty, and the element is as high as GlassKit's own empty state. Needs GlassKit 1.44.1, whose `hidden` takes the row out.
+- **Built on GlassKit 1.44.1:** `hidden` hides every part of the kit, whatever `display` its class sets. ([GlassKit #36](https://github.com/JUNGHERZ/GlassKit/issues/36))
+
+### Compatibility
+
+- **With `as-label`, the tooltip's text names a `<glk-button>` or a field over an `aria-label` of the element.** Until now the order in which they connected decided which name stayed. A page that repeated the tooltip's text in an `aria-label`, the workaround of #103, keeps the same name and can drop the attribute.
+- **`<glk-empty>` without an action is 16 px lower.**
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151:
+- **Tooltip names:** with the markup of #103, the native control of `<glk-button>`, `<glk-input>`, `<glk-textarea>`, `<glk-select>`, `<glk-toggle>`, `<glk-checkbox>` and `<glk-radio>` had no name a frame after it connected and now has the tooltip's text; in Chromium's accessibility tree a button, two text boxes, a combo box, a switch, a checkbox and a radio button that had no name are named so. The name stays for a tooltip created by script with its control, for an `aria-label` set and removed on the element while the tooltip is bound, and for a tooltip whose `for` stands before its control. `<glk-chip-field>`'s text field reads "Tags", where the × of its first chip did, and the × keeps "Remove Alpha".
+- **A chip field as a trigger:** a `<glk-popover>` around one opened at the window's top left corner and now opens below the text field, at its start with `placement="start"`; Escape inside it gives the focus back to the text field, where it went to the page.
+- **Empty states:** the markup of #104, white space alone and an empty state created by script show the circle, where the plate stayed empty; an `<svg>` or an emoji hides it. Without an action an empty state is 164 px high in Chromium and WebKit and 166 px in Firefox, as GlassKit's own, where it was 180 and 182.
+- **Unchanged:** the docs, the showcase and the landing pages of 1.44.0, in both languages, look the same with this release in all three engines, but for the empty table in the example of `<glk-table>`, 16 px lower without an action; below it the pages match pixel for pixel once shifted by those 16 px. All hidden parts in their shadow roots are hidden, one more on each docs page: the empty action row.
+
+---
+
 ## [1.44.0] – 2026-12-03
 
 Versions stay aligned with GlassKit at 1.44.0, which this release is built against (peer dependency `>=1.44.0`).
@@ -1848,6 +1873,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.44.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.1
 [1.44.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.0
 [1.43.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.43.0
 [1.42.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.42.1

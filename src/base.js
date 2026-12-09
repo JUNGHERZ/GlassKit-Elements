@@ -182,6 +182,17 @@ fieldLabelSheet.replaceSync(`
 /** The host's naming attributes that check controls, fields and glk-button hand to their native control. */
 export const CONTROL_NAME_ATTRS = ['aria-label', 'aria-labelledby'];
 
+// A name given to such a control from outside its host: <glk-tooltip
+// as-label> (since 1.44.1). It goes before the host's aria-label and the text
+// of its aria-labelledby, as the tooltip's aria-label replaces a plain
+// control's own. Before, the element named its control once more a frame
+// after it connected, for an aria-labelledby parsed after it, found no name
+// on the host and took the tooltip's away (#103).
+const givenNames = new WeakMap();
+// Which host names which control, both ways.
+const namingHosts = new WeakMap();
+const namedControls = new WeakMap();
+
 /**
  * Names the native control of glk-toggle, glk-checkbox and glk-radio from the
  * host (since 1.33.1), and of glk-button, glk-input, glk-select and
@@ -189,10 +200,13 @@ export const CONTROL_NAME_ATTRS = ['aria-label', 'aria-labelledby'];
  * element reflection, since an id from the light DOM does not reach into
  * the shadow root, and its text as the aria-label too — the reference wins
  * where a browser knows it, the text names the control where it does not.
- * Either names the control instead of its visible label.
+ * Either names the control instead of its visible label. A name given with
+ * giveControlName() goes before both.
  */
 export function applyControlName(host, input) {
   if (!input) return;
+  namingHosts.set(input, host);
+  namedControls.set(host, input);
   const label = host.getAttribute('aria-label');
   const ids = (host.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
   const root = host.getRootNode();
@@ -200,9 +214,30 @@ export function applyControlName(host, input) {
   const reflects = 'ariaLabelledByElements' in input;
   if (reflects) input.ariaLabelledByElements = refs.length ? refs : null;
   const text = refs.length ? refs.map(el => el.textContent.trim()).join(' ') : null;
-  const name = label || text;
+  const name = givenNames.get(input) || label || text;
   if (name) input.setAttribute('aria-label', name);
   else input.removeAttribute('aria-label');
+}
+
+/**
+ * Names a control from outside its host (since 1.44.1, for <glk-tooltip
+ * as-label>) where the host names it through applyControlName(): the name
+ * goes before the host's own and stays when the host names its control
+ * again; null takes it back, and the host's own name returns. Returns false
+ * for any other control, which the caller names itself.
+ */
+export function giveControlName(control, name) {
+  const host = namingHosts.get(control);
+  if (!host) return false;
+  if (name) givenNames.set(control, name);
+  else givenNames.delete(control);
+  if (namedControls.get(host) === control) applyControlName(host, control);
+  return true;
+}
+
+/** The control a host names through applyControlName(), or null (since 1.44.1). */
+export function namedControl(host) {
+  return (host && namedControls.get(host)) || null;
 }
 
 /**

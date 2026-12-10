@@ -5,7 +5,7 @@
   <a href="#"><img src="https://img.shields.io/badge/vanilla_JS-no_dependencies-44cc11?style=flat-square" alt="Vanilla JS"></a>
   <a href="#"><img src="https://img.shields.io/badge/components-56-7ec8e3?style=flat-square" alt="56 Components"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.44.1-lightgrey?style=flat-square" alt="Changelog"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.44.2-lightgrey?style=flat-square" alt="Changelog"></a>
   <a href="https://www.npmjs.com/package/@jungherz-de/glasskit-elements"><img src="https://img.shields.io/badge/npm-%40jungherz--de%2Fglasskit--elements-cb3837?style=flat-square&logo=npm" alt="npm"></a>
 </p>
 
@@ -130,7 +130,7 @@ The per-component files leave `@jungherz-de/glasskit/glasskit-styles.js` as an e
 | `<glk-pill>` | Circular icon button (46×46px, 40px in the compact density; `--gl-pill-size` since 1.42.0); part `button` (since 1.42.0) | `label`, `disabled` |
 | `<glk-tab-bar>` | Tab bar navigation: at the bottom, at the top, as a sidebar or an icon rail — with its labels under the icons since 1.33.0 —, docked at a side; slots `leading` and `trailing` for a mark, the accessory and the account | `static`, `floating`, `droplet`, `orientation`, `rail` (or `rail="labels"`), `dock`, `placement`, `label` |
 | `<glk-tab-item>` | Tab bar item; any icon in `slot="icon"`, a cancelable `glk-tab-select`, a link with `href`, `aria-current` on the open view; a dot without a count (since 1.38.0) | `label`, `active`, `badge`, `badge-label`, `badge-dot`, `href` |
-| `<glk-tab-dock>` | Wrapper for floating tab bar + optional accessory, upright at a side with `orientation="vertical"` | `accessory-left`, `orientation`, `dock` |
+| `<glk-tab-dock>` | Wrapper for floating tab bar + optional accessory, upright at a side with `orientation="vertical"`; as wide as the window, the bar centred and close to the edge over a safe area (since 1.44.2) | `accessory-left`, `orientation`, `dock`, `static` |
 | `<glk-tab-accessory>` | Standalone glass capsule (search, compose…), its label under it with `show-label` | `label`, `variant` (accent, success, error), `disabled`, `show-label` |
 | `<glk-steps>` | Progress through a short flow; a state per step since 1.35.0 | `steps` (labels, or JSON with `state`), `current`, `label`, `done-label` |
 | `<glk-date-strip>` | Scrolling row of day chips with tone dots; arrow keys, chosen chip centred | `start`, `days`, `value`, `today`, `marks`, `locale`, `label` |
@@ -178,7 +178,7 @@ All form components support `name`, `value`, `disabled` and participate in nativ
 | `<glk-segmented>` | Small exclusive choice as one control, icons per option in `slot="icon-<value>"`, a count per option (`badge`, its own colour with `badgeTone`); form-associated; `icon-style="color"` keeps coloured logos (since 1.35.0); `overflow="menu"` folds what does not fit into a last option, a row that scrolls fades where more wait, `inherited` (since 1.43.0) | `options` (JSON), `value`, `full`, `overflow` (scroll, wrap), `droplet`, `icon-only`, `label`, `name`, `tooltip-placement` (since 1.39.0: tooltips per option, a `hint` as their second line), `size` (sm, about 32px, since 1.42.0), `more-label`, `more-badge`, `inherited` (since 1.43.0) |
 | `<glk-calendar>` | One month with a day to pick; keyboard navigation, `Intl` names; form-associated; a span of days with preset chips (since 1.43.0) | `month`, `value`, `today`, `min`, `max`, `marks`, `locale`, `week-start`, `label`, `name`, `range`, `presets`, `preset-labels` (since 1.43.0) |
 | `<glk-image-picker>` | One image with preview, resized on the client, EXIF rotation applied; not form-associated; takes a dropped file and checks its kind (since 1.43.0) | `src`, `label`, `hint`, `round`, `max`, `type`, `quality`, `accept` |
-| `<glk-file-picker>` | A place to drop a file or to choose one, checked against `accept`; states for a wrong file, one being read and one taken; not form-associated (since 1.43.0) | `label`, `hint`, `accept`, `state`, `message`, `progress`, `choose-label`, `retry-label`, `disabled` |
+| `<glk-file-picker>` | A place to drop a file or to choose one, checked against `accept`; states for a wrong file, one being read and one taken; not form-associated (since 1.43.0); the size in the page's language (since 1.44.2) | `label`, `hint`, `accept`, `state`, `message`, `progress`, `choose-label`, `retry-label`, `disabled`, `locale` |
 | `<glk-chip-field>` | Chosen values as chips in a field, with suggestions while typing, an ARIA 1.2 combobox: links to records, toned pills of a choice, tags; "+n" for what does not fit; form-associated, one entry per value (since 1.44.0) | `label`, `name`, `value`, `options`, `kind` (link, choice, tag), `multiple`, `free`, `fold`, `max-rows`, `filter`, `loading`, `placeholder`, `hint`, `error`, `required`, `readonly` |
 
 ### Feedback & Notifications

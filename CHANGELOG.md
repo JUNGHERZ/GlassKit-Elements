@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.44.2] – 2026-12-10
+
+Versions stay aligned with GlassKit at 1.44.2, which this release is built against (peer dependency `>=1.44.2`).
+
+### Fixed
+
+- **`<glk-file-picker>` writes the file's size in the page's language.** It wrote it with `toFixed`, so always with a point: a German page showed "5.3 KB" where "5,3 KB" belongs. The figure now follows the element's language — the `lang` around it, across shadow roots, else the browser's — through `Intl.NumberFormat`, with one decimal below 10 as before; the units stay B, KB, MB and GB. A new attribute, `locale`, sets the language, as on `<glk-distribution>`, `<glk-meter>`, `<glk-columns>` and `<glk-pager>`, and a change to it rewrites the size shown. ([#105](https://github.com/JUNGHERZ/GlassKit-Elements/issues/105))
+- **The floating tab bar on a phone (GlassKit 1.44.2).** `<glk-tab-dock>` stood the bar 50 px above an iPhone's edge in portrait, the whole bottom safe area on top of 16 px, and a bar wider than the dock ran out on the right only. The dock is now as wide as the window and centres the bar, clear of the edges and the side safe areas, and the bar reaches part of the way into a bottom safe area: 30 px above the edge in portrait, 27 px in landscape. `--gl-tab-bar-item-padding-x` narrows the items of `<glk-tab-item>` too: with `var(--gl-space-xs)` five items with long German labels fit a phone 360 px wide. A `static` dock keeps none of the room at the window's edges and stays as wide as its place. ([GlassKit #37](https://github.com/JUNGHERZ/GlassKit/issues/37))
+- **`<glk-distribution variant="list">`: a row at 0 keeps its count and share in their columns (GlassKit 1.44.2).** The element hides a zero row's bar, and the row's figures moved one column to the left, under the bars of the other rows. GlassKit now places each part in its column; the bar stays hidden. ([#106](https://github.com/JUNGHERZ/GlassKit-Elements/issues/106))
+
+### Compatibility
+
+- **A size from 1,000 to 1,023 bytes has a group separator:** "1,023 B" in English, "1.023 B" in German, where it read "1023 B".
+- **`<glk-tab-dock>` follows GlassKit 1.44.2's dock.** Over a bottom safe area the bar stands lower. A page that moved the dock with a `translateX(-50%)` of its own drops it: the dock inside is as wide as the window. A fixed host of the page's own around `<glk-tab-dock static>` still keeps the bar in its middle and can go.
+- **`::part(count)` and `::part(share)` with `grid-column`,** the workaround of #106, put the figures where they now stand anyway and can go.
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151:
+- **File sizes:** for 0, 900, 1,023, 5,427, 15,000, 2,150,000, 13,002,342 and 1,288,490,189 bytes a German page reads "0 B", "900 B", "1.023 B", "5,3 KB", "15 KB", "2,1 MB", "12 MB" and "1,2 GB", a part of it with `lang="en"` "5.3 KB" and so on, and `locale="fr"` "5,3 KB"; an empty `lang` takes the browser's language, and `locale` set later rewrites the size shown. Before, every one of them read "5.3 KB".
+- **The tab dock:** with the markup of #37 the bar stands in the middle at every width, as GlassKit's does, and with the token it is 334 px in Chromium and fits from 360 px; over an emulated safe area it stands 30 px above the edge in portrait and 27 px in landscape, where it stood 50 and 37 px. A `static` dock in a host 390 px wide is as wide as the host, with the bar in its middle. The upright dock at either edge is unchanged, left to right and right to left.
+- **The list:** in "succeeded 12 · escalated 0 · failed 3" the three rows end their counts at one x and their shares at another; before, the zero row's count stood in the bar's column, 33 px further left, and its share in the count's.
+- **Unchanged:** the docs of 1.44.1, in both languages, look the same in all three engines, the previews of `<glk-tab-dock static>` and the list of `<glk-distribution>` among them; on the showcase and the landing page the floating bar stands within a quarter of a pixel of where it stood. No hidden part shows in the shadow roots.
+
+---
+
 ## [1.44.1] – 2026-12-09
 
 Versions stay aligned with GlassKit at 1.44.1, which this release is built against (peer dependency `>=1.44.1`).
@@ -1873,6 +1897,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.44.2]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.2
 [1.44.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.1
 [1.44.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.0
 [1.43.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.43.0

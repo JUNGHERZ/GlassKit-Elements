@@ -1,5 +1,6 @@
 import { GlkElement } from './base.js';
 import { a as acceptsFile, b as attachFileDrop } from './shared/file-drop-BY48R07P.js';
+import { r as resolveLocale } from './shared/dates-DKTSft7C.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 
 // A place to drop a file or to choose one (since 1.43.0) — the first step of
@@ -23,11 +24,15 @@ import '@jungherz-de/glasskit/glasskit-styles.js';
 // runs), "ready" and "wrong" as above, none the zone as it starts. reset()
 // returns to it.
 //
+// The size of the file is written in the language of the element (since
+// 1.44.2): locale, else the lang around it, else the browser's — "5,3 KB" on
+// a German page, where it was always "5.3 KB".
+//
 // Attributes: label, hint, accept, state (ready | wrong | busy), message
 //             (the sentence of the state; default "This file is of a kind
 //             that cannot be taken here."), progress, choose-label (default
 //             "Choose a file"), retry-label (default "Choose another
-//             file"), disabled
+//             file"), disabled, locale (default the page's language)
 // Properties: file (the last file taken, or null), state, progress,
 //             disabled · Methods: reset()
 // Slots:      icon (replaces the upload icon), message (the state's
@@ -43,17 +48,29 @@ const ICONS = {
   busy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/></svg>'
 };
 
-function formatSize(bytes) {
+const sizeFormats = new Map();
+
+/** A file's size in its unit, the figure in the locale's way: one decimal
+ *  below 10 ("5.3 KB", "5,3 KB"), none above; an unknown locale is English. */
+function formatSize(bytes, locale) {
   if (!(bytes >= 0)) return '';
   const units = ['B', 'KB', 'MB', 'GB'];
   let n = bytes, u = 0;
   while (n >= 1024 && u < units.length - 1) { n /= 1024; u += 1; }
-  return `${u ? n.toFixed(n < 10 ? 1 : 0) : n} ${units[u]}`;
+  const digits = u && n < 10 ? 1 : 0;
+  const key = `${locale}|${digits}`;
+  let f = sizeFormats.get(key);
+  if (!f) {
+    const options = { minimumFractionDigits: digits, maximumFractionDigits: digits };
+    try { f = new Intl.NumberFormat(locale, options); } catch { f = new Intl.NumberFormat('en', options); }
+    sizeFormats.set(key, f);
+  }
+  return `${f.format(n)} ${units[u]}`;
 }
 
 class GlkFilePicker extends GlkElement {
   static get observedAttributes() {
-    return ['label', 'hint', 'accept', 'state', 'message', 'progress', 'choose-label', 'retry-label', 'disabled'];
+    return ['label', 'hint', 'accept', 'state', 'message', 'progress', 'choose-label', 'retry-label', 'disabled', 'locale'];
   }
 
   render() {
@@ -106,7 +123,7 @@ class GlkFilePicker extends GlkElement {
     this._hint.hidden = !hint || state === 'busy';
     this._fileRow.hidden = !(file && (state === 'ready' || state === 'busy'));
     this._name.textContent = file?.name || '';
-    this._size.textContent = file ? formatSize(file.size) : '';
+    this._size.textContent = file ? formatSize(file.size, resolveLocale(this.getAttribute('locale'), this)) : '';
     this._progressWrap.hidden = state !== 'busy';
     const p = this.progress;
     // Without a figure the bar runs: GlassKit's .glass-progress--indeterminate.

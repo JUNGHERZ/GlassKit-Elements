@@ -265,7 +265,7 @@
     <aside class="docs-sidebar">
       <div class="docs-sidebar__title">&#129482; <a href="../de/">GlassKit Elements</a></div>
       <div class="docs-sidebar__subtitle">Web Components f&uuml;r GlassKit CSS.</div>
-      <div class="docs-sidebar__version">v1.44.1 &ndash; Jungherz GmbH</div>
+      <div class="docs-sidebar__version">v1.44.2 &ndash; Jungherz GmbH</div>
 
       <div class="docs-sidebar__group">
         <div class="docs-sidebar__group-title">Grundlagen</div>
@@ -367,7 +367,7 @@
         <h1>GlassKit Elements</h1>
         <p>Vollst&auml;ndige Referenz f&uuml;r alle 47 Web Components &ndash; entwickelt von Jungherz GmbH. Vanilla JS, Shadow DOM, native Formular-Teilnahme.</p>
         <div class="docs-hero__badges">
-          <span class="docs-hero__badge">v1.44.1</span>
+          <span class="docs-hero__badge">v1.44.2</span>
           <span class="docs-hero__badge">Shadow DOM</span>
           <span class="docs-hero__badge">47 Komponenten</span>
           <span class="docs-hero__badge">Vanilla JS</span>
@@ -1368,6 +1368,7 @@ glk-segmented::part(badge) { letter-spacing: 0.02em; }</div>
             <tr><td><code>progress</code></td><td>Number</td><td>0 bis 1, solange gelesen wird; ungesetzt läuft der Balken</td></tr>
             <tr><td><code>choose-label</code>, <code>retry-label</code></td><td>String</td><td>Der Button: &bdquo;Choose a file&ldquo;, und &bdquo;Choose another file&ldquo;, sobald eine Datei gegeben wurde</td></tr>
             <tr><td><code>disabled</code></td><td>Boolean</td><td>Nimmt keine Datei</td></tr>
+            <tr><td><code>locale</code></td><td>String</td><td>Die Sprache der Dateigröße, &bdquo;5.3 KB&ldquo; oder &bdquo;5,3 KB&ldquo;; sonst das <code>lang</code> ringsum, sonst die des Browsers (seit 1.44.2)</td></tr>
           </table>
           <p><strong>Events:</strong> <code>glk-change</code>, <code>glk-reject</code>. <strong>Properties:</strong> <code>file</code> (die zuletzt genommene Datei oder <code>null</code>), <code>state</code>, <code>progress</code>, <code>disabled</code>, <code>label</code>, <code>accept</code>. <strong>Methode:</strong> <code>reset()</code>. <strong>Slots:</strong> <code>icon</code>, <code>message</code>. <strong>Parts:</strong> <code>zone</code>, <code>icon</code>, <code>title</code>, <code>hint</code>, <code>file</code>, <code>progress</code>, <code>actions</code>, <code>button</code>.</p>
         </div>
@@ -1626,6 +1627,7 @@ apply();</div>
             <tr><td><code>accessory-left</code></td><td>glk-tab-dock</td><td>Accessory links statt rechts neben der Bar; in einem aufrechten Dock darüber (seit 1.32.0)</td></tr>
             <tr><td><code>orientation</code></td><td>glk-tab-dock</td><td><code>vertical</code>: aufrecht an einer Seite des Viewports, das Accessory unter der Bar (seit 1.32.0)</td></tr>
             <tr><td><code>dock</code></td><td>glk-tab-dock</td><td><code>end</code> (Standard) | <code>start</code> &mdash; der Rand eines aufrechten Docks (seit 1.32.0)</td></tr>
+            <tr><td><code>static</code></td><td>glk-tab-dock</td><td>Im Fluss statt fest unten, so breit wie sein Platz, die Bar darin zentriert &mdash; für eine Vorschau oder einen eigenen Rahmen der Seite</td></tr>
             <tr><td><code>label</code></td><td>glk-tab-accessory</td><td>aria-label fuer Barrierefreiheit</td></tr>
             <tr><td><code>variant</code></td><td>glk-tab-accessory</td><td><code>accent</code> | <code>success</code> | <code>error</code> &mdash; gefuellte farbige Kapsel mit weissem Icon</td></tr>
             <tr><td><code>disabled</code></td><td>glk-tab-accessory</td><td>Deaktiviert</td></tr>
@@ -1634,6 +1636,7 @@ apply();</div>
           <p><strong>Events:</strong> <code>&lt;glk-tab-accessory&gt;</code> sendet <code>glk-click</code> beim Klick (unterdrueckt im disabled-Zustand). Sein Icon darf auch ein Font-Icon sein: Die Farbe sitzt an der Kapsel und folgt Hover und Varianten (GlassKit 1.28.0).</p>
           <p><strong>Ein Name unter dem Accessory (seit 1.33.0).</strong> <code>show-label</code> setzt das <code>label</code> auch unter die Kapsel, für den <a href="#glk-tab-bar-rail-labels">Platz vor den Items einer Rail mit Labels</a>. Das Label bleibt der Name des Buttons; das sichtbare ist vor Hilfstechnik verborgen, wird also nicht doppelt vorgelesen, und ein Klick darauf drückt den Button. Part: <code>label</code>, das sichtbare.</p>
           <p><strong>Tipp:</strong> Nutze <code>.glass-bg--has-tab-bar-floating</code> auf dem aeusseren <code>.glass-bg</code> statt <code>--has-tab-bar</code>, damit das Padding zur schwebenden Variante passt.</p>
+          <p><strong>Auf dem Handy (seit 1.44.2, GlassKit 1.44.2).</strong> Das Dock ist so breit wie das Fenster und zentriert Bar und Accessory, mit Abstand zu den Rändern und den seitlichen Sicherheitsbereichen; Klicks neben der Bar erreichen die Seite. Eine Bar, die für diesen Platz zu breit ist, ragt nach beiden Seiten gleich weit hinaus, wo sie rechts aus dem Bild lief; <code>--gl-tab-bar-item-padding-x: var(--gl-space-xs)</code> macht die Einträge schmaler, statt eines Paddings über <code>glk-tab-item::part(item)</code> &mdash; fünf Einträge mit langen deutschen Beschriftungen brauchen dann 334&nbsp;px und passen auf ein Handy mit 360&nbsp;px Breite. Über einem unteren Sicherheitsbereich reicht die Bar ein Stück hinein, um <code>--gl-tab-bar-floating-sink</code> (ohne Wert 20&nbsp;px im Hochformat, 10&nbsp;px im Querformat): im Hochformat 30&nbsp;px über dem Rand eines iPhones statt 50, und <code>.glass-bg--has-tab-bar-floating</code> hält unter der Seite ebenso viel Platz frei. Ein <code>static</code>-Dock in einem festen Rahmen der Seite hält die Bar wie bisher in dessen Mitte.</p>
           <p><strong>Droplet (seit 1.27.0).</strong> <code>droplet</code> macht die Auswahl flüssig, wie in iOS 26. Das aktive Item sitzt auf einem Glastropfen, der ein wenig über der Leiste schwebt; ein Tipp schickt ihn zum neuen Tab wie Wasser über eine Scheibe &mdash; die Vorderkante läuft voraus, die Hinterkante folgt, unterwegs wird er flacher, am Ziel wippt er kurz nach, und die Icons, über die er läuft, wachsen wie unter einer Lupe. Ein Finger kann ihn über die Leiste ziehen; beim Loslassen wird der Tab darunter gewählt, genau wie per Tipp, samt <code>glk-tab-change</code>. Empfohlen für jede schwebende Leiste: ein Attribut, sonst ändert sich nichts. Probier es &mdash; tippe einen Tab an oder zieh den Tropfen:</p>
           <div class="docs-preview" style="height:96px;align-items:center;">
             <glk-tab-dock static>

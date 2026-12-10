@@ -1,6 +1,6 @@
 ---
 name: glasskit-elements
-description: GlassKit Elements is a vanilla-JS Web Components library (v1.44.1) wrapping GlassKit CSS v1.44.1. It provides 56 custom elements with the `glk-` prefix, Dark/Light mode with automatic theme sync, Shadow DOM encapsulation, and form-associated custom elements. Use this reference whenever generating HTML that uses `<glk-*>` tags to ensure correct attributes, slots, events, and composition.
+description: GlassKit Elements is a vanilla-JS Web Components library (v1.44.2) wrapping GlassKit CSS v1.44.2. It provides 56 custom elements with the `glk-` prefix, Dark/Light mode with automatic theme sync, Shadow DOM encapsulation, and form-associated custom elements. Use this reference whenever generating HTML that uses `<glk-*>` tags to ensure correct attributes, slots, events, and composition.
 ---
 
 # GlassKit Elements – AI Component Reference
@@ -13,6 +13,8 @@ description: GlassKit Elements is a vanilla-JS Web Components library (v1.44.1) 
 > **New in 1.28.0 — icons of any kind, and a tab that keeps the current one.** `<glk-tab-item>` takes an icon that is not inline SVG in `slot="icon"` — Material Icons, an `<img>`, a custom element — and it follows every state; `<glk-segmented>` takes one per option in `slot="icon-<value>"` and shows them alone with `icon-only`. `glk-tab-select` is cancelable, for an item that opens a drawer or a link. **Where a project styles tab icons through `hostStyles`, or puts `active` back after `glk-tab-select`, replace that** (3.3, 3.25).
 
 > **New in 1.32.0 — one tab bar for every edge, ten elements, panels in the top layer.** `<glk-tab-bar>` leaves the bottom edge: `orientation="vertical"` makes it a sidebar, `dock="start"` or `"end"` fixes it to that side of the viewport — where the thumb rests on a phone held open, or a foldable that moved its system controls to a side — `rail` shows the icons alone with the labels as tooltips, `placement="top"` lays it out for the top of a page, and `<glk-tab-dock orientation="vertical">` stands the floating bar upright. One set of items serves every layout, and the drop runs along y in a column. New: `<glk-tooltip>`, `<glk-menu>` with `<glk-menu-item>`, `-separator` and `-group`, `<glk-tree>` with `<glk-tree-item>` (children that load on opening, with errors and a retry), `<glk-breadcrumbs>` with `<glk-breadcrumb>`, `<glk-table>` around a native table, and `sortable` on `<glk-list>` and `<glk-tree>` — drag and drop by mouse, touch and keyboard, onto breadcrumbs too. Lists and trees change single items in place, keeping the focus, and `highlight()` points a changed item out. `<glk-popover>` opens in the top layer, `<glk-modal>` and `<glk-sheet>` emit `glk-closed` once they are gone, interactive list items take the keyboard. **Where a project builds its own sidebar, tooltip, menu, tree, breadcrumbs or table wrapper, or waits for a sheet's slide-out with a timer, replace that** (3.3, 3.19, 3.24, 3.27, 3.32–3.37).
+
+> **New in 1.44.2 — the floating bar on a phone, a file's size in the page's language, a list row at 0.** With GlassKit 1.44.2 `<glk-tab-dock>` is as wide as the window and centres the bar, clear of the edges and the side safe areas; over a bottom safe area the bar reaches in by `--gl-tab-bar-floating-sink` (unset 20px in portrait, 10px in landscape), 30px above an iPhone's edge instead of 50px, and `--gl-tab-bar-item-padding-x: var(--gl-space-xs)` fits five long labels on a 360px phone. `<glk-file-picker>` writes the size in the language of the page (`5,3 KB` on a German one) and takes `locale`. In `<glk-distribution variant="list">` a row at 0 keeps its count and share in their columns. **Where a project fixed the bar from outside (a fixed host around `<glk-tab-dock static>`, padding through `glk-tab-item::part(item)`) or placed `::part(count)` and `::part(share)` with `grid-column`, that can go.**
 
 > **New in 1.44.1 — a tooltip's name stays, an empty state's circle shows.** `<glk-tooltip as-label>` keeps the name it gives `<glk-button>` and the fields; it was gone a frame later (3.32). `<glk-empty>` shows its plain circle with a line break before the action and keeps no room for an action it does not have (3.28). Through GlassKit 1.44.1, `hidden` hides every part. **Where a project repeated a tooltip's text in an `aria-label`, or wrote `<glk-empty>`'s action right after its start tag, without a line break, to get the circle, both can go.**
 
@@ -518,6 +520,9 @@ iOS 26 Liquid Glass-style floating tab bar. Wrap a `<glk-tab-bar floating>` in a
 | `accessory-left` | Boolean | Place the accessory on the left of the bar (default is right); with `orientation="vertical"` above it |
 | `orientation` | String | `vertical` stands bar and accessory upright at a side, vertically centred, clear of the edge's safe area (since 1.32.0); give the bar inside `orientation="vertical"` as well |
 | `dock` | String | With `vertical`: `end` (default) or `start` — the edge it docks at, following the writing direction (since 1.32.0) |
+| `static` | Boolean | In the flow instead of fixed at the bottom, as wide as its place with the bar centred — for a preview or a host of the page's own |
+
+**On a phone (since 1.44.2, GlassKit 1.44.2).** The dock is as wide as the window and centres the bar and the accessory, clear of the edges and the side safe areas; clicks beside the bar reach the page. A bar too wide overflows both sides alike — set `--gl-tab-bar-item-padding-x: var(--gl-space-xs)` (unset `--gl-space-sm`) rather than a padding through `glk-tab-item::part(item)`: five long German labels take 334px and fit from 360px. Over a bottom safe area the bar reaches in by `--gl-tab-bar-floating-sink`, unset 20px in portrait and 10px in landscape, never closer than `--gl-tab-bar-floating-bottom`: 30px above an iPhone's edge in portrait, 27px in landscape; `.glass-bg--has-tab-bar-floating` keeps the same room. `0px` keeps the whole safe area under the bar, as before. Do not wrap the dock in a fixed host of your own to fix this; one around `static` still centres the bar.
 
 **`<glk-tab-accessory>`** — standalone glass capsule next to the bar (e.g. search, compose). 56×56 px.
 
@@ -2440,6 +2445,7 @@ A place to drop a file or to choose one (since 1.43.0) — GlassKit 1.43.0's `.g
 | `progress` | Number | 0–1 while busy; unset, the bar runs |
 | `choose-label`, `retry-label` | String | The button ("Choose a file", "Choose another file") |
 | `disabled` | Boolean | Takes no file |
+| `locale` | String | The language of the file's size, `5.3 KB` or `5,3 KB`; unset the `lang` around it, else the browser's (since 1.44.2) |
 
 Events: `glk-change { file, name, size, type }`, `glk-reject { file, name, size, type, reason: "type" }`. Properties: `file`, `state`, `progress`, `disabled`, `label`, `accept`. Method: `reset()`. Slots: `icon`, `message`. Parts: `zone`, `icon`, `title`, `hint`, `file`, `progress`, `actions`, `button`.
 
@@ -3032,7 +3038,7 @@ All `glk-*` events bubble and are `composed: true`, so they pierce shadow bounda
 | `<glk-date-strip>` | Navigation | `start`, `days`, `value`, `today`, `marks`, `locale`, `label` | — | `glk-change` |
 | `<glk-calendar>` | Forms | `month`, `value`, `today`, `min`, `max`, `marks`, `locale`, `week-start`, `label`, `name`, `range`, `presets`, `preset-labels` | `presets` | `glk-change`, `glk-month` |
 | `<glk-image-picker>` | Forms | `src`, `label`, `hint`, `round`, `max`, `type`, `quality`, `accept` | — | `glk-change`, `glk-error` |
-| `<glk-file-picker>` | Forms | `label`, `hint`, `accept`, `state`, `message`, `progress`, `choose-label`, `retry-label`, `disabled` | `icon`, `message` | `glk-change`, `glk-reject` |
+| `<glk-file-picker>` | Forms | `label`, `hint`, `accept`, `state`, `message`, `progress`, `choose-label`, `retry-label`, `disabled`, `locale` | `icon`, `message` | `glk-change`, `glk-reject` |
 | `<glk-chip-field>` | Forms | `label`, `name`, `value`, `options`, `kind`, `multiple`, `free`, `fold`, `max-rows`, `filter`, `loading`, `placeholder`, `hint`, `error`, `required`, `readonly`, `disabled` | `icon`, `empty`, `footer`, `label-end` | `glk-input`, `glk-change`, `glk-chip` |
 | `<glk-card>` | Content | `glow`, `fill`, `nested` | default | — |
 | `<glk-divider>` | Content | — | — | — |

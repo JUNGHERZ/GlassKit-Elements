@@ -263,7 +263,7 @@
     <aside class="docs-sidebar">
       <div class="docs-sidebar__title">&#129482; <a href="/">GlassKit Elements</a></div>
       <div class="docs-sidebar__subtitle">Web Components for GlassKit CSS.</div>
-      <div class="docs-sidebar__version">v1.44.1 &ndash; Jungherz GmbH</div>
+      <div class="docs-sidebar__version">v1.44.2 &ndash; Jungherz GmbH</div>
 
       <div class="docs-sidebar__group">
         <div class="docs-sidebar__group-title">Basics</div>
@@ -365,7 +365,7 @@
         <h1>GlassKit Elements</h1>
         <p>Complete reference for all 47 web components &ndash; built by Jungherz GmbH. Vanilla JS, Shadow DOM, native form participation.</p>
         <div class="docs-hero__badges">
-          <span class="docs-hero__badge">v1.44.1</span>
+          <span class="docs-hero__badge">v1.44.2</span>
           <span class="docs-hero__badge">Shadow DOM</span>
           <span class="docs-hero__badge">47 Components</span>
           <span class="docs-hero__badge">Vanilla JS</span>
@@ -1364,6 +1364,7 @@ glk-segmented::part(badge) { letter-spacing: 0.02em; }</div>
             <tr><td><code>progress</code></td><td>Number</td><td>0 to 1 while busy; unset, the bar runs</td></tr>
             <tr><td><code>choose-label</code>, <code>retry-label</code></td><td>String</td><td>The button: &ldquo;Choose a file&rdquo;, and &ldquo;Choose another file&rdquo; once a file was given</td></tr>
             <tr><td><code>disabled</code></td><td>Boolean</td><td>Takes no file</td></tr>
+            <tr><td><code>locale</code></td><td>String</td><td>The language of the file&rsquo;s size, &ldquo;5.3 KB&rdquo; or &ldquo;5,3 KB&rdquo;; else the <code>lang</code> around it, else the browser&rsquo;s (since 1.44.2)</td></tr>
           </table>
           <p><strong>Events:</strong> <code>glk-change</code>, <code>glk-reject</code>. <strong>Properties:</strong> <code>file</code> (the last file taken, or <code>null</code>), <code>state</code>, <code>progress</code>, <code>disabled</code>, <code>label</code>, <code>accept</code>. <strong>Method:</strong> <code>reset()</code>. <strong>Slots:</strong> <code>icon</code>, <code>message</code>. <strong>Parts:</strong> <code>zone</code>, <code>icon</code>, <code>title</code>, <code>hint</code>, <code>file</code>, <code>progress</code>, <code>actions</code>, <code>button</code>.</p>
         </div>
@@ -1621,6 +1622,7 @@ apply();</div>
             <tr><td><code>accessory-left</code></td><td>glk-tab-dock</td><td>Place the accessory on the left of the bar (default is right); in an upright dock above it (since 1.32.0)</td></tr>
             <tr><td><code>orientation</code></td><td>glk-tab-dock</td><td><code>vertical</code>: upright at a side of the viewport, the accessory below the bar (since 1.32.0)</td></tr>
             <tr><td><code>dock</code></td><td>glk-tab-dock</td><td><code>end</code> (default) | <code>start</code> &mdash; the edge of an upright dock (since 1.32.0)</td></tr>
+            <tr><td><code>static</code></td><td>glk-tab-dock</td><td>In the flow instead of fixed at the bottom, as wide as its place, the bar centred in it &mdash; for a preview, or a host of the page&rsquo;s own</td></tr>
             <tr><td><code>label</code></td><td>glk-tab-accessory</td><td>aria-label for accessibility</td></tr>
             <tr><td><code>variant</code></td><td>glk-tab-accessory</td><td><code>accent</code> | <code>success</code> | <code>error</code> &mdash; filled colored capsule with white icon</td></tr>
             <tr><td><code>disabled</code></td><td>glk-tab-accessory</td><td>Disabled state</td></tr>
@@ -1629,6 +1631,7 @@ apply();</div>
           <p><strong>Events:</strong> <code>&lt;glk-tab-accessory&gt;</code> emits <code>glk-click</code> when clicked (suppressed when disabled). Its icon can be a font icon as well: the colour sits on the capsule and follows hover and the variants (GlassKit 1.28.0).</p>
           <p><strong>A name under the accessory (since 1.33.0).</strong> <code>show-label</code> sets the <code>label</code> under the capsule as well, for the <a href="#glk-tab-bar-rail-labels">leading place of a rail with labels</a>. The label stays the button&rsquo;s name; the visible one is hidden from assistive technology, so it is not read twice, and a click on it presses the button. Part: <code>label</code>, the visible one.</p>
           <p><strong>Tip:</strong> Use <code>.glass-bg--has-tab-bar-floating</code> on the outer <code>.glass-bg</code> instead of <code>--has-tab-bar</code> to reserve the right amount of bottom padding.</p>
+          <p><strong>On a phone (since 1.44.2, GlassKit 1.44.2).</strong> The dock is as wide as the window and centres the bar and the accessory, clear of the edges and of the safe areas at the sides; clicks beside the bar reach the page. A bar too wide for that room overflows both sides alike, where it ran out on the right; <code>--gl-tab-bar-item-padding-x: var(--gl-space-xs)</code> narrows the items, in place of a padding set through <code>glk-tab-item::part(item)</code> &mdash; five items with long German labels then take 334&nbsp;px and fit a phone 360&nbsp;px wide. Over a bottom safe area the bar reaches part of the way in, by <code>--gl-tab-bar-floating-sink</code> (unset 20&nbsp;px in portrait, 10&nbsp;px in landscape): 30&nbsp;px above an iPhone&rsquo;s edge in portrait instead of 50, and <code>.glass-bg--has-tab-bar-floating</code> keeps as much room under the page. A <code>static</code> dock in a fixed host of the page&rsquo;s own keeps the bar centred in the host, as before.</p>
           <p><strong>Droplet (since 1.27.0).</strong> <code>droplet</code> makes the selection fluid, as in iOS 26. The active item sits on a drop of glass that floats a little above the bar; a tap sends it to the new tab like water on a pane &mdash; the leading edge goes first, the trailing one follows, it runs flatter on the way and settles with a small wobble, and the icons it passes grow as under a lens. A finger can drag it along the bar; let go, and the tab below is selected exactly as by a tap, <code>glk-tab-change</code> included. Recommended for every floating bar: one attribute, nothing else changes. Try it &mdash; tap a tab, or drag the drop:</p>
           <div class="docs-preview" style="height:96px;align-items:center;">
             <glk-tab-dock static>

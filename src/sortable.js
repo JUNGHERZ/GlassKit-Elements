@@ -140,7 +140,9 @@ export function attachSortable(host, adapter) {
   // ── Announcements ──
   const live = document.createElement('div');
   live.setAttribute('aria-live', 'polite');
-  live.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
+  // At the start corner of what contains it (since 1.44.4), so a long list
+  // in a scrolling body gives the panel around no scroll range of its own.
+  live.style.cssText = 'position:absolute;inset-block-start:0;inset-inline-start:0;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
   host.shadowRoot.appendChild(live);
   const messages = () => ({ ...SORT_MESSAGES, ...(host.messages || {}) });
   const say = text => {

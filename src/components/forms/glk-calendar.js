@@ -90,6 +90,10 @@ hiddenText.replaceSync(`
   .glk-hidden-text {
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
     overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+    /* At the start corner of what contains it, not at its place in the
+       flow (since 1.44.4): far down a long form in a scrolling body it gave
+       the panel around a scroll range of its own (#107). */
+    inset-block-start: 0; inset-inline-start: 0;
   }
 `);
 

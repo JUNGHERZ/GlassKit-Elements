@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.44.4] – 2026-12-14
+
+Versions stay aligned with GlassKit at 1.44.4, which this release is built against (peer dependency `>=1.44.4`).
+
+### Fixed
+
+- **`<glk-sheet>` and `<glk-modal>` no longer scroll their panel past the body (GlassKit 1.44.4).** `<glk-input>`, `<glk-code>`, `<glk-segmented>`, `<glk-checkbox>`, `<glk-chip-field>` and `<glk-calendar>` keep a visually hidden text in their shadow root, absolutely positioned, and nothing in the element is positioned. In a sheet the panel was the nearest containing block, not the scrolling body, so each hidden text stood against the panel at its place in the body's content. Far down a long form they gave the panel a scroll range of its own: past the body's end a wheel or a swipe moved the title and the first fields out of view. GlassKit makes the bodies of sheet and modal `position: relative`, which also holds a field's name with `label-hidden` and the inputs over the boxes of checkbox, radio and toggle. ([#107](https://github.com/JUNGHERZ/GlassKit-Elements/issues/107))
+- **The hidden status texts stand at the start corner of what holds them,** not at their place in the flow, and so does the live region of a sortable list or tree. Wherever an element stands, they cannot stretch a scroll range. A positioned box around each, as #107 suggested, would have made every one of these elements positioned. That changes the paint order: an overlay of a page's own without a `z-index`, placed before the element and overlapping it, would then lie under it. ([#107](https://github.com/JUNGHERZ/GlassKit-Elements/issues/107))
+
+### Compatibility
+
+- **`glk-sheet::part(body), glk-modal::part(body) { position: relative; }`,** the workaround of #107, can go.
+- **A scrolling pane of your own around a form** wants `position: relative` as well. The inputs over the boxes of checkbox, radio and toggle and a name with `label-hidden` stay at their place in the flow, absolutely positioned, and a static pane does not hold them.
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151:
+- **The issue's case:** a side sheet, a sheet from below and a modal whose body scrolls, each with ten `<glk-input>`, a `<glk-segmented>` and a `<glk-checkbox>`, at 1440×700. The panels had a scroll range of their own of 401, 461 and 668 px (403, 463 and 668 in Firefox); now none. Scrolled to the body's end and on with the wheel, the title stays where it was, and the body still scrolls to its end.
+- **A positioned pane of a page's own,** scrolling through a static inner area with eight fields, a segmented control, a checkbox, a chip field, a calendar, a code block and a sortable list: the pane's own scroll range drops from 1,823 to 413 px (1,825 to 415 in Firefox). The rest is the checkbox's input; with the scrolling area `position: relative` it is none, before and after.
+- **Unchanged:** on the docs, the showcase and the landing pages in both languages, every one of the 31,323 elements outside the hidden texts keeps its box in each engine.
+
+---
+
 ## [1.44.3] – 2026-12-14
 
 Versions stay aligned with GlassKit at 1.44.3, which this release is built against (peer dependency `>=1.44.3`).
@@ -1913,6 +1934,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.44.4]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.4
 [1.44.3]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.3
 [1.44.2]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.2
 [1.44.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.1

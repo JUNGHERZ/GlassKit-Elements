@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.44.3] – 2026-12-14
+
+Versions stay aligned with GlassKit at 1.44.3, which this release is built against (peer dependency `>=1.44.3`).
+
+### Fixed
+
+- **`<glk-button variant="secondary">` reads 4.5:1 in the dark theme (GlassKit 1.44.3).** Its milk glass is a light plate in both themes with a dark label, `#1a3a4a`; in the dark theme the gradient's lower stop lies over a dark ground, and the label read 3.9 to 4.41:1 there — on a glass pane, in a list, in a `<glk-sheet>` and in one over its dimmed ground. GlassKit's ink for it, `--gl-color-text-on-light`, and the button's icons are `#0e2530` in the dark theme now; the light theme keeps `#1a3a4a`. ([GlassKit #38](https://github.com/JUNGHERZ/GlassKit/issues/38))
+
+### Compatibility
+
+- **`glk-button::part(button) { color: … }` for plain secondary buttons,** the workaround of GlassKit #38, can go.
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151, the label against the lower stop of the button's gradient over what lies behind it, on a `<glk-card>`, in a `<glk-list-item>`, in an inline `<glk-sheet>` and in a modal one over its dimmed ground, each on GlassKit's aurora, a plain dark ground and black: from 4.02 to 6.16:1 before, from 5.3 to 8.13:1 now; the light theme stays at 12:1. The bundles differ from 1.44.2 in nothing but these two values of the dark theme.
+
+---
+
 ## [1.44.2] – 2026-12-10
 
 Versions stay aligned with GlassKit at 1.44.2, which this release is built against (peer dependency `>=1.44.2`).
@@ -1897,6 +1913,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.44.3]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.3
 [1.44.2]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.2
 [1.44.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.1
 [1.44.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.0

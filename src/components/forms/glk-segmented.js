@@ -77,7 +77,10 @@ import '../feedback/glk-menu-item.js';
 // The edges of a row that scrolls (since 1.43.0): while it can scroll
 // towards its start or its end, the row carries data-more-start or
 // data-more-end, and GlassKit fades it out over --gl-segmented-fade there,
-// as the table shades the edge where more columns wait.
+// as the table shades the edge where more columns wait. While every option
+// fits, it carries data-fits instead (since 1.44.5), and GlassKit lets it
+// clip nothing: the shadow under the chosen option shows in full, as in a
+// row that does not scroll.
 //
 // overflow="menu" (since 1.43.0) keeps the row one line and every option
 // one step away: the element measures itself — on every change of its
@@ -104,8 +107,14 @@ const CHEVRON = '<svg class="glass-segmented__chevron" viewBox="0 0 24 24" aria-
 
 // The menu of folded options is a flex item of the row, so the "more"
 // option stretches like the others.
+//
+// overflow="scroll" in a flex or grid row (since 1.44.5, #108): the host
+// yields to its container, and the row scrolls in it. A flex item's
+// min-width: auto is its content's width, the whole row of options side by
+// side, so the element grew past its container and never scrolled.
 const sheet = new CSSStyleSheet();
 sheet.replaceSync(`
+  :host([overflow="scroll"]) { min-width: 0; max-width: 100%; }
   .glass-segmented > glk-menu { display: flex; }
   .glass-segmented > glk-menu[hidden] { display: none; }
   .glass-segmented__more > span[hidden] { display: none; }
@@ -169,9 +178,13 @@ class GlkSegmented extends GlkFormElement {
       && list.every((option, i) => buttons[i].dataset.value === String(option.value ?? ''));
     let fresh = buttons;
     if (!same) {
-      for (const button of buttons) this._applyTip(button, '', '');
+      for (const button of buttons) {
+        this._applyTip(button, '', '');
+        this._optionObserver?.unobserve(button);
+      }
       fresh = list.map(() => this.createElement('button', [], { type: 'button', part: 'item' }));
       this._group.replaceChildren(...fresh);
+      for (const button of fresh) this._optionObserver?.observe(button);
       if (this._menu && this.overflow === 'menu') this._group.appendChild(this._menu);
     }
     this._menuSignature = null;
@@ -307,17 +320,51 @@ class GlkSegmented extends GlkFormElement {
     this._markEdges();
   }
 
-  /** data-more-start and data-more-end while the row can scroll that way. */
+  /**
+   * data-more-start and data-more-end while the row can scroll that way;
+   * data-fits (since 1.44.5) while every option fits and the row has
+   * nothing to scroll. GlassKit then lets the row clip nothing, so the
+   * shadow under the chosen option shows in full (GlassKit #39).
+   */
   _markEdges() {
     const group = this._group;
+    const scroll = this.overflow === 'scroll';
+    const fits = scroll && this._optionsFit();
+    const wasFit = group.hasAttribute('data-fits');
+    group.toggleAttribute('data-fits', fits);
     let start = false, end = false;
-    if (this.overflow === 'scroll') {
+    if (scroll && !fits) {
       const left = Math.abs(group.scrollLeft), room = group.scrollWidth - group.clientWidth;
       start = left > 1;
       end = room - left > 1;
     }
     group.toggleAttribute('data-more-start', start);
     group.toggleAttribute('data-more-end', end);
+    // A row that stopped fitting scrolls again: the chosen option into view.
+    if (wasFit && !fits) this._reveal('instant');
+  }
+
+  /**
+   * Whether the options fit the row side by side, measured by their own
+   * boxes: the same whether the row scrolls or clips nothing, and in a
+   * scaled container. A row without a box yet fits nothing.
+   */
+  _optionsFit() {
+    const group = this._group;
+    const width = group.offsetWidth;
+    if (!width) return false;
+    let left = Infinity, right = -Infinity;
+    for (const button of this._buttons()) {
+      if (button.hidden) continue;
+      const box = button.getBoundingClientRect();
+      left = Math.min(left, box.left);
+      right = Math.max(right, box.right);
+    }
+    if (right < left) return true;
+    const scale = group.getBoundingClientRect().width / width || 1;
+    const style = getComputedStyle(group);
+    const room = group.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    return (right - left) / scale <= room + 1;
   }
 
   /** The "more" option and its menu, made once and kept while overflow is "menu". */
@@ -472,6 +519,12 @@ class GlkSegmented extends GlkFormElement {
     this._resizeObserver = new ResizeObserver(this._onResize);
     this._resizeObserver.observe(this._group);
     this._resizeObserver.observe(this);
+    // The options' own sizes (since 1.44.5): a row with full keeps its width
+    // when a font that arrives late widens its options past it, and a row
+    // that fits must stop clipping nothing then. Only the marks follow, which
+    // change no option's size.
+    this._optionObserver = new ResizeObserver(() => this._markEdges());
+    for (const button of this._buttons()) this._optionObserver.observe(button);
     this._syncIcons();
     this._applyDroplet();
     this._fit();
@@ -486,6 +539,8 @@ class GlkSegmented extends GlkFormElement {
     this._wrapper?.removeEventListener('glk-select', this._onMenuSelect);
     this._resizeObserver?.disconnect();
     this._resizeObserver = null;
+    this._optionObserver?.disconnect();
+    this._optionObserver = null;
     this._droplet?.destroy();
     this._droplet = null;
     for (const { tip } of this._tips?.values() ?? []) tip.hide();

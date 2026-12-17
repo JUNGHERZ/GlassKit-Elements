@@ -1,6 +1,6 @@
 ---
 name: glasskit-elements
-description: GlassKit Elements is a vanilla-JS Web Components library (v1.44.4) wrapping GlassKit CSS v1.44.4. It provides 56 custom elements with the `glk-` prefix, Dark/Light mode with automatic theme sync, Shadow DOM encapsulation, and form-associated custom elements. Use this reference whenever generating HTML that uses `<glk-*>` tags to ensure correct attributes, slots, events, and composition.
+description: GlassKit Elements is a vanilla-JS Web Components library (v1.44.5) wrapping GlassKit CSS v1.44.5. It provides 56 custom elements with the `glk-` prefix, Dark/Light mode with automatic theme sync, Shadow DOM encapsulation, and form-associated custom elements. Use this reference whenever generating HTML that uses `<glk-*>` tags to ensure correct attributes, slots, events, and composition.
 ---
 
 # GlassKit Elements – AI Component Reference
@@ -683,6 +683,8 @@ Inline status badge — and, with `interactive`, a filter chip.
 | `variant` | String | `primary`, `success`, `warning` (since 1.18.0), `error`; any other value gives the neutral badge |
 | `interactive` | Boolean | Renders the badge as a real `<button>`: pointer cursor, hover tint, focus ring, keyboard operable. Enables `glk-click`. |
 | `selected` | Boolean | Marks the chip that is on. Mirrored to `aria-pressed` on the button. |
+| `action` | Boolean | With `interactive`: a chip that does something — opens a record, a run, a filter's dialog — instead of being chosen. A plain button without `aria-pressed`; `selected` then only marks it (since 1.44.5). Property `action` |
+| `aria-label`, `aria-labelledby`, `aria-describedby`, `title` | String | With `interactive`, they name and describe the chip's button, as on `<glk-button>`: `aria-label` replaces its text as the name, `title` describes it (since 1.44.5) |
 | `size` | String | `sm` (default) or `md`: a chip to choose with, 36px high in the small text of a form; interactive, it takes taps on 44px (since 1.33.0). Property `size` reads `"sm"` or `"md"` |
 | `tone` | String | A colour of the page's own, for values that are no states: `tone="#7c3aed"`, any CSS colour; `tone` alone takes `--gl-badge-tone` from around it (unset: the primary). Over a `variant` the tone wins; property `tone` (since 1.42.0) |
 
@@ -721,6 +723,12 @@ Default slot: label text. Events: `glk-click` (only when `interactive`). Part: `
     for (const chip of filter.querySelectorAll('glk-badge')) chip.selected = chip === e.target;
   });
 </script>
+```
+
+**A chip that acts, a name of its own (since 1.44.5).** An interactive badge is a toggle: its button carries `aria-pressed`, `"false"` while not selected, and a screen reader announces "toggle button, not pressed". A chip that opens something — a run in a list of runs, a record — is no toggle: give it `action`, and its button is a plain button. A name or a description on the element reaches its button: `aria-label` names it instead of its text (a short label such as "#42 · nightly import" says more as "Run #42, failed"), `aria-labelledby` and `aria-describedby` take ids of the page, and `title` describes it and shows on hover. Before 1.44.5 they stayed on the element, and the button was named by its text alone.
+
+```html
+<glk-badge interactive action variant="error" title="failed" aria-label="Run #42, failed">#42 · nightly import</glk-badge>
 ```
 
 `selected` deepens the colour the badge already has: a plain chip turns primary, `<glk-badge variant="success" interactive selected>` stays green. `interactive` can be toggled at runtime — the element swaps between `<span>` and `<button>` underneath, the slotted label stays put. Without `interactive`, clicks do not emit `glk-click`, exactly like `<glk-list-item>`.
@@ -1764,6 +1772,8 @@ With `overflow="scroll"` the chosen option is centred in the row after the first
 ```
 
 The attribute is `overflow`, not `scroll`: `scroll` is a method of every element, and a framework that sets a property whenever the element has one (hybrids, Vue, React 19) would overwrite that method instead of setting the attribute.
+
+**In a flex or grid row, and while all fit (since 1.44.5, needs GlassKit 1.44.5).** With `overflow="scroll"` the element yields to its container (`min-width: 0; max-width: 100%` on the host): beside a label in a flex row on a phone it takes the room that is left and scrolls in it. Before, as a flex item it kept the width of all its options side by side, ran past its container and never scrolled; a `min-width: 0` of your own on the element can go. While every option fits, the row carries `data-fits` and clips nothing, so the shadow under the chosen option and under the drop shows in full, as without `overflow`; it scrolls again, the chosen option centred, as soon as the options stop fitting.
 
 **Droplet (since 1.27.0) — recommended.** `<glk-segmented droplet>` gives the chosen option the drop of the tab bar: it runs to a new option, stretches on the way and settles, the text it passes lights up, and a finger can drag it. A drag that ends on an option selects it like a tap — `value`, `glk-change`, the form value; disabled options are skipped; a disabled row dims the drop and cannot be dragged. With `overflow="scroll"` a swipe still scrolls the row: only the drop itself is dragged, and the row scrolls along at its edges; the centring of the chosen option keeps working, the drop rides along.
 
@@ -2934,7 +2944,7 @@ Key points:
 | `<glk-pager>` | `.page`, `.pageSize`, `.total` | `page`, `page-size`, `total` | `glk-page-change`, `glk-page-size-change` (both cancelable; since 1.44.0) | `{ page, via }`, `{ pageSize, page }` |
 | `<glk-split>` | `.layout` (read-only), `.asideOpen` | `aside-open` | `glk-split-layout` (on a change of layout), `glk-split-aside` (since 1.44.0) | `{ rail, aside, width }`, `{ open }` |
 | `<glk-chip-field>` | `.value`, `.selected`, `.options` | `value`, `options` | `glk-input`, `glk-change` (user only), `glk-chip` (cancelable; since 1.44.0) | `{ query }`, `{ value, added, removed }`, `{ value, option }` |
-| `<glk-badge>` | `.selected` | `interactive`, `selected` | `glk-click` (only when interactive) | — |
+| `<glk-badge>` | `.selected`, `.action` (since 1.44.5) | `interactive`, `selected`, `action` | `glk-click` (only when interactive) | — |
 | `<glk-toast>` | `.show()` | `visible` | `glk-action`, `glk-close`, `glk-dismiss` | `{ action, label }`, —, — |
 
 All `glk-*` events bubble and are `composed: true`, so they pierce shadow boundaries naturally — **except the state events `glk-open`, `glk-close` and `glk-closed`** of popover, menu, modal, sheet and toast (since 1.35.0): like the native `close` and `toggle` they stay at the element, so a container around it never takes them for its own. Listen on the element itself (a capture listener in the same tree still sees them).

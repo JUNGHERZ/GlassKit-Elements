@@ -1,4 +1,4 @@
-import { GlkElement } from './base.js';
+import { GlkElement, CONTROL_NAME_ATTRS, applyControlName, applyControlDescription } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 
 // warning since 1.18.0 (needs GlassKit 1.18.0). Any other value falls back to
@@ -15,12 +15,25 @@ import '@jungherz-de/glasskit/glasskit-styles.js';
 // tone="#2f7cf6" or tone="teal", sets it on the badge itself. The text is a
 // third of the tone in the theme's text colour, so any tone reads 4.5:1 in
 // both themes. Over a variant, the tone wins.
+//
+// A chip's name and description from the host (since 1.44.5, #109): an
+// interactive badge is a native <button> in the shadow root, and that is
+// what assistive technology reads. aria-label and aria-labelledby name it
+// instead of its text, aria-describedby and title describe it, as on
+// <glk-button>. Before, they stayed on the host, which has no role, and
+// the button was named by its text alone.
+//
+// action (since 1.44.5): an interactive badge is a filter chip, a toggle
+// whose aria-pressed follows selected. A chip that does something instead,
+// such as opening a record, takes action and is a plain button without
+// aria-pressed; selected then only marks it.
 const VARIANTS = ['primary', 'success', 'warning', 'error'];
+const DESCRIBED = 'aria-describedby';
 
 class GlkBadge extends GlkElement {
   static get displayInline() { return true; }
   static get observedAttributes() {
-    return ['variant', 'interactive', 'selected', 'size', 'tone'];
+    return ['variant', 'interactive', 'selected', 'size', 'tone', 'action', 'title', ...CONTROL_NAME_ATTRS, DESCRIBED];
   }
 
   render() {
@@ -39,7 +52,10 @@ class GlkBadge extends GlkElement {
     const el = this.createElement(interactive ? 'button' : 'span', this._computeClasses(), { part: 'badge' });
     if (interactive) {
       el.type = 'button';
-      el.setAttribute('aria-pressed', String(this.getBoolAttr('selected')));
+      this._applyPressed(el);
+      this._applyTitle(el);
+      applyControlName(this, el);
+      applyControlDescription(this, el);
     }
     el.appendChild(this._slot);
     this._applyTone(el);
@@ -56,6 +72,12 @@ class GlkBadge extends GlkElement {
   }
 
   setupEvents() {
+    // aria-labelledby and aria-describedby may name elements parsed after this one.
+    requestAnimationFrame(() => {
+      if (this._badge?.localName !== 'button') return;
+      applyControlName(this, this._badge);
+      applyControlDescription(this, this._badge);
+    });
     // Forward clicks as glk-click — only for chips, like glk-list-item.
     this._onClick = () => {
       if (this.getBoolAttr('interactive')) {
@@ -84,11 +106,37 @@ class GlkBadge extends GlkElement {
       case 'tone':
         this._badge.className = this._computeClasses().join(' ');
         this._applyTone(this._badge);
-        if (this._badge.tagName === 'BUTTON') {
-          this._badge.setAttribute('aria-pressed', String(this.getBoolAttr('selected')));
-        }
+        this._applyPressed(this._badge);
+        break;
+      case 'action':
+        this._applyPressed(this._badge);
+        break;
+      case 'title':
+        this._applyTitle(this._badge);
+        break;
+      case 'aria-label':
+      case 'aria-labelledby':
+        if (this._badge.localName === 'button') applyControlName(this, this._badge);
+        break;
+      case DESCRIBED:
+        if (this._badge.localName === 'button') applyControlDescription(this, this._badge);
         break;
     }
+  }
+
+  /** A chip announces itself as a toggle, pressed or not; with action it is a plain button. */
+  _applyPressed(el) {
+    if (el.localName !== 'button') return;
+    if (this.getBoolAttr('action')) el.removeAttribute('aria-pressed');
+    else el.setAttribute('aria-pressed', String(this.getBoolAttr('selected')));
+  }
+
+  /** The host's title describes the chip's button too; the host keeps it for a plain badge. */
+  _applyTitle(el) {
+    if (el.localName !== 'button') return;
+    const title = this.getAttribute('title');
+    if (title === null) el.removeAttribute('title');
+    else el.setAttribute('title', title);
   }
 
   /** A colour in tone="…" becomes --gl-badge-tone on the badge; without one it comes from around. */
@@ -135,6 +183,10 @@ class GlkBadge extends GlkElement {
 
   get selected() { return this.getBoolAttr('selected'); }
   set selected(v) { this.setBoolAttr('selected', v); }
+
+  /** An interactive badge that acts instead of being chosen: a plain button (since 1.44.5). */
+  get action() { return this.getBoolAttr('action'); }
+  set action(v) { this.setBoolAttr('action', v); }
 
   /** "sm" (the default) or "md", a chip to choose with. */
   get size() { return this.getAttribute('size') === 'md' ? 'md' : 'sm'; }

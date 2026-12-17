@@ -265,7 +265,7 @@
     <aside class="docs-sidebar">
       <div class="docs-sidebar__title">&#129482; <a href="../de/">GlassKit Elements</a></div>
       <div class="docs-sidebar__subtitle">Web Components f&uuml;r GlassKit CSS.</div>
-      <div class="docs-sidebar__version">v1.44.4 &ndash; Jungherz GmbH</div>
+      <div class="docs-sidebar__version">v1.44.5 &ndash; Jungherz GmbH</div>
 
       <div class="docs-sidebar__group">
         <div class="docs-sidebar__group-title">Grundlagen</div>
@@ -367,7 +367,7 @@
         <h1>GlassKit Elements</h1>
         <p>Vollst&auml;ndige Referenz f&uuml;r alle 47 Web Components &ndash; entwickelt von Jungherz GmbH. Vanilla JS, Shadow DOM, native Formular-Teilnahme.</p>
         <div class="docs-hero__badges">
-          <span class="docs-hero__badge">v1.44.4</span>
+          <span class="docs-hero__badge">v1.44.5</span>
           <span class="docs-hero__badge">Shadow DOM</span>
           <span class="docs-hero__badge">47 Komponenten</span>
           <span class="docs-hero__badge">Vanilla JS</span>
@@ -531,9 +531,13 @@ addEventListener(<span class="val">'afterprint'</span>, () =&gt; {
             <tr><td><code>variant</code></td><td>String</td><td><code>primary</code> | <code>success</code> | <code>warning</code> (seit 1.18.0) | <code>error</code></td></tr>
             <tr><td><code>interactive</code></td><td>Boolean</td><td>Anklickbarer Chip; aktiviert <code>glk-click</code></td></tr>
             <tr><td><code>selected</code></td><td>Boolean</td><td>Der aktive Chip &mdash; vertieft die eigene Farbe des Badges, setzt <code>aria-pressed</code></td></tr>
+            <tr><td><code>action</code></td><td>Boolean</td><td>Mit <code>interactive</code>: ein Chip, der etwas tut, statt gewählt zu werden, ein einfacher Button ohne <code>aria-pressed</code>; Property <code>action</code> (seit 1.44.5)</td></tr>
+            <tr><td><code>aria-label</code>, <code>aria-labelledby</code>, <code>aria-describedby</code>, <code>title</code></td><td>String</td><td>Mit <code>interactive</code> benennen und beschreiben sie den Button des Chips, wie bei <code>glk-button</code> (seit 1.44.5)</td></tr>
             <tr><td><code>size</code></td><td>String</td><td><code>sm</code> (Standard) | <code>md</code>: ein Chip zum Auswählen, 36&nbsp;px hoch; Property <code>size</code> (seit 1.33.0)</td></tr>
             <tr><td><code>tone</code></td><td>String</td><td>Eine eigene Farbe der Seite, für Werte, die keine Zustände sind: <code>tone="#7c3aed"</code>, jede CSS-Farbe; <code>tone</code> allein nimmt <code>--gl-badge-tone</code> vom Element drumherum. Gegenüber einer <code>variant</code> gewinnt der Ton; Property <code>tone</code> (seit 1.42.0)</td></tr>
           </table>
+          <p id="glk-badge-action"><strong>Ein Chip, der handelt, ein eigener Name (seit 1.44.5).</strong> Ein interaktives Badge ist ein Umschalter: Sein Button trägt <code>aria-pressed</code>, und ein Screenreader sagt einen Umschalt-Button an, gedrückt oder nicht. Ein Chip, der etwas öffnet &mdash; einen Lauf in einer Liste von Läufen, einen Datensatz &mdash;, bekommt <code>action</code> und ist ein einfacher Button. Ein Name oder eine Beschreibung am Element erreicht seinen Button: <code>aria-label</code> benennt ihn statt seines Textes, <code>aria-labelledby</code> und <code>aria-describedby</code> nehmen ids der Seite, und <code>title</code> beschreibt ihn. Vorher blieben sie am Element, und der Button hieß nur nach seinem Text.</p>
+          <div class="docs-code"><span class="tag">&lt;glk-badge</span> <span class="attr">interactive action variant</span>=<span class="val">"error"</span> <span class="attr">title</span>=<span class="val">"fehlgeschlagen"</span> <span class="attr">aria-label</span>=<span class="val">"Lauf #42, fehlgeschlagen"</span><span class="tag">&gt;</span>#42 · nächtlicher Import<span class="tag">&lt;/glk-badge&gt;</span></div>
           <p id="glk-badge-tone"><strong>Ein eigener Ton der Seite (seit 1.42.0).</strong> <code>variant</code> benennt Zustände. Die Werte einer Auswahl &mdash; eine Schicht früh, spät oder nachts, die Art eines Datensatzes, ein Team &mdash; nehmen <code>tone</code>: GlassKits <code>.glass-badge--tone</code> aus 1.42.0, eine Tönung der Farbe, ein kräftigerer Rand und als Schrift ein Drittel davon in der Textfarbe des Themes, sodass jeder Ton in beiden Themes 4,5:1 erreicht, gewählt oder nicht. Eine Farbe als Wert setzt <code>--gl-badge-tone</code> am Badge; ohne sie nimmt der Badge das Token vom Element drumherum, einer Zelle oder einer Spalte, sodass eine Regel sie alle färbt. <code>selected</code> behält seine Bedeutung, der aktive Chip.</p>
           <div class="docs-preview" style="display:flex;gap:8px;flex-wrap:wrap;">
             <glk-badge tone="#2f7cf6">Früh</glk-badge>
@@ -1270,6 +1274,7 @@ glk-segmented::part(badge) { letter-spacing: 0.02em; }</div>
           <div class="docs-preview"><div style="max-width:360px"><glk-segmented label="Ansichten" overflow="menu" more-label="{count} weitere" value="all" options='[{"value":"all","label":"Alle"},{"value":"open","label":"Offen"},{"value":"week","label":"Diese Woche"},{"value":"mine","label":"Meine"},{"value":"late","label":"Überfällig","badge":3},{"value":"none","label":"Ohne Zuständige"},{"value":"arch","label":"Archiviert"}]'></glk-segmented></div></div>
           <div class="docs-code">&lt;glk-segmented label="Ansichten" overflow="menu" more-label="{count} weitere" value="all" options='[…]'&gt;<span class="tag">&lt;/glk-segmented</span><span class="tag">&gt;</span></div>
           <p>Eine Zeile, die scrollt, zeigt, wo weitere Optionen warten (seit 1.43.0): Solange sie zu ihrem Anfang oder ihrem Ende scrollen kann, trägt sie <code>data-more-start</code> oder <code>data-more-end</code>, und GlassKit blendet sie dort über <code>--gl-segmented-fade</code> aus, auch von rechts nach links.</p>
+          <p>In einer Flex- oder Grid-Zeile (seit 1.44.5, GlassKit 1.44.5) weicht <code>overflow="scroll"</code> seinem Container und scrollt im Platz, der bleibt, neben einer Beschriftung auf dem Handy; vorher behielt das Element die Breite aller Optionen nebeneinander, lief über seinen Container hinaus und scrollte nie. Solange jede Option hineinpasst, trägt die Zeile <code>data-fits</code> und schneidet nichts ab, so zeigt sich der Schatten unter der gewählten Option und unter dem Tropfen ganz, wie ohne <code>overflow</code>.</p>
           <p id="glk-segmented-inherited"><code>inherited</code> (seit 1.43.0) zeigt den Wert, der aus einer allgemeinen Regel gilt, nicht einen hier gesetzten: ein gestrichelter Rahmen und die Option umrandet statt gefüllt, GlassKits <code>.glass-segmented--inherited</code>; die Gruppe wird als &bdquo;inherited&ldquo; beschrieben (<code>inherited-label</code>). Eine Wahl sendet wie bisher <code>glk-change</code>; die Seite nimmt <code>inherited</code> weg, wenn sie den Wert setzt. <strong>Properties</strong> seit 1.43.0: <code>moreLabel</code>, <code>moreBadge</code>, <code>inherited</code>, <code>inheritedLabel</code>.</p>
           <div class="docs-preview"><glk-segmented label="Sehen" inherited inherited-label="geerbt" value="short" options='[{"value":"no","label":"Nein"},{"value":"short","label":"Kurz"},{"value":"all","label":"Alles"}]'></glk-segmented></div>
         </div>

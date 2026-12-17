@@ -5,7 +5,7 @@
   <a href="#"><img src="https://img.shields.io/badge/vanilla_JS-no_dependencies-44cc11?style=flat-square" alt="Vanilla JS"></a>
   <a href="#"><img src="https://img.shields.io/badge/components-56-7ec8e3?style=flat-square" alt="56 Components"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.44.4-lightgrey?style=flat-square" alt="Changelog"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.44.5-lightgrey?style=flat-square" alt="Changelog"></a>
   <a href="https://www.npmjs.com/package/@jungherz-de/glasskit-elements"><img src="https://img.shields.io/badge/npm-%40jungherz--de%2Fglasskit--elements-cb3837?style=flat-square&logo=npm" alt="npm"></a>
 </p>
 
@@ -143,7 +143,7 @@ The per-component files leave `@jungherz-de/glasskit/glasskit-styles.js` as an e
 | Component | Description | Key Attributes |
 |---|---|---|
 | `<glk-card>` | Glass-effect content card; since 1.42.0 the controls on it take the values of a dialog, and a card on glass deeper ones | `glow`, `fill`, `nested` (since 1.42.0: glass of another kind around it) |
-| `<glk-badge>` | Inline status badge, or a filter chip with `interactive`; a 36px chip to choose with in a form with `size="md"` | `variant` (primary, success, warning, error), `interactive`, `selected`, `size` (sm, md), `tone` (since 1.42.0: a colour of the page's own, or `--gl-badge-tone` from around it) |
+| `<glk-badge>` | Inline status badge, or a filter chip with `interactive`; a 36px chip to choose with in a form with `size="md"`; `aria-label`, `aria-labelledby`, `aria-describedby` and `title` name and describe its button (since 1.44.5) | `variant` (primary, success, warning, error), `interactive`, `selected`, `action` (since 1.44.5: a plain button, no toggle), `size` (sm, md), `tone` (since 1.42.0: a colour of the page's own, or `--gl-badge-tone` from around it) |
 | `<glk-avatar>` | Circular avatar; in a list row's leading box it takes the box's size, 40px with `leading-lg` (since 1.37.0) | `size` (sm, lg), `src` |
 | `<glk-title>` | Styled heading | — |
 | `<glk-divider>` | Horizontal divider | — |

@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.44.5] – 2026-12-17
+
+Versions stay aligned with GlassKit at 1.44.5, which this release is built against (peer dependency `>=1.44.5`).
+
+### Fixed
+
+- **`<glk-segmented overflow="scroll">` scrolls in a flex or grid row.** The element kept a flex item's automatic minimum width, the width of all its options side by side: beside a label in a row 360 px wide, seven options made it 604 px wide, and it ran past its container and never scrolled. With `overflow="scroll"` the element is `min-width: 0; max-width: 100%` now, as the issue suggested: it takes the room that is left and scrolls in it, fades its edges and centres the chosen option. ([#108](https://github.com/JUNGHERZ/GlassKit-Elements/issues/108))
+- **A row with `overflow="scroll"` that fits shows the shadow under its chosen option (GlassKit 1.44.5).** While every option fits, the row carries `data-fits`, measured by the options' own boxes, and GlassKit lets it clip nothing: the shadow under the chosen option and under the drop no longer ends at the row's lower edge. When the options stop fitting, the attribute goes, and the row scrolls again with the chosen option centred. ([GlassKit #39](https://github.com/JUNGHERZ/GlassKit/issues/39))
+- **An interactive `<glk-badge>` takes its name and its description from the element.** Its button is a native `<button>` in the shadow root, and `aria-label` and `title` on the element never reached it: assistive technology read the chip by its text alone. `aria-label`, `aria-labelledby`, `aria-describedby` and `title` on the element name and describe the button now, as on `<glk-button>`; they follow changes, and an id parsed after the badge is found a frame later. ([#109](https://github.com/JUNGHERZ/GlassKit-Elements/issues/109))
+
+### Added
+
+- **`action` on `<glk-badge>`:** an interactive badge that does something — opens a run, a record — instead of being chosen. Its button is a plain button without `aria-pressed`; `selected` only marks it then. Property `action`. Without it an interactive badge stays a toggle as before, and a filter chip that is not selected is still announced as not pressed. The issue suggested the opposite, `aria-pressed` only with `selected` or with a `toggle` attribute; either would have turned the filter chips of existing pages into plain buttons. ([#109](https://github.com/JUNGHERZ/GlassKit-Elements/issues/109))
+
+### Compatibility
+
+- **A `min-width: 0` of your own on `<glk-segmented overflow="scroll">`,** the workaround of #108, can go.
+- **`aria-label` and `title` on an interactive badge reach its button.** A page that set them on a chip for another reason now has them read on the chip; hidden text inside a badge to name it, the workaround of #109, can go.
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151:
+- **The issue's case (#108):** in a flex row 360 px wide, beside a label, seven options: the element was 604 px wide and did not move when scrolled; now 319 px, it scrolls, fades at both edges and shows the chosen option in the middle. The same in a grid column of `1fr`.
+- **The issue's case (#109):** the issue's badge, with `aria-label="Run #42, failed"` and `title="failed"`: Chromium's accessibility tree read its button by the text, pressed false, without a description; now "Run #42, failed", described "failed". With `action` the button has no pressed state. `aria-labelledby` and `aria-describedby` reach the button by element reflection in each engine, from an id parsed after the badge too, and `<glk-tooltip as-label>` still names it. Filter chips keep `aria-pressed`, `true` and `false`.
+- **The row that fits (GlassKit #39):** three options in a row 600 px wide, with and without `droplet`, `full`, right to left and inside `transform: scale(.5)`: `data-fits`, and nothing clipped. Too narrow, the edges, the scroll positions and the chosen option in view match 1.44.4 at every width from 150 to 900 px; `overflow="menu"` is untouched.
+- **Unchanged:** on the docs, the showcase and the landing pages in both languages, at 1440×900 and at 390×844, every one of the 31,469 elements (31,561 on the phone) keeps its box in each engine.
+
+---
+
 ## [1.44.4] – 2026-12-14
 
 Versions stay aligned with GlassKit at 1.44.4, which this release is built against (peer dependency `>=1.44.4`).
@@ -1934,6 +1961,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.44.5]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.5
 [1.44.4]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.4
 [1.44.3]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.3
 [1.44.2]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.2

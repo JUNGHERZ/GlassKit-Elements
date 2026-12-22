@@ -81,7 +81,7 @@ import { GlkButton } from '@jungherz-de/glasskit-elements/components/glk-button.
 import { setWords } from '@jungherz-de/glasskit-elements/words.js';
 ```
 
-Every element has its own entry at `components/glk-{name}.js`; they import `./base.js` and leave `@jungherz-de/glasskit/glasskit-styles.js` external (bundler or import map resolves it). Importing one pulls that file plus `base.js` and `words.js` (~44 KB, shared by all of them) and GlassKit's `glasskit-styles.js` (~229 KB, resolved once by your project) rather than the 588 KB full bundle; several imports share both. Since 1.32.0 the elements with panels in the top layer and the sortable ones also share a module of their own in `components/shared/` (the placement of panels, drag and drop), which their files import. Each module registers its custom element as a side effect, so a bare `import '…'` is enough.
+Every element has its own entry at `components/glk-{name}.js`; they import `./base.js` and leave `@jungherz-de/glasskit/glasskit-styles.js` external (bundler or import map resolves it). Importing one pulls that file plus `base.js` and `words.js` (~44 KB, shared by all of them) and GlassKit's `glasskit-styles.js` (~239 KB, resolved once by your project) rather than the 600 KB full bundle; several imports share both. Since 1.32.0 the elements with panels in the top layer and the sortable ones also share a module of their own in `components/shared/` (the placement of panels, drag and drop), which their files import. Each module registers its custom element as a side effect, so a bare `import '…'` is enough.
 
 ### CDN
 

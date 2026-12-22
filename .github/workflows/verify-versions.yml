@@ -18,9 +18,9 @@
 #           Badge geht nicht mehr live. Das Artefakt ist der Repo-Stand
 #           (dist/ ist eingecheckt), ohne Jekyll dazwischen.
 #
-# Lokal:    npm run check:versions
+# Lokal:    npm run check:versions && npm run check:glass
 #
-# Das Skript nutzt nur Node-Bordmittel, daher kein npm install nötig.
+# Die Skripte nutzen nur Node-Bordmittel, daher kein npm install nötig.
 # ============================================================
 
 name: Verify Versions
@@ -55,6 +55,15 @@ jobs:
 
       - name: The package carries every file it points to
         run: npm run check:package
+
+      # GlassKit ist Glas: Was unter Menü, Popover, Toast, Tooltip und Tab-Bar
+      # liegt, muss durchscheinen, und was darauf steht, muss lesbar sein.
+      # Rechnet beides aus den eingecheckten Bundles nach (dasselbe Skript wie
+      # in GlassKit).
+      - name: The glass shows, and what stands on it reads
+        run: |
+          npm run check:glass
+          node check-glass.mjs dist/glasskit-elements.min.js
 
       # ---- Pages-Artefakt (nur Push auf main, nicht für PRs) ----
       - name: Assemble the site

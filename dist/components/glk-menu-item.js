@@ -30,20 +30,25 @@ const TYPES = ['checkbox', 'radio'];
 const sheet = new CSSStyleSheet();
 sheet.replaceSync(`
   :host { outline: none; }
-  :host(:focus) .glass-menu__item { background: var(--gl-surface-2); }
+  /* The focus is on the element, not on the row, so GlassKit's own rule for a
+     focused row does not see it: the same look, darker with a light edge on a
+     menu's glass (since 1.46.0), where a lighter row took its text to 3.9:1. */
+  :host(:focus) .glass-menu__item { background: var(--gl-float-hover, var(--gl-surface-2)); box-shadow: var(--gl-float-hover-rim, none); }
+  :host(:focus) .glass-menu__item--danger { background: linear-gradient(var(--gl-float-hover, var(--gl-surface-2)) 0 0), var(--gl-float-well, none); }
   :host(:focus-visible) .glass-menu__item { box-shadow: inset 0 0 0 2px var(--gl-border-focus); }
   /* In forced colors the browser drops the ring (since 1.40.0). */
   @media (forced-colors: active) {
     :host(:focus-visible) .glass-menu__item { outline: 2px solid; outline-offset: -2px; }
   }
   /* A folded level of <glk-breadcrumbs> as the target of a drag (since
-     1.34.0), lit as its crumb would be. */
+     1.34.0), lit as its crumb would be. On the glass the tint stands in a
+     well, or the text on it falls below 4.5:1 (since 1.46.0). */
   :host(.is-drop-target) .glass-menu__item {
     color: var(--gl-color-text);
-    background: color-mix(in srgb, var(--gl-color-primary) 18%, transparent);
+    background: linear-gradient(color-mix(in srgb, var(--gl-color-primary) 18%, transparent) 0 0), var(--gl-float-well, none);
     box-shadow: inset 0 0 0 1.5px var(--gl-color-primary);
   }
-  :host(.is-drop-refused) .glass-menu__item { background: var(--gl-color-error-surface); box-shadow: inset 0 0 0 1.5px var(--gl-color-error-border); }
+  :host(.is-drop-refused) .glass-menu__item { background: linear-gradient(var(--gl-color-error-surface) 0 0), var(--gl-float-well, none); box-shadow: inset 0 0 0 1.5px var(--gl-color-error-border); }
 `);
 
 class GlkMenuItem extends GlkElement {

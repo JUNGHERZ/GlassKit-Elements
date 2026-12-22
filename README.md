@@ -5,7 +5,7 @@
   <a href="#"><img src="https://img.shields.io/badge/vanilla_JS-no_dependencies-44cc11?style=flat-square" alt="Vanilla JS"></a>
   <a href="#"><img src="https://img.shields.io/badge/components-56-7ec8e3?style=flat-square" alt="56 Components"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.45.2-lightgrey?style=flat-square" alt="Changelog"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.46.0-lightgrey?style=flat-square" alt="Changelog"></a>
   <a href="https://www.npmjs.com/package/@jungherz-de/glasskit-elements"><img src="https://img.shields.io/badge/npm-%40jungherz--de%2Fglasskit--elements-cb3837?style=flat-square&logo=npm" alt="npm"></a>
 </p>
 
@@ -70,7 +70,7 @@ It is the **app layer** of the GlassKit family — three layers, one design lang
 
 ```html
 <!-- 1. GlassKit CSS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.45/glasskit.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.46/glasskit.min.css">
 
 <!-- 2. GlassKit Elements -->
 <script src="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"></script>
@@ -111,7 +111,7 @@ The per-component files leave `@jungherz-de/glasskit/glasskit-styles.js` as an e
 <!DOCTYPE html>
 <html data-theme="dark">
 <head>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.45/glasskit.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.46/glasskit.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"></script>
 </head>
 <body>
@@ -331,7 +331,7 @@ Since 1.29.0 a segmented option also takes a count, `badge`, shown as a pill aft
   options='[{"value":"invoices","label":"Invoices","badge":2},{"value":"tickets","label":"Tickets","tone":"warning","badge":1,"badgeLabel":"1 open"}]'></glk-segmented>
 ```
 
-> **Requires GlassKit CSS >= 1.28.0** (1.29.0 for the counts, 1.31.0 for `badgeTone`). The icon colours come from GlassKit's icon boxes; its new tokens reach the elements by inheritance: `--gl-tab-bar-color`, `--gl-tab-bar-hover-color`, `--gl-tab-bar-label-size`, `--gl-tab-bar-z-index` for the tab bar, `--gl-segmented-active-bg`, `-shadow` and `-color` for the chosen option and its drop. GlassKit 1.45.0 adds `--gl-tab-bar-ground`, what the bar's glass lies on.
+> **Requires GlassKit CSS >= 1.28.0** (1.29.0 for the counts, 1.31.0 for `badgeTone`). The icon colours come from GlassKit's icon boxes; its new tokens reach the elements by inheritance: `--gl-tab-bar-color`, `--gl-tab-bar-hover-color`, `--gl-tab-bar-label-size`, `--gl-tab-bar-z-index` for the tab bar, `--gl-segmented-active-bg`, `-shadow` and `-color` for the chosen option and its drop. `--gl-tab-bar-ground` puts a ground of your own under the bar's glass; unset there is none (GlassKit 1.46.0).
 
 ### One navigation, every edge
 
@@ -493,7 +493,9 @@ inherits them — no JavaScript, no per-element setup:
 
 **Focus marks (GlassKit 1.40.0).** Every element shows where the keyboard is, in one solid colour, `--gl-focus-ring`; GlassKit's orange reads 3:1 or more on the page and on glass. `<glk-button>`, `<glk-pill>` and the actions of `<glk-modal>` draw it as an outline: they had no mark at all, and a rule of the page could not reach them in their shadow roots. The other elements take the ring, 2px wide and no longer a tint. The colour follows the brand; one of your own goes into the token, solid. A darker brand can fall short on the brightest glass, a glow card in the middle of the page in dark mode, so measure it there. A project that set `--gl-border-focus` or `--gl-shadow-focus` itself keeps its own ring until it drops them. In forced colors, where the browser drops `box-shadow`, every element shows an outline in the text colour.
 
-**Controls on glass (GlassKit 1.42.0).** Each pane of glass adds white over what lies below it, and in dark mode the controls on a card on a card fell to 2.0 to 2.7:1. A `<glk-card>` now gives the controls on it the values a modal and a sheet give theirs: the segmented track, the tertiary button and the neutral badge lie in a well, the tinted badges on a scrim. Glass on glass takes deeper ones. A card finds the glass around it itself, through slots and shadow roots, and `nested` marks a pane of another kind. The labels of segmented options that are not chosen and of tertiary buttons take `--gl-color-control-text`. Light mode keeps its controls; only the scrims under the tinted badges change. A `<glk-toast>` lies on a ground of its own, `--gl-toast-ground`, so its text reads over a light picture too; since GlassKit 1.45.0 so does everything that floats, the tab bar, `<glk-popover>`, `<glk-menu>` and a modeless `<glk-sheet>` (`--gl-float-ground`), a tab bar's labels over a white document in the dark theme for one, which read 1.0:1 before. Since GlassKit 1.42.1 the other glass does the same: the controls in a `<glk-list>` and on its tiles, in a `<glk-accordion-item>`, a `<glk-popover>`, a `<glk-menu>`, in the rows of a `<glk-table>` as cards and among the actions of a `<glk-textarea>` take a card's values, and the deeper ones on other glass, through slots and shadow roots, without an attribute.
+**Controls on glass (GlassKit 1.42.0).** Each pane of glass adds white over what lies below it, and in dark mode the controls on a card on a card fell to 2.0 to 2.7:1. A `<glk-card>` now gives the controls on it the values a modal and a sheet give theirs: the segmented track, the tertiary button and the neutral badge lie in a well, the tinted badges on a scrim. Glass on glass takes deeper ones. A card finds the glass around it itself, through slots and shadow roots, and `nested` marks a pane of another kind. The labels of segmented options that are not chosen and of tertiary buttons take `--gl-color-control-text`. Light mode keeps its controls; only the scrims under the tinted badges change. Since GlassKit 1.42.1 the other glass does the same: the controls in a `<glk-list>` and on its tiles, in a `<glk-accordion-item>`, a `<glk-popover>`, a `<glk-menu>`, in the rows of a `<glk-table>` as cards and among the actions of a `<glk-textarea>` take a card's values, and the deeper ones on other glass, through slots and shadow roots, without an attribute.
+
+**Glass over any content (GlassKit 1.46.0).** A tab bar, a menu and a toast always have the page's content under them, a white document or a dark photo. GlassKit is glass, so that content shines through `<glk-tab-bar>` and `<glk-tab-accessory>`, `<glk-menu>`, `<glk-popover>`, `<glk-toast>`, `<glk-tooltip>`, a `modeless` `<glk-sheet>` and the row a drag carries, blurred and in its own colours, and what stands on them reads because the glass dims what lies under it, never because something covers it up. `--gl-float-dim` is that dimming, three filters behind the blur, as in Apple's Liquid Glass: over a white document, a black page and strong colours, text reads 4.5:1 or more and icons 3:1 or more in both themes, and in the dark theme 62 % of the page's colour come through. Text and icons in your accent, the active tab first of all, keep that colour; GlassKit's own orange reads 1.8 to 2.6:1 in the light theme. `--gl-float-ground` puts a ground of your own under the glass, on the page or on one element, `--gl-tab-bar-ground` under the bar alone. The glass has to see the page: an opacity below 1, a filter, a mask or a `backdrop-filter` on something around a tab bar or a modeless sheet cuts it off. Menus, popovers, toasts and tooltips open in the top layer and see it from anywhere.
 
 **What is chosen (GlassKit 1.45.0).** In the dark theme the selected `<glk-list-item>` and `<glk-tree-item>`, the active row of a sidebar and the drop of a tab bar lie on smoked glass, where raised glass was the brightest spot of the page: the accent label on the drop reads 4.5:1 or more instead of 1.9:1, a chosen row's second line above 7:1. `--gl-selected-bg` and `--gl-selected-shadow` set the look, `--gl-color-text-muted-on-glass` the muted text of rows on glass. The light theme is unchanged.
 
@@ -603,6 +605,8 @@ One refinement does not fall back quietly: GlassKit's `--gl-label-hidden` (since
 ## 🤝 Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request.
+
+**The glass has to show.** What lies under a surface that floats shines through it, blurred and in its own colours, and the text on it reads because the glass dims what is there, never because something covers it up. So an element puts no opaque background under or into a menu, a popover, a toast, a tooltip, a tab bar or a modeless sheet, and fades the panel itself instead of a wrapper around it. `npm run check:glass` measures both halves on the bundle and fails when either slips.
 
 1. Fork the repository
 2. Create your feature branch (`git checkout -b feature/new-component`)

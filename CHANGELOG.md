@@ -7,6 +7,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.46.0] – 2026-12-22
+
+Versions are aligned with GlassKit again at 1.46.0, which this release is built against (peer dependency `>=1.46.0`).
+
+### Changed
+
+- **The glass shows again (GlassKit 1.46.0).** GlassKit is called GlassKit because it is glass: what lies under a tab bar, a menu or a toast shines through, blurred and in its own colours. 1.45.0 had laid a ground of 92 % under everything that floats, so that its text reads over any content. It read, and of the page's colour 7 % were left at best: a `<glk-menu>` over a colourful page was a flat dark pane. The glass dims what lies under it instead, as Apple's Liquid Glass does. In the dark theme 62 % of the page's colour come through now, in the light one 36 %, and text still reads 4.5:1 or more over a white document, a black page, strong colours and photos.
+- **All that floats is the same glass:** `<glk-tab-bar>` and `<glk-tab-accessory>`, `<glk-menu>`, `<glk-popover>`, `<glk-toast>`, a `modeless` `<glk-sheet>` and the row a drag carries; `<glk-tooltip>`, the list of a day in `<glk-month>` and the suggestions of `<glk-chip-field>`, which had grounds of their own, are too. A sidebar and a rail that do not float stand beside the content and keep the clear glass. Muted text, icons, "Delete" in a menu and the icon of a toast take tones for this glass by themselves.
+- **The focused item of a `<glk-menu>` is darker with a light edge,** as the one under the pointer, in the light theme on a grey tint. The element lit it in a lighter surface, which this glass does not carry: its text would read 3.9:1. A level that a drag is over stands on a darker row for the same reason.
+- **The floating bar stands where Apple's does (GlassKit 1.46.0).** On an iPhone `<glk-tab-dock>` is 21px above the edge in portrait and 20px in landscape, as the bars of iOS 26 are, where it was 30 and 26px. `--gl-tab-bar-floating-sink` is 29px and 16px unset. Without a safe area nothing changes: 16px.
+
+### Added
+
+- **`npm run check:glass`,** the rule as a check, the same script as in GlassKit: it works out from the bundle how text and icons read on the glass and how much of the page's colour comes through. It fails when either slips, when a part that floats gets a ground of its own, and when a row of a menu is lit in a surface the glass does not carry. It runs before every deploy and every release. `CLAUDE.md` holds the rule in words.
+- **Tokens of GlassKit 1.46.0 that reach the elements by inheritance:** `--gl-float-dim` and `-dim-deep`, what the glass does to the page behind it, `--gl-tab-bar-selected-bg`, the disc below the active tab of a floating bar, and `--gl-tab-bar-spotlight-strength`. `--gl-float-ground` and `--gl-tab-bar-ground` stay, for a ground of your own; unset there is none.
+
+### Compatibility
+
+- **What floats looks different,** in both themes. `:root { --gl-float-ground: color-mix(in srgb, var(--gl-color-bg-dark) 92%, transparent); }` brings the ground of 1.45 back, a smaller share gives a denser glass.
+- **What can go:** a `--gl-float-ground` or `--gl-tab-bar-ground` that was there because 1.45 had turned the glass into a pane, `transparent` first of all, and a background of your own in `::part(menu)`, `::part(popover)` or `::part(toast)`: an opaque one covers the glass. A `--gl-tab-bar-floating-sink` that only moved the bar down can go too; one that stays keeps its value.
+- **Look at a surface of your own behind the active tab.** A light capsule (`--gl-tab-bar-active-bg` as a tint of the text colour) reads less on this glass: `var(--gl-tab-bar-selected-bg)` is the one that carries an accent label.
+- **Nothing around a tab bar or a modeless sheet may cut them off from the page.** An opacity below 1, a `filter`, a `mask`, a `clip-path`, a `mix-blend-mode` or a `backdrop-filter` on something around them does, and then the glass has nothing to dim, where there was a ground to read on in 1.45. Menus, popovers, toasts and tooltips open in the top layer and see the page from anywhere.
+- **Text in your accent keeps your accent.** GlassKit's own orange reads 1.9 to 2.6:1 in the light theme, over a black page a little less in a popover and in the bar at the window's edge than on the ground of 1.45. `--gl-color-primary-text: var(--gl-color-primary-on-surface)` reads.
+- **`data-surface="solid"` and `"tint"` and reduced transparency** keep their opaque panes. GlassKit's changelog has the details.
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151:
+- **The rows of a `<glk-menu>`,** their text against the pixels beside it, in Chromium over white, black, grey, five strong colours and GlassKit's own background; the lowest of each, 1.45.2 and 1.46.0:
+
+  | Row | Dark theme | Light theme |
+  |---|---|---|
+  | At rest, shortcut | 4.5 → 4.8 | 5.0 → 5.6 |
+  | Focused, label | 6.2 → 6.3 | 14.2 → 7.9 |
+  | Focused, shortcut | 3.7 → 6.0 | 5.1 → 5.1 |
+  | "Delete" | 4.1 → 5.0 | 5.7 → 5.3 |
+  | "Delete", focused or under the pointer | 3.1 → 6.2 | 6.0 → 4.5 |
+  | Under a drag, second text | 3.7 → 5.8 | 4.6 → 6.0 |
+
+  The tables for everything else that floats are in GlassKit 1.46.0's changelog.
+- **The page shows through in any place:** a menu on the page and in a `<glk-card>`, a popover and a toast in a wrapper with an opacity of its own, a modeless sheet, over a red, a blue and a white page, in both themes.
+- **Behaviour is unchanged:** the elements' own checks for structure, focus, menus, breadcrumbs and markup put in by `innerHTML` pass in each engine.
+- **Unchanged:** on the docs, the showcase and the landing pages in both languages, at 1440×900 and at 390×844, every one of the 34,588 elements (34,680 on the phone) keeps its box in each engine.
+
+---
+
 ## [1.45.2] – 2026-12-22
 
 GlassKit is unchanged; the peer dependency stays `>=1.45.1`.
@@ -2061,6 +2105,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.46.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.46.0
 [1.45.2]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.45.2
 [1.45.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.45.1
 [1.45.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.45.0

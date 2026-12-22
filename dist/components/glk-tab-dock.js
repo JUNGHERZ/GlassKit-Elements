@@ -13,8 +13,10 @@ import './words.js';
 // clear of the safe areas at the sides, and the bar reaches part of the way
 // into a bottom safe area (since 1.44.2, GlassKit 1.44.2): on an iPhone it
 // stood 50px above the edge, and a bar wider than the room left by the
-// edges ran out on the right only. static puts the dock in the flow, as
-// wide as its place, without the room kept from the window's edges.
+// edges ran out on the right only. It rests on top of one that holds
+// buttons, the three of Android (GlassKit 1.46.1). static puts the dock in
+// the flow, as wide as its place, without the room kept from the window's
+// edges.
 
 const DOCKS = ['start', 'end'];
 

@@ -5,7 +5,7 @@
   <a href="#"><img src="https://img.shields.io/badge/vanilla_JS-no_dependencies-44cc11?style=flat-square" alt="Vanilla JS"></a>
   <a href="#"><img src="https://img.shields.io/badge/components-56-7ec8e3?style=flat-square" alt="56 Components"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.46.0-lightgrey?style=flat-square" alt="Changelog"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.46.1-lightgrey?style=flat-square" alt="Changelog"></a>
   <a href="https://www.npmjs.com/package/@jungherz-de/glasskit-elements"><img src="https://img.shields.io/badge/npm-%40jungherz--de%2Fglasskit--elements-cb3837?style=flat-square&logo=npm" alt="npm"></a>
 </p>
 
@@ -52,7 +52,7 @@ It is the **app layer** of the GlassKit family — three layers, one design lang
 |---|---|
 | 🔌 **Shadow DOM** | Style encapsulation via `adoptedStyleSheets` — no CSS leaking |
 | 🧩 **56 Components** | Buttons, cards, toggles, modals, accordions, lists, popovers, tab bars (incl. floating + accessory), tooltips, menus, trees, breadcrumbs, tables, and more |
-| 🪶 **Lightweight** | 600 KB minified / 120 KB gzipped (IIFE bundle, GlassKit's component rules included), no external dependencies |
+| 🪶 **Lightweight** | 602 KB minified / 121 KB gzipped (IIFE bundle, GlassKit's component rules included), no external dependencies |
 | 📦 **Three bundle formats** | IIFE for `<script>`, minified IIFE for production, ESM for bundlers & tree-shaking |
 | 🎛️ **Form Participation** | Input, toggle, checkbox, radio, select — all work natively with `<form>` via `ElementInternals`: value, reset and, since 1.20.0, validity; `<glk-button type="submit">` submits, and so does Enter in a field (since 1.45.0) |
 | 🌗 **Theme Sync** | Automatic dark/light mode sync via `data-theme` on `<html>`, compact controls via `data-density`, opaque surfaces via `data-surface`, and by themselves for a reader who asked the system for less transparency (since 1.45.0) |
@@ -134,7 +134,7 @@ The per-component files leave `@jungherz-de/glasskit/glasskit-styles.js` as an e
 | `<glk-pill>` | Circular icon button (46×46px, 40px in the compact density; `--gl-pill-size` since 1.42.0); part `button` (since 1.42.0) | `label`, `disabled` |
 | `<glk-tab-bar>` | Tab bar navigation: at the bottom, at the top, as a sidebar or an icon rail — with its labels under the icons since 1.33.0 —, docked at a side; slots `leading` and `trailing` for a mark, the accessory and the account | `static`, `floating`, `droplet`, `orientation`, `rail` (or `rail="labels"`), `dock`, `placement`, `label` |
 | `<glk-tab-item>` | Tab bar item; any icon in `slot="icon"`, a cancelable `glk-tab-select`, a link with `href`, `aria-current` on the open view; a dot without a count (since 1.38.0) | `label`, `active`, `badge`, `badge-label`, `badge-dot`, `href` |
-| `<glk-tab-dock>` | Wrapper for floating tab bar + optional accessory, upright at a side with `orientation="vertical"`; as wide as the window, the bar centred and close to the edge over a safe area (since 1.44.2) | `accessory-left`, `orientation`, `dock`, `static` |
+| `<glk-tab-dock>` | Wrapper for floating tab bar + optional accessory, upright at a side with `orientation="vertical"`; as wide as the window, the bar centred and close to the edge over a safe area (since 1.44.2), on top of one that holds buttons (since 1.46.1) | `accessory-left`, `orientation`, `dock`, `static` |
 | `<glk-tab-accessory>` | Standalone glass capsule (search, compose…), its label under it with `show-label` | `label`, `variant` (accent, success, error), `disabled`, `show-label` |
 | `<glk-steps>` | Progress through a short flow; a state per step since 1.35.0 | `steps` (labels, or JSON with `state`), `current`, `label`, `done-label` |
 | `<glk-date-strip>` | Scrolling row of day chips with tone dots; arrow keys, chosen chip centred | `start`, `days`, `value`, `today`, `marks`, `locale`, `label` |
@@ -408,7 +408,7 @@ Since 1.32.0, ten elements for the screens behind an app — a back office, an e
 - `<glk-tooltip>` names or describes a control, on hover, keyboard focus and a long press; `<glk-menu>` is a menu button with menu roles, arrows, typeahead and Escape back to the button, since 1.42.0 also in columns (`columns`), with icons on tinted tiles (`tile`).
 - `<glk-tree>` is the WAI-ARIA tree view, with children that load once when their item opens — `load-error` shows a failure and opening again retries; `<glk-breadcrumbs>` folds the middle levels into a "…" menu where the path does not fit.
 - `<glk-table>` wraps a native table in the page — sortable headers, a sticky header, row actions, an empty state, cards below a width, and since 1.42.0 a fixed first column (`sticky-first`) and rows to choose (`selectable`, the keys in `selected`, `glk-table-select`); load `glasskit.css` for it.
-- `sortable` on `<glk-list>` and `<glk-tree>` reorders by mouse, touch (a long press) and keyboard (Space, arrows, Space), into submenus and onto breadcrumbs of the same `group`, with announcements a page can translate; since 1.42.0 into empty and folded lists of the group, and on from list to list by keyboard. Lists and trees change single items in place — DOM methods instead of a new render, the focus kept — and `highlight()` flashes an item that changed elsewhere.
+- `sortable` on `<glk-list>` and `<glk-tree>` reorders by mouse, touch (a long press) and keyboard (Space, arrows, Space), into submenus and onto breadcrumbs of the same `group`, with announcements a page can translate; since 1.42.0 into empty and folded lists of the group, and on from list to list by keyboard, since 1.46.1 with the right and left arrow into the next column of a board. Lists and trees change single items in place — DOM methods instead of a new render, the focus kept — and `highlight()` flashes an item that changed elsewhere.
 - Panels open in the top layer — `<glk-popover>` too since 1.32.0 — so no `overflow: hidden` cuts them off; `<glk-modal>` and `<glk-sheet>` emit `glk-closed` once they are gone, for pages that render them from state.
 - Since 1.35.0 the state events `glk-open`, `glk-close` and `glk-closed` of popover, menu, modal, sheet and toast stay at the element and do not bubble, as the native `close` and `toggle` do not: a sheet's listener no longer takes the `glk-close` of a popover inside it. Listen on the element itself; every other `glk-*` event still bubbles.
 
@@ -567,9 +567,9 @@ glasskit-elements/
       feedback/           # glk-progress, glk-modal, glk-toast, glk-popover, glk-tooltip, glk-menu, ...
       containers/         # glk-accordion, glk-list, glk-tree, glk-table, ...
   dist/
-    glasskit-elements.js      # IIFE bundle (989 KB raw / 223 KB gzipped)
-    glasskit-elements.min.js  # IIFE minified (600 KB raw / 120 KB gzipped)
-    glasskit-elements.esm.js  # ES module bundle (958 KB raw / 221 KB gzipped)
+    glasskit-elements.js      # IIFE bundle (994 KB raw / 225 KB gzipped)
+    glasskit-elements.min.js  # IIFE minified (602 KB raw / 121 KB gzipped)
+    glasskit-elements.esm.js  # ES module bundle (962 KB raw / 223 KB gzipped)
     components/               # one ESM file per element + base.js (GlkElement, GlkFormElement) + words.js (setWords); shared/ holds the modules several of them import
   index.html                  # Landing page
   docs.html                   # Documentation

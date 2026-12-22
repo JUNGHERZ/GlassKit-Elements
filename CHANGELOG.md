@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.46.1] – 2026-12-22
+
+Versions stay aligned with GlassKit at 1.46.1, which this release is built against (peer dependency `>=1.46.1`).
+
+### Fixed
+
+- **ArrowRight and ArrowLeft carry an item into the list beside.** With lists side by side, the columns of a board, the two keys did nothing while an item of a `<glk-list sortable>` was carried by keyboard, and said nothing: the next column could be reached with ArrowDown only, past every card on the way. They lead into the list of the group on that side of the screen now. Where the lists stand decides, not their order in the document, so it holds right to left and with two lists one below the other in a column as well. The item keeps its place in the column, or goes to the end of a shorter one and has its place back in the next one that is long enough. A level comes first, as before: into an item that takes others, out of it, onto the crumb above. Where no list stands on that side, the place is said again, as at the ends with ArrowUp and ArrowDown; lists that only stand below each other stay with those two, and trees keep their keys. ([#115](https://github.com/JUNGHERZ/GlassKit-Elements/issues/115))
+- **The place the keys lead to scrolls into view.** The focus stays on the item that is carried, so nothing scrolled along: in a board wider than the screen the next column, and in a long list the line, was out of sight. Escape and Tab lead back to the item.
+- **An upright, floating `<glk-tab-bar droplet>` shows one selection (GlassKit 1.46.1).** The tab just tapped had a dark disc of its own, ahead of the drop and then under it. The drop is the only surface now, on the way and at rest. ([GlassKit #47](https://github.com/JUNGHERZ/GlassKit/issues/47))
+- **`<glk-tab-dock>` and `<glk-tab-bar>` stay clear of Android's three buttons (GlassKit 1.46.1).** The floating bar rests on top of a bottom safe area of more than 34px, where its lower 13px lay under the buttons, and the bar at the window's edge grows until icons and labels are clear of them. ([GlassKit #48](https://github.com/JUNGHERZ/GlassKit/issues/48))
+- **A `<glk-list>` of cards or tiles that takes a drop as a whole lights up with round corners (GlassKit 1.46.1),** the ring 4px off the cards, where a square box showed behind them; an empty one and a `bare` list have round corners as well. ([GlassKit #46](https://github.com/JUNGHERZ/GlassKit/issues/46))
+
+### Changed
+
+- **Among tiles ArrowRight and ArrowLeft go from tile to tile** while an item of a `<glk-list grid sortable>` is carried, as ArrowDown and ArrowUp do, and past the last or first one into the list on that side. They did nothing there before.
+- **The floating bar keeps 21px over every line (GlassKit 1.46.1).** An iPhone's distances are unchanged. Over the gestures of Android and on an iPad the bar was at 16px in portrait and on the whole safe area in landscape.
+
+### Compatibility
+
+- **What can go:** a key listener of your own that carried an item to the next column, and what GlassKit's changelog names for the bar and the lit list.
+- **The events are the same.** `glk-sort-over` goes out for the list beside as for any other, so a page that refuses a target there refuses it for these keys too, and `glk-sort` says the place as ever.
+- **A column that scrolls and has no padding of its own** cuts the ring around the cards off: 6px show it.
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151:
+- **Carrying by keyboard:** 141 key presses in 26 layouts, among them boards with folded, empty and hidden columns, `drop="list"`, two lists in one column, right to left, tiles, items that take others, breadcrumbs, shadow roots, and boards and lists that scroll: the target, what is said and where the item lands are as described above. In trees and in lists below each other every target is the one of 1.46.0.
+- **Dragging by mouse:** eight drags through lists, cards, `drop="list"` and trees give the events, the order and the scroll position of 1.46.0.
+- **The bar and the lit list:** the figures are in GlassKit 1.46.1's changelog.
+- **Unchanged:** the elements' own checks for structure and behaviour pass in each engine, and on the docs, the showcase and the landing pages in both languages, at 1440×900 and at 390×844, every element keeps its box.
+
+---
+
 ## [1.46.0] – 2026-12-22
 
 Versions are aligned with GlassKit again at 1.46.0, which this release is built against (peer dependency `>=1.46.0`).
@@ -2105,6 +2136,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.46.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.46.1
 [1.46.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.46.0
 [1.45.2]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.45.2
 [1.45.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.45.1

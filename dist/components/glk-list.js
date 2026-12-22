@@ -1,5 +1,5 @@
 import { GlkElement } from './base.js';
-import { a as attachSortable, s as sortMessages } from './shared/sortable-_lhwUw6O.js';
+import { a as attachSortable, s as sortMessages } from './shared/sortable-CeuR_eIe.js';
 import { k as keepFocus } from './shared/keep-focus-G4BvcQC6.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
@@ -41,6 +41,8 @@ import './words.js';
 // a drag. The keyboard goes on from list to list: ArrowDown past the last
 // place into the next list of the group, ArrowUp before the first into the
 // one before it — into a folded one at its end, and the drop opens it.
+// ArrowRight and ArrowLeft lead into the list on that side of the screen
+// (since 1.46.1).
 //
 // cards (since 1.43.0) makes every row a pane of glass of its own, with a
 // gap between them, keeping the row's layout — GlassKit's

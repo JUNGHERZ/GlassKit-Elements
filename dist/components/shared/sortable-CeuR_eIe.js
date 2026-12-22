@@ -44,6 +44,14 @@ import { fill } from '../words.js';
 // rows; glk-sort says to: { container, index: null }. The list an item
 // comes from takes it back as no move, and the keyboard passes such a list
 // in one step.
+//
+// Since 1.46.1 ArrowRight and ArrowLeft lead into the list on that side of
+// the screen, the next column of a board, where they have no level to go
+// to: into an item that takes others, out of it, out onto a breadcrumb. The
+// item keeps its place in the column, or goes to its end where that is
+// shorter. Among tiles the two keys go from tile to tile first. Whatever
+// place the keyboard leads to scrolls into view, as the next column of a
+// board wider than the screen has to.
 
 
 const groups = new Map();           // group name → Set of hosts
@@ -94,6 +102,9 @@ const pathOf = node => {
   for (let n = node; n; n = n.parentNode || n.host) path.unshift(n);
   return path;
 };
+
+/** Scrolls an element into view, as little as it takes. */
+const show = el => el?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 
 /** Document order, also between shadow roots: a shadow root's content before the host's children. */
 const byDocument = (a, b) => {
@@ -177,6 +188,8 @@ function attachSortable(host, adapter) {
   const adapterOf = container => ownerOf(container)._sortAdapter;
   /** A list that is folded: it has a place at its end only. */
   const folded = container => Boolean(container._sortAdapter?.zone && container._sortAdapter.folded());
+  /** The lists of the group that can be seen; none for a tree. */
+  const lists = () => members(host).filter(h => h.localName === host.localName && h._sortAdapter?.zone && h._sortAdapter.shown());
   /** A list that takes an item as a whole, also while it has rows (since 1.43.0). */
   const whole = container => Boolean(container._sortAdapter?.zone && container._sortAdapter.whole?.());
   /** A list with one place only: folded, or whole. */
@@ -471,9 +484,11 @@ function attachSortable(host, adapter) {
     const container = adapter.containerOf(item);
     const { position, size } = positionIn(container, item);
     host.emit('glk-sort-cancel', { item, via: drag.via });
-    if (drag.via === 'keyboard') say(messages().cancelled({ label: labelOf(item), position, size }));
+    const keyboard = drag.via === 'keyboard';
+    if (keyboard) say(messages().cancelled({ label: labelOf(item), position, size }));
     hideGhost(null);
     endDrag();
+    if (keyboard) show(adapter.rowOf(item));                 // back where the focus is
   };
 
   const down = e => {
@@ -566,6 +581,36 @@ function attachSortable(host, adapter) {
       ? { kind: 'item', host: owner, item: list[index], el: a.rowOf(list[index]), inline, position: 'before' }
       : { kind: 'item', host: owner, item: list[list.length - 1], el: a.rowOf(list[list.length - 1]), inline, position: 'after' };
   };
+  /**
+   * The list on that side of the screen, 1 right and -1 left (since
+   * 1.46.1): of those that lie wholly beside the current one, first those
+   * at its height, then the nearest column; of several in that column, one
+   * below the other, the one next to the item's place.
+   */
+  const beside = (list, side) => {
+    const box = el => el.getBoundingClientRect();
+    const from = box(list), at = box(drag.target?.kind === 'item' ? drag.target.el : adapter.rowOf(drag.item));
+    const gap = r => (side > 0 ? r.left - from.right : from.left - r.right);
+    const off = r => Math.max(0, r.top - at.bottom, at.top - r.bottom);
+    let found = lists().filter(h => h !== list).map(h => ({ h, r: box(h) })).filter(({ r }) => r.width && gap(r) > -2);
+    const level = found.filter(({ r }) => r.top < from.bottom && r.bottom > from.top);
+    if (level.length) found = level;
+    const near = found.reduce((a, b) => (a && gap(a.r) <= gap(b.r) ? a : b), null);
+    return found.filter(({ r }) => r.left < near.r.right && r.right > near.r.left)
+      .sort((a, b) => off(a.r) - off(b.r) || gap(a.r) - gap(b.r))[0]?.h ?? null;
+  };
+  /**
+   * The keyboard's place comes into view (since 1.46.1): the row its line
+   * stands at, or the item's own at home. Of a list lit as a whole the row
+   * at the item's height, not the list: a column higher than the screen
+   * would scroll to its start.
+   */
+  const reveal = () => {
+    const { target, item, kb } = drag;
+    const rows = target?.whole ? target.host._sortAdapter.items() : [];
+    const el = rows.length ? target.host._sortAdapter.rowOf(rows[Math.min(kb.line, rows.length - 1)]) : target?.el ?? adapter.rowOf(item);
+    show(el);
+  };
   /** The place, said; into another list by name (since 1.42.0, also back home). */
   const announcePlace = (crossed = false) => {
     const { container, index } = drag.kb;
@@ -596,7 +641,8 @@ function attachSortable(host, adapter) {
       const container = adapter.containerOf(item);
       startDrag(item, 'keyboard', 0, 0);
       ghost.hidePopover();                                    // the line shows the place
-      drag.kb = { container, index: adapter.childrenOf(container).indexOf(item), home: container };
+      const index = adapter.childrenOf(container).indexOf(item);
+      drag.kb = { container, index, home: container, line: index };
       const { position, size } = positionIn(container, item);
       say(messages().pickedUp({ label: labelOf(item), position, size, container: adapter.nameOf(container) }));
       aim(kbTarget());
@@ -611,8 +657,9 @@ function attachSortable(host, adapter) {
       e.preventDefault();
       if (key !== 'in') return true;
       kb.container = kb.home;                                 // back down into the list
-      kb.index = adapter.childrenOf(kb.home).indexOf(drag.item);
+      kb.index = kb.line = adapter.childrenOf(kb.home).indexOf(drag.item);
       aim(kbTarget());
+      reveal();
       announcePlace();
       return true;
     }
@@ -622,17 +669,35 @@ function attachSortable(host, adapter) {
      * order — from above at the start of an open one, from below at its
      * end; a folded one has its end only.
      */
-    let crossed = false;
+    let crossed = false, aside = false;
     const cross = dir => {
-      const lists = members(host)
-        .filter(h => h.localName === host.localName && h._sortAdapter?.zone && h._sortAdapter.shown())
-        .sort(byDocument);
-      const at = lists.indexOf(kb.container);
-      const next = at < 0 ? null : lists[at + dir];
+      const all = lists().sort(byDocument);
+      const at = all.indexOf(kb.container);
+      const next = at < 0 ? null : all[at + dir];
       if (!next) return;
       kb.container = next;
-      kb.index = dir > 0 && !single(next) ? 0 : next._sortAdapter.childrenOf(next).filter(i => i !== drag.item).length;
+      kb.index = dir > 0 && !single(next) ? 0 : list().length;
       crossed = true;
+    };
+    /**
+     * ArrowRight and ArrowLeft without a level to go to (since 1.46.1):
+     * from tile to tile, else into the list on that side, at the place the
+     * item had last (kb.line), or at its end where it is shorter. At the
+     * edge the place is said again. Not for a tree: false.
+     */
+    const sideways = () => {
+      const here = ownerOf(kb.container), a = here._sortAdapter;
+      if (!a.zone) return false;
+      const step = kb.index + (key === 'in' ? 1 : -1);
+      const tiles = here === kb.container && !single(here) && flowsInline(a, here);
+      if (tiles && step >= 0 && step <= list().length) { kb.index = step; return true; }
+      const next = beside(here, e.key === 'ArrowRight' ? 1 : -1);
+      if (next) {
+        kb.container = next;
+        kb.index = single(next) ? list().length : Math.min(kb.line, list().length);
+        crossed = aside = true;
+      }
+      return true;
     };
     switch (key) {
       case 'ArrowUp':
@@ -648,7 +713,11 @@ function attachSortable(host, adapter) {
       case 'in': {
         const above = single(kb.container) ? null : list()[kb.index - 1];
         const a = adapterOf(kb.container);
-        if (!above || !a.canContain(above)) { e.preventDefault(); return true; }
+        if (!above || !a.canContain(above)) {
+          if (sideways()) break;
+          e.preventDefault();
+          return true;
+        }
         kb.container = above;
         kb.index = a.childrenOf(above).filter(i => i !== drag.item).length;
         a.open?.(above);
@@ -659,7 +728,11 @@ function attachSortable(host, adapter) {
           // The top of a list: the level above is the crumb before the current one.
           const crumbs = members(host).find(h => h.localName === 'glk-breadcrumbs');
           const parent = crumbs?._parentTarget;
-          if (!parent) { e.preventDefault(); return true; }
+          if (!parent) {
+            if (sideways()) break;
+            e.preventDefault();
+            return true;
+          }
           kb.container = parent.item;
           kb.index = null;
           break;
@@ -697,7 +770,10 @@ function attachSortable(host, adapter) {
         return false;
     }
     e.preventDefault();
+    // The place to keep on the way to other lists: the last one of its own.
+    if (!aside && kb.container === ownerOf(kb.container) && !single(kb.container)) kb.line = kb.index;
     aim(kbTarget());
+    reveal();
     announcePlace(crossed);
     return true;
   };

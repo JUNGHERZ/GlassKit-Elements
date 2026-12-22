@@ -1,6 +1,6 @@
 import { GlkElement } from './base.js';
 import { t as tooltipBehaviour } from './shared/overlay-Cqo4TAXj.js';
-import { j as joinGroup } from './shared/sortable-_lhwUw6O.js';
+import { j as joinGroup } from './shared/sortable-CeuR_eIe.js';
 import './glk-menu.js';
 import './glk-menu-item.js';
 import './glk-breadcrumb.js';

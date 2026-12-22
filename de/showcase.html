@@ -14,7 +14,7 @@
     } catch {}
   </script>
   <title>GlassKit Elements — Showcase</title>
-  <meta name="description" content="Interaktive Vorschau von GlassKit Elements, einer Bibliothek mit 56 Web Components: Buttons, Toggles, Karten, Modals und mehr im Glassmorphism-Stil.">
+  <meta name="description" content="Interaktive Vorschau aller 56 GlassKit Elements Web Components. Buttons, Toggles, Karten, Modals und mehr im Glassmorphism-Stil.">
   <meta name="author" content="Jungherz GmbH">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://glasskit-elements.jungherz.com/de/showcase.html">
@@ -22,13 +22,13 @@
   <link rel="alternate" hreflang="en" href="https://glasskit-elements.jungherz.com/showcase.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="GlassKit Elements — Showcase">
-  <meta property="og:description" content="Interaktive Vorschau von GlassKit Elements, einer Bibliothek mit 56 Web Components im Glassmorphism-Stil.">
+  <meta property="og:description" content="Interaktive Vorschau aller 56 GlassKit Elements Web Components im Glassmorphism-Stil.">
   <meta property="og:url" content="https://glasskit-elements.jungherz.com/de/showcase.html">
   <meta property="og:site_name" content="GlassKit Elements">
   <meta property="og:locale" content="de_DE">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GlassKit Elements — Showcase">
-  <meta name="twitter:description" content="Interaktive Vorschau von GlassKit Elements, einer Bibliothek mit 56 Web Components im Glassmorphism-Stil.">
+  <meta name="twitter:description" content="Interaktive Vorschau aller 56 GlassKit Elements Web Components im Glassmorphism-Stil.">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.45/glasskit.min.css">
   <script src="/dist/glasskit-elements.min.js"></script>
   <script src="words.js"></script>
@@ -85,6 +85,8 @@
       gap: 12px;
       margin-bottom: 12px;
     }
+    /* Ohne Karte um sie endet die Paginierung dort, wo die Spalte endet */
+    .demo-stack > glk-pager::part(bar) { padding-inline: 0; }
   </style>
 </head>
 <body>
@@ -187,6 +189,28 @@
     <h2>Suche</h2>
     <glk-search placeholder="Search components..."></glk-search>
 
+    <!-- Chip field -->
+    <h2>Chip-Feld</h2>
+    <div class="demo-stack">
+      <glk-chip-field id="sc-orders" label="Verknüpfte Aufträge" multiple kind="link" fold filter="none" placeholder="Aufträge suchen"></glk-chip-field>
+      <glk-chip-field label="Bereich" multiple kind="choice" value='["indoor","online"]' options='[{"value":"indoor","label":"Drinnen","tone":"#0a84ff"},{"value":"outdoor","label":"Draußen","tone":"#f5a623"},{"value":"online","label":"Online","tone":"#ff375f"},{"value":"phone","label":"Telefon","tone":"#30b0c7"}]'></glk-chip-field>
+      <glk-chip-field label="Tags" multiple free value='["review"]' options='[{"value":"urgent","label":"dringend"},{"value":"review","label":"prüfen"},{"value":"blocked","label":"blockiert"}]' hint="Enter fügt ein eigenes Tag hinzu."></glk-chip-field>
+    </div>
+    <script>
+      // Die Seite sucht die Aufträge zum getippten Text, hier in einer Liste, meist auf
+      // ihrem Server. Ein Chip verlinkt seinen Auftrag; hier gibt es keinen zu öffnen.
+      {
+        const orders = document.getElementById('sc-orders');
+        const all = [3105, 2988, 2971, 2950, 1175, 1160].map(n => ({ value: String(n), label: `Auftrag ${n}`, detail: n > 2000 ? 'Beispiel GmbH' : 'Muster AG', href: `#${n}` }));
+        orders.selected = all.slice(0, 4);
+        orders.addEventListener('glk-input', e => {
+          const query = e.detail.query.trim().toLowerCase();
+          orders.options = query ? all.filter(o => `${o.label} ${o.detail}`.toLowerCase().includes(query)) : [];
+        });
+        orders.addEventListener('glk-chip', e => e.preventDefault());
+      }
+    </script>
+
     <glk-divider></glk-divider>
 
     <!-- Toggles & Checkboxes -->
@@ -222,6 +246,39 @@
       <glk-progress label="Storage" value="90" variant="error" size="lg"></glk-progress>
       <glk-progress label="CPU" value="45" size="sm"></glk-progress>
     </div>
+
+    <!-- Kennzahlen: Verteilung, Messbalken, Säulen -->
+    <h2>Kennzahlen</h2>
+    <div class="demo-stack">
+      <div class="glass-card" style="padding:16px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px">
+        <div style="flex:1 1 86px;display:grid;gap:5px">
+          <glk-distribution label="Status von 1.238 Datensätzen" parts='[{"label":"offen","value":980},{"label":"wartend","value":221},{"label":"erledigt","value":37}]'></glk-distribution>
+          <div class="glass-figure-line"><span class="glass-figure-line__value" id="sc-share">79&nbsp;%</span><span class="glass-figure-line__label" id="sc-status">offen</span></div>
+        </div>
+        <div style="flex:1 1 86px;display:grid;gap:5px">
+          <glk-meter label="Anteil Ja" value="92"></glk-meter>
+          <div class="glass-figure-line"><span class="glass-figure-line__value">92&nbsp;%</span><span class="glass-figure-line__label">ja</span></div>
+        </div>
+        <div style="display:grid;gap:5px;justify-items:start">
+          <glk-columns label="Datensätze je Woche" values="[84,86,88,85,92,88,91,93,89,92,94,41]" current="-1" period-labels='["KW 38","KW 39","KW 40","KW 41","KW 42","KW 43","KW 44","KW 45","KW 46","KW 47","KW 48","KW 49"]'></glk-columns>
+          <div class="glass-figure-line"><span class="glass-figure-line__value" id="sc-count">96</span><span class="glass-figure-line__label" id="sc-week">je Woche</span></div>
+        </div>
+      </div>
+      <glk-distribution id="sc-parts" variant="list" interactive label="Status von 1.238 Datensätzen" part-label="{label}, {value} Datensätze" parts='[{"label":"offen","value":980},{"label":"wartend","value":221},{"label":"erledigt","value":37}]'></glk-distribution>
+      <glk-columns id="sc-weeks" axis interactive label="Datensätze je Woche" values="[84,86,88,85,92,88,91,93,89,92,94,41]" current="-1" period-labels='["KW 38","KW 39","KW 40","KW 41","KW 42","KW 43","KW 44","KW 45","KW 46","KW 47","KW 48","KW 49"]' column-label="{period}, {value} Datensätze"></glk-columns>
+    </div>
+    <script>
+      // Ein Klick auf eine Zeile oder Säule schreibt ihre Zahl in die Karte darüber.
+      {
+        const write = (id, text) => { document.getElementById(id).textContent = text; };
+        document.getElementById('sc-parts').addEventListener('glk-part', e => {
+          write('sc-share', e.detail.share.toLocaleString('de', { style: 'percent' })); write('sc-status', e.detail.label);
+        });
+        document.getElementById('sc-weeks').addEventListener('glk-column', e => {
+          write('sc-count', e.detail.value); write('sc-week', `in ${e.detail.period}`);
+        });
+      }
+    </script>
 
     <glk-divider></glk-divider>
 
@@ -297,6 +354,30 @@
         <glk-menu-item value="delete" variant="danger"><svg slot="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>Löschen</glk-menu-item>
       </glk-menu>
     </div>
+    <div class="demo-row" style="justify-content:space-between">
+      <span id="sc-sorted" style="color:var(--gl-color-text-muted)">Name · Aufsteigend</span>
+      <glk-menu id="sc-sort" placement="end">
+        <glk-button slot="trigger" variant="secondary" size="sm auto">Sortieren</glk-button>
+        <glk-menu-group label="Sortieren nach">
+          <glk-menu-item type="radio" value="name" checked>Name</glk-menu-item>
+          <glk-menu-item type="radio" value="date">Datum</glk-menu-item>
+        </glk-menu-group>
+        <glk-menu-separator></glk-menu-separator>
+        <glk-menu-group label="Reihenfolge">
+          <glk-menu-item type="radio" value="up" checked>Aufsteigend</glk-menu-item>
+          <glk-menu-item type="radio" value="down">Absteigend</glk-menu-item>
+        </glk-menu-group>
+      </glk-menu>
+    </div>
+    <script>
+      // Jede Gruppe hält ihre eigene Auswahl. glk-select kommt, bevor die Wahl gesetzt ist,
+      // damit die Seite sie ablehnen könnte.
+      document.getElementById('sc-sort').addEventListener('glk-select', e => {
+        const { item } = e.detail, groups = [...e.currentTarget.querySelectorAll('glk-menu-group')];
+        const chosen = groups.map(group => group.contains(item) ? item : [...group.children].find(other => other.checked));
+        document.getElementById('sc-sorted').textContent = chosen.map(choice => choice.textContent).join(' · ');
+      });
+    </script>
 
     <!-- Tooltip -->
     <h2>Tooltip</h2>
@@ -415,6 +496,25 @@
       });
     </script>
 
+    <!-- Pager -->
+    <h2>Paginierung</h2>
+    <div class="demo-stack">
+      <glk-pager page="12" page-size="50" total="1238" numbers="5" narrow-below="332" jump label="Seiten der Datensätze"></glk-pager>
+      <glk-pager page-size="50" total="1238" label="Seiten der Datensätze, schmal"></glk-pager>
+    </div>
+
+    <!-- Codeblock -->
+    <h2>Codeblock</h2>
+    <div class="demo-stack">
+      <glk-code caption="Beispiel-Payload (gekürzt)" copy max-height="200px" language="json">{
+  "id": "a91f3c07e25b4d6f8c13e7a2",
+  "type": "item.created",
+  "at": "2026-11-20T09:15:00Z",
+  "item": {"no": 3105, "title": "Kick-off"}
+}</glk-code>
+      <glk-code inline caption="Signatur-Header" copy>signature-id · signature-timestamp · signature</glk-code>
+    </div>
+
     <!-- Seitenleiste (Rail) -->
     <h2>Seitenleiste (Rail)</h2>
     <div class="glass-card" style="padding:0;display:grid;grid-template-columns:auto minmax(0,1fr);height:248px;overflow:hidden">
@@ -437,6 +537,57 @@
       document.getElementById('sc-rail').addEventListener('glk-tab-change', e => {
         document.getElementById('sc-rail-view').textContent = e.detail.tab.getAttribute('label');
       });
+    </script>
+
+    <!-- Geteilte Fläche -->
+    <h2>Geteilte Fläche</h2>
+    <div style="height:460px">
+      <glk-split id="sc-split" rail-label="Bereiche" aside-label="Feld" aside-open style="--gl-split-gap:12px">
+        <glk-list slot="rail" bare>
+          <glk-list-item interactive selected title="Projekte" detail="1.238"></glk-list-item>
+          <glk-list-item interactive title="Kontakte" detail="148"></glk-list-item>
+          <glk-list-item interactive title="Rechnungen" detail="26"></glk-list-item>
+        </glk-list>
+        <glk-list slot="rail-foot" bare><glk-list-item interactive title="Einstellungen"></glk-list-item></glk-list>
+        <span slot="rail-button-label">Projekte</span>
+        <glk-segmented slot="head" label="Ansicht" value="fields" size="sm" overflow="scroll" options='[{"value":"fields","label":"Felder"},{"value":"rules","label":"Regeln"}]'></glk-segmented>
+        <glk-list id="sc-fields">
+          <glk-list-item interactive title="Name" subtitle="Text, Pflichtfeld"></glk-list-item>
+          <glk-list-item interactive selected title="E-Mail" subtitle="Textfeld"></glk-list-item>
+          <glk-list-item interactive title="Telefon" subtitle="Textfeld"></glk-list-item>
+        </glk-list>
+        <glk-list id="sc-rules" hidden>
+          <glk-list-item title="Budget über 1.000" subtitle="Braucht eine Freigabe"></glk-list-item>
+          <glk-list-item title="E-Mail" subtitle="Muss eindeutig sein"></glk-list-item>
+        </glk-list>
+        <strong slot="aside-head" id="sc-field">E-Mail</strong>
+        <glk-input slot="aside" id="sc-field-label" label="Beschriftung" value="E-Mail"></glk-input>
+      </glk-split>
+    </div>
+    <script>
+      // Auf dem Handy klappt die Leiste in den Button, die Details werden zum Sheet. Ein Feld
+      // öffnet es, Schließen hebt die Wahl auf, und ein Bereich benennt den Button.
+      {
+        const split = document.getElementById('sc-split'), fields = document.getElementById('sc-fields'), rules = document.getElementById('sc-rules');
+        const sections = split.querySelectorAll('[slot="rail"] > glk-list-item, [slot="rail-foot"] > glk-list-item');
+        const mark = (rows, chosen) => { for (const row of rows) row.selected = row === chosen; };
+        fields.addEventListener('click', e => {
+          const row = e.target.closest('glk-list-item'); if (!row) return;
+          mark(fields.children, row);
+          document.getElementById('sc-field').textContent = row.title;
+          document.getElementById('sc-field-label').value = row.title;
+          split.asideOpen = true;
+        });
+        split.addEventListener('glk-split-aside', e => { if (!e.detail.open) mark(fields.children, null); });
+        for (const row of sections) row.addEventListener('click', () => {
+          mark(sections, row);
+          split.querySelector('[slot="rail-button-label"]').textContent = row.title;
+        });
+        split.querySelector('glk-segmented').addEventListener('glk-change', e => {
+          fields.hidden = e.detail.value !== 'fields'; rules.hidden = !fields.hidden;
+          mark(fields.children, null); split.asideOpen = false;
+        });
+      }
     </script>
 
     <glk-divider></glk-divider>
@@ -508,12 +659,36 @@
     <h2>Monatskalender</h2>
     <div class="demo-row"><glk-calendar style="width:100%;max-width:360px" value="2026-09-22" today="2026-09-22" min="2026-09-22" locale="de" label="Tag wählen" prev-label="Vormonat" next-label="Folgemonat" marks='{"2026-09-24":["error"],"2026-09-25":["warning"],"2026-09-27":["success","warning","primary"],"2026-10-02":"primary"}'></glk-calendar></div>
 
+    <!-- Monatsansicht -->
+    <h2>Monatsansicht</h2>
+    <div class="demo-row"><glk-month style="width:100%" month="2026-11" today="2026-11-26" items='{"2026-11-05":[{"id":"r1","label":"Papierstau, 2. OG","tone":"success"},{"id":"r2","label":"Fenstergriff","tone":"warning"},{"id":"r3","label":"Lampe, Halle B","tone":"info"}],"2026-11-12":[{"id":"r4","label":"Türsensor","tone":"success"}],"2026-11-19":[{"id":"r5","label":"Beamer, Raum 4","tone":"info"}],"2026-11-26":[{"id":"r6","label":"Aufzugknopf","tone":"warning"}],"2026-11-30":[{"id":"r7","label":"Kaffeemaschine","tone":"primary"},{"id":"r8","label":"Kühlschranktür","tone":"error"}]}'><span slot="foot">Tickets nach Fälligkeit</span></glk-month></div>
+
     <!-- Image picker -->
     <h2>Bildauswahl</h2>
     <div class="demo-row" style="flex-direction:column;align-items:stretch;gap:16px">
       <glk-image-picker label="Foto des Hundes" hint="JPG oder PNG · wird vor dem Hochladen auf 1024 px verkleinert" choose-label="Auswählen" change-label="Ändern" remove-label="Entfernen"></glk-image-picker>
       <glk-image-picker round max="512" label="Profilfoto" choose-label="Auswählen" change-label="Ändern" remove-label="Entfernen"></glk-image-picker>
     </div>
+
+    <!-- File picker -->
+    <h2>Dateiauswahl</h2>
+    <div class="demo-stack">
+      <glk-file-picker id="sc-file" label="CSV- oder JSON-Datei hier ablegen" hint="Bis 10 MB" accept=".csv,.json"></glk-file-picker>
+      <glk-file-picker state="wrong" message="Das ist eine Excel-Datei. Speichere sie zuerst als CSV." accept=".csv,.json"></glk-file-picker>
+    </div>
+    <script>
+      // Die Seite liest die Datei, die sie bekommt (hier wartet sie nur), und zeigt das mit
+      // state und message; eine Datei der falschen Art kann einen eigenen Satz bekommen.
+      {
+        const picker = document.getElementById('sc-file');
+        const say = (state, message) => { picker.setAttribute('message', message); picker.state = state; };
+        picker.addEventListener('glk-change', () => {
+          say('busy', 'Datei wird gelesen …');
+          setTimeout(() => { if (picker.state === 'busy') say('ready', 'Bereit zum Import'); }, 1200);
+        });
+        picker.addEventListener('glk-reject', e => { if (/\.xlsx?$/i.test(e.detail.name)) picker.setAttribute('message', 'Das ist eine Excel-Datei. Speichere sie zuerst als CSV.'); });
+      }
+    </script>
 
     <!-- Your own element on GlkElement -->
     <h2>Eigenes Element</h2>

@@ -132,6 +132,8 @@ class GlkRange extends GlkFormElement {
 
   applyDisabled(disabled) { this._input.disabled = disabled; }
 
+  get _focusField() { return this._input; }
+
   /** The value as text: format's, or the number with its unit. */
   _valueText() {
     const text = this._format?.(Number(this._input.value));

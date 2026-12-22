@@ -83,6 +83,8 @@ class GlkSearch extends GlkFormElement {
 
   applyDisabled(disabled) { this._input.disabled = disabled; }
 
+  get _focusField() { return this._input; }
+
   _applyLabel() {
     const label = this.getAttribute('label');
     if (label) this._input.setAttribute('aria-label', label);

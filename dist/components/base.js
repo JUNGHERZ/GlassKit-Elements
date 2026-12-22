@@ -777,6 +777,24 @@ class GlkFormElement extends GlkElement {
     if (this._initialized) this.syncValidity();
   }
 
+  /**
+   * Straight to the native field, wherever the focus is (since 1.45.1). The
+   * shadow root delegates the focus as well, for autofocus and a <label for>
+   * outside, but host.focus() delegates nothing in Chromium and Firefox while
+   * the focus is in the element already: on a button in one of its slots, a
+   * link in its label row, its own reveal button (#114). The caret stays
+   * where it was, as in a native field: delegated, Chromium selected all of
+   * an input's text.
+   */
+  focus(options) {
+    const field = this._focusField;
+    if (field) field.focus(options);
+    else super.focus(options);
+  }
+
+  /** The native field that focus() goes to: the one whose validity the element reports. */
+  get _focusField() { return this._validityField; }
+
   // Reflects the attribute, as on a native control: a disabled fieldset
   // around the element disables it without changing this.
   get disabled() { return this.getBoolAttr('disabled'); }

@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.45.1] – 2026-12-22
+
+Versions stay aligned with GlassKit at 1.45.1, which this release is built against (peer dependency `>=1.45.1`).
+
+### Fixed
+
+- **`focus()` reaches the field while the focus is on a control inside it.** A "Mention", an emoji or a "Clear" button in the box of `<glk-textarea>` or `<glk-input>` changes the text and hands the focus back with `field.focus()`. In Chromium and Firefox that did nothing, and what was typed next went nowhere: with `delegatesFocus` the platform has nothing to delegate while the focus is in the element already, on a control in `actions`, `reference`, `prefix` or `suffix`, a link in the label row or the hint. From the field's own reveal and copy buttons it did nothing in WebKit either. The form elements with one native field (`<glk-input>`, `<glk-textarea>`, `<glk-select>`, `<glk-search>`, `<glk-range>`, `<glk-checkbox>`, `<glk-radio>`, `<glk-toggle>`) have a `focus(options)` of their own now that goes straight to it, as the issue suggested. ([#114](https://github.com/JUNGHERZ/GlassKit-Elements/issues/114))
+- **A `<glk-menu>` leaves the focus where a listener puts it.** It gave the focus back to its button after `glk-select` and `glk-close`, and so took it away from the field, the input or the sheet a listener had just given it to, in every browser: `focus()` alone would not have helped the issue's usual case, a menu in the field. The button has the focus before these events go out now. A dialog a menu item opens gives it back to the button when it closes, where it was lost before, and a modeless sheet opened that way takes it, so Escape closes the sheet. The same holds for a folded option of `<glk-segmented overflow="menu">`: the chosen option takes the focus unless a listener of `glk-change` put it elsewhere. ([#114](https://github.com/JUNGHERZ/GlassKit-Elements/issues/114))
+- **`<glk-segmented overflow="menu">` no longer gets wider by folding.** Where not even the chosen option and "1 more" fit, the row folded all the same, and "1 more" is often wider than the one option it holds: "Felder | 1 weitere" needs 180 px, "Felder | Regeln" 147. It shows the row that needs the least room now.
+- **The dots of `<glk-month>` show in the light theme, and the sheet of a narrow `<glk-split>` stays within the panes' corners.** The items of a month had a gap where their dot belongs since 1.44.0, and the shadow of the sheet showed as a faint square in the corners the rounded panes leave free (GlassKit 1.45.1).
+
+### Compatibility
+
+- **`focus()` keeps the caret where it was,** in Chromium too. Delegated, `focus()` from outside selected all the text of `<glk-input>` and `<glk-search>` there; WebKit and Firefox never did, nor does a native field. A page that counted on it, for a name to overwrite, selects the text itself: `field.shadowRoot.querySelector('input').select()`. The Tab key selects it as before.
+- **In a listener of `glk-select` the focus is on the menu's button,** no longer on the item, which is in `event.detail.item` as ever. Checkbox and radio items, which leave the menu open, keep the focus.
+- **`document.activeElement.blur()` before `focus()`,** the workaround of the issue, can go, and so can a timeout around a `focus()` in a menu's listener.
+- **In a flex row `overflow="menu"` needs `min-width: 0` beside `flex: 1 1 auto`,** which the docs had left out: without it the element keeps the width of all its options and never folds. They say so now.
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151:
+- **The issue's cases:** `focus()` from a control in each slot of the field, from its own buttons and from outside, by mouse and by keyboard, with a menu and a popover in the field, disabled fields, the caret and `preventScroll` beside a native field: 147 checks, 62 of them failed in 1.45.0, now none. Text inserted by a button at the caret and typed on after it reads "Hello @Ada and world" in all three.
+- **What a menu opens:** a modal, a native dialog and a modeless sheet, by mouse and by keyboard: after Escape the focus was on the page's body, or the sheet stayed open; now the sheet closes and the focus is on the menu's button in all 18 cases. An input the listener shows and focuses keeps the focus. A choice without a listener ends on the button and a cancelled one on the item, as before; the menus in `<glk-breadcrumbs>` and `<glk-pager>` keep theirs as well.
+- **Folding:** seven sets of options in German and English at 91 widths each, with and without `full`: 276 to 284 of 2,548 rows stuck out although a narrower state was there; now none.
+- **The dots and the corners:** each dot reads 3.8:1 or more against its item in the light theme, on glass, `solid` and `tint`; outside the panes' corners the sheet changed up to 164 pixels by up to 15 of 255, now none, in both themes, at the end and from below, right to left and beside a rail.
+- **Unchanged:** on the docs, the showcase and the landing pages of both libraries in both languages, at 1440×900 and at 390×844, every element keeps its box in each engine, shadow roots included.
+
+---
+
 ## [1.45.0] – 2026-12-22
 
 Versions stay aligned with GlassKit at 1.45.0, which this release is built against (peer dependency `>=1.45.0`).
@@ -2013,6 +2040,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.45.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.45.1
 [1.45.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.45.0
 [1.44.5]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.5
 [1.44.4]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.4

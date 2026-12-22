@@ -28,6 +28,13 @@ import './words.js';
 // of its group unchecked), and both leave the menu open. Cancelled, nothing
 // changes.
 //
+// Where a listener of glk-select or glk-close puts the focus, it stays
+// (since 1.45.1): in the field the menu lies in, an input to rename with, a
+// sheet or a dialog, which give it back to the button when they close. The
+// button has the focus again before these events go out; until 1.45.0 the
+// menu gave it back after them and took it away from where the page had
+// put it.
+//
 // columns (since 1.42.0) lays the items out in that many columns —
 // GlassKit's .glass-menu--columns, as wide as --gl-menu-max-width (640px)
 // allows: the items of each group flow into the columns, the group's label
@@ -215,11 +222,17 @@ class GlkMenu extends GlkElement {
     this.emit('glk-close', null, { bubbles: false });
   }
 
-  /** Closes; with focus, gives it back to the button. */
+  /** Closes; with focus, gives it back to the button, before glk-close. */
   close({ focus = false } = {}) {
+    if (focus) focusTarget(this._trigger)?.focus();
     if (this._handle) this._hide();
     else if (this.open) this.removeAttribute('open');
-    if (focus) focusTarget(this._trigger)?.focus();
+  }
+
+  /** Whether the focus is in the menu, on its button or nowhere, and not somewhere else on the page. */
+  _hasFocus() {
+    const active = document.activeElement;
+    return !active || active === document.body || this.contains(this._focused());
   }
 
   show() { this._open(null); }
@@ -229,7 +242,14 @@ class GlkMenu extends GlkElement {
     if (item.disabled) return;
     const type = item.type;
     const checked = type === 'checkbox' ? !item.checked : type === 'radio' ? true : undefined;
-    if (!this.emit('glk-select', { item, value: item.value, checked }, { cancelable: true })) return;
+    // An item that closes the menu gives the focus back first, so a listener
+    // can move it on, and a dialog it opens knows where to return it.
+    const before = this._focused();
+    if (!type) focusTarget(this._trigger)?.focus();
+    if (!this.emit('glk-select', { item, value: item.value, checked }, { cancelable: true })) {
+      if (!type && this.open && this._hasFocus()) before?.focus({ preventScroll: true });
+      return;
+    }
     if (type === 'checkbox') {
       item.checked = checked;
     } else if (type === 'radio') {
@@ -239,7 +259,9 @@ class GlkMenu extends GlkElement {
       }
       item.checked = true;
     } else {
-      this.close({ focus: true });
+      // Lost on the way, with a row that was rendered anew, say, the button
+      // takes it.
+      this.close({ focus: this._hasFocus() });
     }
   }
 

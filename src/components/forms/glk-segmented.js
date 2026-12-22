@@ -88,10 +88,11 @@ import '../feedback/glk-menu-item.js';
 // into a last option, GlassKit's .glass-segmented__more, that opens a
 // <glk-menu> of them. The chosen option never folds: it takes the place of
 // the last one shown. A choice in the menu is a choice like any other
-// (glk-change { value }), and the focus goes to the chosen option. The
-// counts of folded options show on "more": their sum, or a dot where one
-// is no number or more-badge="dot". The element measures its own width, so
-// give it its room: a block of its own, or flex: 1 1 auto in a row.
+// (glk-change { value }), and the focus goes to the chosen option, unless a
+// listener put it elsewhere on the page (since 1.45.1). The counts of
+// folded options show on "more": their sum, or a dot where one is no number
+// or more-badge="dot". The element measures its own width, so give it its
+// room: a block of its own, or flex: 1 1 auto and min-width: 0 in a row.
 //
 // inherited (since 1.43.0): the row shows the value that applies from a
 // general rule, not one set here — a dashed frame and the option outlined.
@@ -383,7 +384,10 @@ class GlkSegmented extends GlkFormElement {
 
   /**
    * Folds the options that do not fit into the "more" option's menu. The
-   * chosen one stays and takes the place of the last one shown.
+   * chosen one stays and takes the place of the last one shown. Where not
+   * even the chosen one and "more" fit, the row that needs the least room
+   * stays (since 1.45.1): "1 more" is often wider than the one option it
+   * holds, and the row of two stuck out further folded than whole.
    */
   _fit() {
     if (this.overflow !== 'menu' || !this._menu) return;
@@ -399,9 +403,18 @@ class GlkSegmented extends GlkFormElement {
       this._fillMore(folded);
       return folded;
     };
-    const overflows = () => this._group.scrollWidth > this._group.clientWidth + 1;
-    let folded = show(n);
-    for (let k = n - 1; k >= 1 && overflows(); k--) folded = show(k);
+    const group = this._group;
+    const overflows = () => group.scrollWidth > group.clientWidth + 1;
+    let k = n, best = n, least = Infinity;
+    let folded = show(k);
+    while (overflows()) {
+      if (group.scrollWidth < least) { least = group.scrollWidth; best = k; }
+      if (k <= 1) {
+        if (best !== k) folded = show(best);
+        break;
+      }
+      folded = show(--k);
+    }
     this._fillMenu(folded);
   }
 
@@ -509,8 +522,13 @@ class GlkSegmented extends GlkFormElement {
         this.value = value;
         this.emit('glk-change', { value });
       }
-      // After the menu has given the focus back to "more".
-      requestAnimationFrame(() => this._buttons().find(b => b.dataset.value === value)?.focus());
+      // After the menu has given the focus back to "more" — unless a listener
+      // of glk-change has put it elsewhere on the page (since 1.45.1).
+      requestAnimationFrame(() => {
+        const active = document.activeElement;
+        if (active && active !== document.body && !this._shadow.activeElement) return;
+        this._buttons().find(b => b.dataset.value === value)?.focus();
+      });
     };
     this._group.addEventListener('click', this._onClick);
     this._group.addEventListener('slotchange', this._onSlotChange);

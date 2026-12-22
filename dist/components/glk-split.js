@@ -100,6 +100,10 @@ splitSheet.replaceSync(`
   /* The sheet's heading, empty here, has no part: the leading place
      takes all but a thousandth of the room. */
   .glass-split__sheet::part(leading) { flex: 1000 1 auto; min-width: 0; }
+  /* The sheet's layer has the corners of the panes (since 1.45.1), as
+     GlassKit's .glass-split__sheet has: a rectangle let the panel's shadow
+     show in the corners they leave free. */
+  .glass-split__sheet::part(overlay) { border-radius: var(--gl-radius-card); }
   /* A change of layout swaps the column and the sheet in place. */
   .glass-split__sheet.is-instant::part(overlay),
   .glass-split__sheet.is-instant::part(sheet) { transition: none; }

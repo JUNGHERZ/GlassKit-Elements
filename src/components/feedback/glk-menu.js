@@ -198,7 +198,11 @@ class GlkMenu extends GlkElement {
         align: placement === 'end' ? 'end' : 'start',
         offset: 6,
       });
-      const items = this._items(), checkable = items.some(item => item.type);
+      const items = this._items();
+      // A menu put in open by innerHTML comes before its items are upgraded
+      // and have a type (since 1.45.2, as in <glk-breadcrumbs>).
+      for (const item of items) customElements.upgrade(item);
+      const checkable = items.some(item => item.type);
       for (const item of items) {
         item.tabIndex = -1;
         item._reserveCheck?.(checkable);

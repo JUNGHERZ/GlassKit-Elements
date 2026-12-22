@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.45.2] – 2026-12-22
+
+GlassKit is unchanged; the peer dependency stays `>=1.45.1`.
+
+### Fixed
+
+- **`<glk-breadcrumbs>` put in by `innerHTML` shows its path.** A page that draws its path anew from a string got empty crumbs without links, and the last one as the current level whatever `current` said, in every browser. `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `setHTMLUnsafe`, nodes from a `DOMParser` and the clone of a template's content upgrade the breadcrumbs before their children, so the crumbs had no label, `href` or `current` yet when the path was drawn, and nothing changed afterwards that would have drawn it again. The breadcrumbs upgrade their crumbs before they read them now. The page's own markup, `document.importNode()` and elements created one by one were not affected.
+- **A `<glk-menu open>` put in that way lines up its items.** Beside a checkbox or radio item the other items keep the room of the mark free. In a menu that came in open they did not, for the same reason, and their labels stood 26 px further to the start.
+
+### Compatibility
+
+- **`refresh()` on the breadcrumbs after `innerHTML`,** the way around the empty path, can go. It does no harm.
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151:
+- **Eight ways to put markup into a page:** 34 pieces of markup with elements that read their children, each compared with the same piece built outside the page, shadow trees and boxes: 12 of them differed in 1.45.1, nine paths and three menus; now none.
+- **The path afterwards:** what a click and a folded level say, narrow and wide, later changes of the text, `href`, `current` and `hidden`, crumbs added and taken away, the element moved, and the page's own markup with the script before it and after it: 189 checks, 63 of them failed in 1.45.1, now none.
+- **All markup of the docs and the showcase,** 267 pieces, gives the same shadow tree by `innerHTML` as built outside the page.
+- **Unchanged:** every element of the docs, the showcase and the landing pages in both languages keeps its box, at 1440×900 and at 390×844.
+
+---
+
 ## [1.45.1] – 2026-12-22
 
 Versions stay aligned with GlassKit at 1.45.1, which this release is built against (peer dependency `>=1.45.1`).
@@ -2040,6 +2061,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.45.2]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.45.2
 [1.45.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.45.1
 [1.45.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.45.0
 [1.44.5]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.5

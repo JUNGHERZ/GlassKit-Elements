@@ -56,7 +56,17 @@ class GlkBreadcrumbs extends GlkElement {
     this.projectLightDom();
   }
 
-  _crumbs() { return [...this.children].filter(el => el.localName === CRUMB && !el.hidden); }
+  /**
+   * The crumbs that show, ready to be read. innerHTML and the clone of a
+   * template's content upgrade the breadcrumbs before their children, so
+   * the crumbs are upgraded here (since 1.45.2); before, they had no label,
+   * href or current yet, and the path was drawn empty.
+   */
+  _crumbs() {
+    const crumbs = [...this.children].filter(el => el.localName === CRUMB && !el.hidden);
+    for (const crumb of crumbs) customElements.upgrade(crumb);
+    return crumbs;
+  }
 
   /** Draws the path anew when the crumbs change. */
   projectLightDom() {

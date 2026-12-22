@@ -3683,7 +3683,11 @@ var GlassKitElements = (function (exports) {
           align: placement === 'end' ? 'end' : 'start',
           offset: 6,
         });
-        const items = this._items(), checkable = items.some(item => item.type);
+        const items = this._items();
+        // A menu put in open by innerHTML comes before its items are upgraded
+        // and have a type (since 1.45.2, as in <glk-breadcrumbs>).
+        for (const item of items) customElements.upgrade(item);
+        const checkable = items.some(item => item.type);
         for (const item of items) {
           item.tabIndex = -1;
           item._reserveCheck?.(checkable);
@@ -4067,7 +4071,17 @@ var GlassKitElements = (function (exports) {
       this.projectLightDom();
     }
 
-    _crumbs() { return [...this.children].filter(el => el.localName === CRUMB && !el.hidden); }
+    /**
+     * The crumbs that show, ready to be read. innerHTML and the clone of a
+     * template's content upgrade the breadcrumbs before their children, so
+     * the crumbs are upgraded here (since 1.45.2); before, they had no label,
+     * href or current yet, and the path was drawn empty.
+     */
+    _crumbs() {
+      const crumbs = [...this.children].filter(el => el.localName === CRUMB && !el.hidden);
+      for (const crumb of crumbs) customElements.upgrade(crumb);
+      return crumbs;
+    }
 
     /** Draws the path anew when the crumbs change. */
     projectLightDom() {

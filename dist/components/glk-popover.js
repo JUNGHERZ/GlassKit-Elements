@@ -1,6 +1,7 @@
 import { GlkElement } from './base.js';
 import { o as openPanel, f as focusTarget } from './shared/overlay-Cqo4TAXj.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // A panel that opens from the element in slot="trigger" (a click toggles
 // it) and closes on a click outside or Escape.

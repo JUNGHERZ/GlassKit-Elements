@@ -1,5 +1,5 @@
 import { GlkElement } from './base.js';
-import { r as resolveLocale } from './shared/dates-DKTSft7C.js';
+import { resolveLocale, ownWord, ENGLISH, isEnglish } from './words.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 
 // A few periods side by side (since 1.44.0) — the records per week under a
@@ -104,6 +104,8 @@ class GlkColumns extends GlkElement {
 
   onAttributeChanged() { this._apply(); }
 
+  _wordsChanged() { this._apply(); }
+
   _apply() {
     if (!this._root) return;
     const values = this.values;
@@ -117,7 +119,13 @@ class GlkColumns extends GlkElement {
 
     const locale = resolveLocale(this.getAttribute('locale'), this);
     const fmt = numberFormat(locale);
-    const mark = this.getAttribute('current-label') || 'current';
+    // The mark: current-label, the page's word, or English. The English word
+    // stands beside German figures only where it is needed, in the name; the
+    // line below the plot shows it on an English page (since 1.45.0, #111).
+    // There the colour of the column marks it already.
+    const own = this.getAttribute('current-label') || ownWord('current', locale);
+    const mark = own || ENGLISH.current;
+    const shown = own || isEnglish(locale) ? ` (${mark})` : '';
     const periodOf = i => (periods[i] !== undefined && periods[i] !== null ? String(periods[i]) : '');
     const said = i => [periodOf(i), fmt.format(values[i])].filter(Boolean).join(' ') + (i === current ? ` (${mark})` : '');
 
@@ -161,7 +169,7 @@ class GlkColumns extends GlkElement {
       const first = document.createElement('span'), last = document.createElement('span');
       first.textContent = periodOf(0);
       const end = values.length - 1;
-      last.textContent = end > 0 ? periodOf(end) + (end === current && periodOf(end) ? ` (${mark})` : '') : '';
+      last.textContent = end > 0 ? periodOf(end) + (end === current && periodOf(end) ? shown : '') : '';
       this._periods.replaceChildren(first, last);
       this._periods.hidden = !(periodOf(0) || periodOf(end));
       if (this._plot.parentNode !== this._root) this._root.replaceChildren(this._plot, this._axis, this._periods);

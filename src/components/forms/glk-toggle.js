@@ -1,4 +1,4 @@
-import { GlkFormElement, checkControlSheet, forwardHostClicks, applyControlName, CONTROL_NAME_ATTRS } from '../../base.js';
+import { GlkFormElement, checkControlSheet, forwardHostClicks, applyControlName, submitOnEnter, CONTROL_NAME_ATTRS } from '../../base.js';
 
 // A name without a visible label (since 1.33.1), for a control at the end of
 // a row whose title stands on the left: aria-label or aria-labelledby on the
@@ -64,11 +64,13 @@ class GlkToggle extends GlkFormElement {
     };
     this._input.addEventListener('change', this._onChange);
     this._unforwardClicks = forwardHostClicks(this, () => this._input);
+    this._unsubmit = submitOnEnter(this, this._input);
   }
 
   teardownEvents() {
     this._input?.removeEventListener('change', this._onChange);
     this._unforwardClicks?.();
+    this._unsubmit?.();
   }
 
   onAttributeChanged(name) {

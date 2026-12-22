@@ -1,5 +1,6 @@
 import { GlkElement } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // An item of <glk-menu> (since 1.32.0): GlassKit's .glass-menu__item. The
 // label is its content; slot="icon" goes before it, slot="trailing" after

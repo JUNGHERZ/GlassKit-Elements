@@ -1,10 +1,14 @@
-import { GlkFormElement } from './base.js';
+import { GlkFormElement, submitOnEnter } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // The browser's input event is composed: it reaches the host by itself,
 // retargeted. Until 1.36.0 the element sent one of its own on top, and a
 // listener on the host got every key twice. One that is not composed is
 // still handed on.
+//
+// Enter sends the element's form (since 1.45.0), as in a native field; see
+// submitOnEnter() in base.js.
 
 const SEARCH_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`;
 
@@ -52,10 +56,12 @@ class GlkSearch extends GlkFormElement {
       if (!e.composed) this.dispatchEvent(new Event('input', { bubbles: true }));
     };
     this._input.addEventListener('input', this._onInput);
+    this._unsubmit = submitOnEnter(this, this._input);
   }
 
   teardownEvents() {
     this._input?.removeEventListener('input', this._onInput);
+    this._unsubmit?.();
   }
 
   onAttributeChanged(name) {

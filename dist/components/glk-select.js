@@ -1,5 +1,6 @@
 import { GlkFormElement, CONTROL_NAME_ATTRS, fieldLabelSheet, applyControlName } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // The wanted value. A select can show a value only once an option carries it,
 // and the options arrive late: they are copied in a frame after connecting,

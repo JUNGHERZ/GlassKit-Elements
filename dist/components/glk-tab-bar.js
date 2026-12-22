@@ -1,6 +1,7 @@
 import { GlkElement } from './base.js';
 import { a as attachDroplet } from './shared/glasskit-droplet-hzz2ey4D.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // droplet (since 1.27.0): the active item sits on a drop of glass that glides
 // to the next one and can be dragged — GlassKit's .glass-tab-bar--droplet,

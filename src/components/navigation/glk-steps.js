@@ -77,6 +77,8 @@ class GlkSteps extends GlkElement {
     else this._build();
   }
 
+  _wordsChanged() { this._build(); }
+
   get current() { return Number(this.getAttribute('current')) || 0; }
   set current(v) { this.setAttribute('current', String(Number(v) || 0)); }
 
@@ -106,7 +108,7 @@ class GlkSteps extends GlkElement {
     }
   }
 
-  get doneLabel() { return this.getAttribute('done-label') || 'done'; }
+  get doneLabel() { return this._word('done', 'done-label'); }
   set doneLabel(v) {
     if (v) this.setAttribute('done-label', v);
     else this.removeAttribute('done-label');

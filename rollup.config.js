@@ -22,6 +22,9 @@ const componentEntries = Object.fromEntries(
 // Rollup never duplicates an entry module, so every component imports that
 // one file and a project's subclass shares the same GlkElement identity.
 componentEntries.base = 'src/base.js';
+// words.js as well: setWords() without the elements, for a page that sets
+// its words before it imports them (the `./words.js` export).
+componentEntries.words = 'src/words.js';
 
 export default [
   // Full bundle (IIFE) — for CDN <script> usage

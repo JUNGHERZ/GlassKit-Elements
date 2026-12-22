@@ -408,7 +408,7 @@ class GlkSegmented extends GlkFormElement {
   /** The "more" option's text — its count — and the sign of the counts it holds. */
   _fillMore(folded) {
     const options = this.options;
-    const label = (this.getAttribute('more-label') || '{count} more').replace('{count}', String(folded.length));
+    const label = this.moreLabel.replace('{count}', String(folded.length));
     this._moreText.textContent = label;
     const counted = folded.map(b => options[this._buttons().indexOf(b)]).filter(o => o && badgeText(o.badge));
     let name = label;
@@ -465,7 +465,7 @@ class GlkSegmented extends GlkFormElement {
   _applyInherited() {
     const on = this.getBoolAttr('inherited');
     this._group.classList.toggle('glass-segmented--inherited', on);
-    this._inheritedNote.textContent = this.getAttribute('inherited-label') || 'inherited';
+    this._inheritedNote.textContent = this.inheritedLabel;
     if (on) this._group.setAttribute('aria-describedby', 'inherited-note');
     else this._group.removeAttribute('aria-describedby');
   }
@@ -573,6 +573,12 @@ class GlkSegmented extends GlkFormElement {
     }
   }
 
+  _wordsChanged() {
+    this._menuSignature = null;
+    this._fit();
+    this._applyInherited();
+  }
+
   resetValue() { this.value = this._initialValue; }
   restoreValue(state) { if (typeof state === 'string') this.value = state; }
 
@@ -628,7 +634,7 @@ class GlkSegmented extends GlkFormElement {
   }
 
   /** The "more" option's text, with {count}; "{count} more" when unset. */
-  get moreLabel() { return this.getAttribute('more-label') || '{count} more'; }
+  get moreLabel() { return this._word('more', 'more-label'); }
   set moreLabel(v) { if (v) this.setAttribute('more-label', v); else this.removeAttribute('more-label'); }
 
   /** "sum" (the default) or "dot". */
@@ -638,7 +644,7 @@ class GlkSegmented extends GlkFormElement {
   get inherited() { return this.getBoolAttr('inherited'); }
   set inherited(v) { this.setBoolAttr('inherited', v); }
 
-  get inheritedLabel() { return this.getAttribute('inherited-label') || 'inherited'; }
+  get inheritedLabel() { return this._word('inherited', 'inherited-label'); }
   set inheritedLabel(v) { if (v) this.setAttribute('inherited-label', v); else this.removeAttribute('inherited-label'); }
   set overflow(v) {
     if (v) this.setAttribute('overflow', String(v));

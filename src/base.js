@@ -1,4 +1,5 @@
 import { componentsSheet, tokensCss } from '@jungherz-de/glasskit/glasskit-styles.js';
+import { groupFor, onWords, resolveLocale, wordFor } from './words.js';
 
 // ── Design Tokens ──
 // The shadow roots deliberately adopt the *components* sheet only. Adopting
@@ -101,16 +102,34 @@ function syncAllSurfaces() {
   }
 }
 
+// The elements' own words (words.js) and the language of <html> (both since
+// 1.45.0): a word set later, or a page that switches its language, reaches
+// the elements that are there. The count lets an element that was out of
+// the document in the meantime catch up. A lang further down the page is
+// read at the element's next change, as it always was.
+let wordsCount = 0;
+
+function syncAllWords(lang) {
+  wordsCount += 1;
+  for (const instance of instances) {
+    instance._wordsSeen = wordsCount;
+    instance._wordsChanged(lang);
+  }
+}
+
+onWords(() => syncAllWords(false));
+
 if (typeof window !== 'undefined' && typeof MutationObserver !== 'undefined') {
   const observer = new MutationObserver(records => {
     if (records.some(r => r.attributeName === 'data-theme')) syncAllThemes();
     if (records.some(r => r.attributeName === 'data-density')) syncAllDensities();
     if (records.some(r => r.attributeName === 'data-surface')) syncAllSurfaces();
     if (records.some(r => r.attributeName === DEFAULTS_ATTR)) syncDefaultTokens();
+    if (records.some(r => r.attributeName === 'lang')) syncAllWords(true);
   });
   observer.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['data-theme', 'data-density', 'data-surface', DEFAULTS_ATTR]
+    attributeFilter: ['data-theme', 'data-density', 'data-surface', DEFAULTS_ATTR, 'lang']
   });
 }
 
@@ -178,6 +197,39 @@ fieldLabelSheet.replaceSync(`
     overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
   }
 `);
+
+// What can be used in a slot over a field: an enabled control (<glk-button>,
+// <glk-select> … are form-associated, so they count), a link, an element with
+// tabindex, and since 1.45.0 the kit's own elements that are none of these —
+// <glk-menu>, <glk-popover> and <glk-tooltip>, whose trigger lies inside them,
+// <glk-pill> and an interactive <glk-badge> (#113).
+const WRAPS_TRIGGER = ['glk-menu', 'glk-popover', 'glk-tooltip'];
+const USABLE = [':enabled', 'a[href]', '[tabindex]:not(:disabled)', ...WRAPS_TRIGGER, 'glk-pill:not([disabled])', 'glk-badge[interactive]'];
+
+/**
+ * The rules for slots that lie over a field (glk-input's affixes, the actions
+ * and the reference of glk-textarea), whose place lets the pointer through to
+ * the field: what can be used takes it. GlassKit's own rule cannot reach
+ * slotted elements, and ::slotted() sees the slotted element, not what is
+ * inside it: a control wrapped in a <span> of the page's own needs
+ * pointer-events: auto from the page. The panels of the three wrappers do not
+ * take over the place's one line of text (since 1.45.0). Simple selectors
+ * only inside ::slotted(), so that no browser drops the rule.
+ */
+export const slotPointerRules = (...places) => {
+  const each = list => places.flatMap(place => list.map(s => `${place} ::slotted(${s})`)).join(',\n  ');
+  return `
+  ${each(USABLE)} { pointer-events: auto; }
+  ${each(WRAPS_TRIGGER)} { white-space: normal; }`;
+};
+
+/**
+ * The controls among slotted elements: those with a disabled property, and
+ * the triggers inside a menu, a popover and a tooltip (since 1.45.0).
+ */
+export const slottedControls = els => els.flatMap(el => (WRAPS_TRIGGER.includes(el.localName)
+  ? slottedControls([...el.children].filter(child => child.slot === 'trigger'))
+  : 'disabled' in el ? [el] : []));
 
 /** The host's naming attributes that check controls, fields and glk-button hand to their native control. */
 export const CONTROL_NAME_ATTRS = ['aria-label', 'aria-labelledby'];
@@ -292,6 +344,82 @@ export function forwardHostClicks(host, getField) {
   return () => host.removeEventListener('click', onClick);
 }
 
+// ── Enter in a Field ──
+// Enter in a native field sends its form. The fields of glk-input,
+// glk-search, glk-checkbox, glk-radio and glk-toggle lie in a shadow root
+// and have no form, so nothing happened there until 1.45.0 (#112).
+
+// The types that send a form without a submit button, as long as there is
+// one such field only. What Chrome, Safari and Firefox do, not the longer
+// list of the HTML standard: a date field neither sends such a form nor
+// counts in it. type is read from the field: a browser without a month
+// picker says "text" for it, and treats it as text.
+const LINE_TYPES = new Set(['text', 'search', 'tel', 'url', 'email', 'password', 'number']);
+const enterFields = new WeakMap();   // host → the native field inside
+
+const isLine = el => LINE_TYPES.has((el.localName === 'input' ? el : enterFields.get(el))?.type);
+
+/**
+ * What Enter in a field does natively: a click on the form's first submit
+ * button, nothing if that one is disabled; without a submit button the form
+ * is sent if the field is its only line of text.
+ */
+function submitImplicitly(form, host) {
+  // Through the prototype: a control named "elements" or "requestSubmit"
+  // hides the form's own.
+  const { get } = Object.getOwnPropertyDescriptor(HTMLFormElement.prototype, 'elements');
+  const controls = [...get.call(form)];
+  // <input type="image"> submits as well, but is not among the elements.
+  const images = [...form.getRootNode().querySelectorAll('input[type="image" i]')].filter(el => el.form === form);
+  const [button] = [...controls.filter(el => el.type === 'submit'), ...images]
+    .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  if (button) {
+    if (!button.matches(':disabled')) button.click();
+  } else if (isLine(host) && controls.filter(isLine).length === 1) {
+    HTMLFormElement.prototype.requestSubmit.call(form);
+  }
+}
+
+/**
+ * For elements around one native field: Enter in it sends the element's
+ * form, as Enter in a native field does. Returns the teardown.
+ *
+ * It listens to keypress, as the browsers do for their own fields: none
+ * follows a keydown that was prevented, nor the Enter that ends an IME's
+ * composition. The form is sent once the event has bubbled, so
+ * preventDefault() on it counts too, and after the change event the browser
+ * sends on Enter. A page that sent the form itself on this key — the way
+ * around the missing Enter until 1.45.0 — has sent it once: no second time.
+ */
+export function submitOnEnter(host, field) {
+  enterFields.set(host, field);
+  let watched = null, sent = false;
+  const onSubmit = () => { sent = true; };
+  const watch = (form) => {
+    sent = false;
+    if (form === watched) return;
+    watched?.removeEventListener('submit', onSubmit, true);
+    form?.addEventListener('submit', onSubmit, true);
+    watched = form;
+  };
+  const onKeyDown = (e) => { if (e.key === 'Enter') watch(host.form); };
+  const onKeyPress = (e) => {
+    if (e.key !== 'Enter' || e.isComposing || e.ctrlKey || e.altKey || e.metaKey) return;
+    const form = host.form;
+    if (!form) return;
+    setTimeout(() => {
+      if (!e.defaultPrevented && !sent && host.form === form) submitImplicitly(form, host);
+    });
+  };
+  field.addEventListener('keydown', onKeyDown);
+  field.addEventListener('keypress', onKeyPress);
+  return () => {
+    watch(null);
+    field.removeEventListener('keydown', onKeyDown);
+    field.removeEventListener('keypress', onKeyPress);
+  };
+}
+
 // ── Base Class ──
 
 export class GlkElement extends HTMLElement {
@@ -345,6 +473,7 @@ export class GlkElement extends HTMLElement {
       // onAttributeChanged yet — render() reads the attributes anyway.
       this._upgradeProperties();
       this._initialized = true;
+      this._wordsSeen = wordsCount;
 
       // Create theme wrapper (display:contents makes it layout-transparent)
       this._wrapper = document.createElement('div');
@@ -364,6 +493,10 @@ export class GlkElement extends HTMLElement {
       this._syncTheme(getCurrentTheme());
       this._syncDensity(getCurrentDensity());
       this._syncSurface(getCurrentSurface());
+      if (this._wordsSeen !== wordsCount) {
+        this._wordsSeen = wordsCount;
+        this._wordsChanged(true);
+      }
     }
 
     // Everything below runs on every connect, not just the first. Moving an
@@ -447,6 +580,28 @@ export class GlkElement extends HTMLElement {
       this._wrapper.removeAttribute('data-surface');
     }
   }
+
+  /**
+   * One of the element's own words (since 1.45.0): its attribute, else the
+   * page's word for the language around the element (setWords), else English.
+   * key is a name in words.js, "close" or "pager.next".
+   */
+  _word(key, attr) {
+    return (attr && this.getAttribute(attr)) || wordFor(key, this._language());
+  }
+
+  /** A whole group of them, "month" or "sort", as an object. */
+  _wordGroup(group) { return groupFor(group, this._language()); }
+
+  /** The language of the element's words, dates and figures. */
+  _language() { return resolveLocale(this.getAttribute('locale'), this); }
+
+  /**
+   * Subclasses with words, dates or figures of their own override it to
+   * write them again: the page set words, or — lang is true — the language
+   * of <html> changed.
+   */
+  _wordsChanged(lang) {}
 
   /** Subclasses override to build inner DOM inside this._wrapper. */
   render() {}

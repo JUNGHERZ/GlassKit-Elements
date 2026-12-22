@@ -1,13 +1,15 @@
 import { GlkElement } from './base.js';
-import { a as attachSortable } from './shared/sortable-B84NQYAS.js';
+import { a as attachSortable, s as sortMessages } from './shared/sortable-_lhwUw6O.js';
 import { k as keepFocus } from './shared/keep-focus-G4BvcQC6.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // sortable (since 1.32.0): the items can be reordered by mouse, touch and
 // keyboard; lists with the same group exchange items, and drop them onto
 // breadcrumbs of that group. See sortable.js for the events. An item with `container` takes a
 // dropped item inside it (a submenu): that level is not in this list, so
-// the page moves it. `messages` translates the announcements.
+// the page moves it. `messages` words the announcements, setWords() for
+// every list and tree of a language (sort, since 1.45.0).
 //
 // Single items change in place (since 1.32.0): the page appends, removes,
 // moves and updates items with the DOM's own methods, without rendering the
@@ -251,7 +253,7 @@ class GlkList extends GlkElement {
         containerOf: () => this,
         childrenOf: (container) => (container === this ? this._items() : []),
         canContain: (item) => item.hasAttribute('container'),
-        nameOf: (container) => (container === this ? this.header || this.getAttribute('aria-label') || 'list' : container.title),
+        nameOf: (container) => (container === this ? this.header || this.getAttribute('aria-label') || sortMessages(this).list : container.title),
         // Into a container item: that level is elsewhere, the page moves it.
         insert: (container, item, ref) => (container === this ? this.insertBefore(item, ref) && undefined : false),
         mark: (item, messages) => item._setSortable?.(messages),
@@ -363,7 +365,9 @@ class GlkList extends GlkElement {
     else this.removeAttribute('handle');
   }
 
-  /** The texts of the announcements, translated (see SORT_MESSAGES); the items take them at once. */
+  _wordsChanged() { this._sort?.sync(); }
+
+  /** The texts of the announcements, over the page's words (see sortMessages); the items take them at once. */
   get messages() { return this._messages ?? null; }
   set messages(v) {
     this._messages = v || null;

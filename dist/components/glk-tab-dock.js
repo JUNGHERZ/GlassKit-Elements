@@ -1,5 +1,6 @@
 import { GlkElement } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // The floating bar with its accessory, at the bottom edge — or since 1.32.0
 // upright at a side: orientation="vertical" stacks the bar and the accessory

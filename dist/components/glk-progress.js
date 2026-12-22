@@ -1,5 +1,6 @@
 import { GlkElement } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // variant: success or error; since 1.43.0 also warning (a deadline that
 // comes close), neutral (a share that is neither good nor bad, in the text

@@ -1,5 +1,6 @@
 import { GlkElement } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // The round button beside the floating bar, or in a bar's leading place.
 // show-label (since 1.33.0) sets its label under it as well — in a rail

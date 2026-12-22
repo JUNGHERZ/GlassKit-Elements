@@ -1,5 +1,6 @@
 import { GlkFormElement, CONTROL_NAME_ATTRS, fieldLabelSheet, applyControlName } from './base.js';
 import { o as openPanel } from './shared/overlay-Cqo4TAXj.js';
+import { fill } from './words.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 
 // A field that holds its chosen values as chips (since 1.44.0), with a text
@@ -150,7 +151,6 @@ function toneColor(tone) {
 }
 
 /** "{label} added" with its placeholders filled. */
-const fill = (text, values) => text.replace(/\{(\w+)\}/g, (m, key) => (key in values ? String(values[key]) : m));
 
 /** Whether node lies in host, through shadow roots. */
 const within = (node, host) => {
@@ -281,8 +281,6 @@ class GlkChipField extends GlkFormElement {
 
   _rtl() { return getComputedStyle(this._field).direction === 'rtl'; }
 
-  _text(name, fallback) { return this.getAttribute(name) || fallback; }
-
   /** Sets the values; by the user, it says so in the events. */
   _setValues(values, { user = false, added = null, removed = null } = {}) {
     this._values = this._clean(values);
@@ -303,7 +301,7 @@ class GlkChipField extends GlkFormElement {
     this._known.set(option.value, this._known.get(option.value) ?? option);
     const values = this.multiple ? [...this._values.filter(v => v !== option.value), option.value] : [option.value];
     this._setValues(values, { user: true, added: option.value });
-    this._say(fill(this._text('added-label', '{label} added'), { label: this._optionOf(option.value).label }));
+    this._say(fill(this._word('chipField.added', 'added-label'), { label: this._optionOf(option.value).label }));
     this._setQuery('');
     if (this.multiple) this._openMenu({ keep: option.value });
     else { this._wantOpen = false; this._closeMenu(); }
@@ -318,7 +316,7 @@ class GlkChipField extends GlkFormElement {
       this._showRequired = true;
       this._applyHint();
     }
-    this._say(fill(this._text('removed-label', '{label} removed'), { label }));
+    this._say(fill(this._word('chipField.removed', 'removed-label'), { label }));
   }
 
   /** Typed text as a value (free): an option of that name, or the text itself. */
@@ -411,7 +409,7 @@ class GlkChipField extends GlkFormElement {
     chip._text.textContent = option.label;
     label.replaceChildren(...(icon ? [chip._icon] : []), chip._text);
     chip._remove.hidden = readonly || disabled;
-    chip._remove.setAttribute('aria-label', fill(this._text('remove-label', 'Remove {label}'), { label: option.label }));
+    chip._remove.setAttribute('aria-label', fill(this._word('chipField.remove', 'remove-label'), { label: option.label }));
   }
 
   /** An option's own icon: a copy of an element, or an image from a URL. */
@@ -458,7 +456,7 @@ class GlkChipField extends GlkFormElement {
 
   /** The list's name, "Linked orders, 3 chosen", and the count the input is described by. */
   _applyCount() {
-    const count = fill(this._text('count-label', '{count} chosen'), { count: this._values.length });
+    const count = fill(this._word('chipField.count', 'count-label'), { count: this._values.length });
     const name = this._name();
     this._list.setAttribute('aria-label', name ? `${name}, ${count}` : count);
     this._summary.textContent = this._values.length ? count : '';
@@ -482,7 +480,7 @@ class GlkChipField extends GlkFormElement {
     if (!this._hint) return;
     const missing = Boolean(this._showRequired) && this._missing() && this._internals.willValidate;
     const error = this.getBoolAttr('error') || missing;
-    const text = missing ? this._text('required-label', 'Choose at least one') : (this.getAttribute('hint') || '');
+    const text = missing ? this._word('chipField.required', 'required-label') : (this.getAttribute('hint') || '');
     this._hint.textContent = text;
     this._hint.hidden = !text;
     this._hint.classList.toggle('glass-hint--error', error);
@@ -511,7 +509,7 @@ class GlkChipField extends GlkFormElement {
   // The values themselves are the verdict: no native field holds them.
   syncValidity() {
     if (!this._input) return;
-    if (this._missing()) this._internals.setValidity({ valueMissing: true }, this._text('required-label', 'Choose at least one'), this._input);
+    if (this._missing()) this._internals.setValidity({ valueMissing: true }, this._word('chipField.required', 'required-label'), this._input);
     else this._internals.setValidity({});
     this._applyHint();
   }
@@ -577,7 +575,7 @@ class GlkChipField extends GlkFormElement {
   }
 
   _applyEmptyText() {
-    this._emptySlot.textContent = this._text('empty-label', 'No match');
+    this._emptySlot.textContent = this._word('chipField.empty', 'empty-label');
   }
 
   // ── The list of suggestions ──
@@ -610,7 +608,7 @@ class GlkChipField extends GlkFormElement {
       const icon = this.createElement('span', ['glass-menu__icon']);
       icon.innerHTML = ICONS.plus;
       const label = this.createElement('span', ['glass-menu__label']);
-      label.textContent = fill(this._text('create-label', 'Create “{text}”'), { text: row.create });
+      label.textContent = fill(this._word('chipField.create', 'create-label'), { text: row.create });
       el.append(icon, label);
       if (multiple) el.setAttribute('aria-selected', 'false');
       return el;
@@ -692,7 +690,7 @@ class GlkChipField extends GlkFormElement {
     this._footer.hidden = !this._footerSlot.assignedNodes().some(n => n.nodeType === Node.ELEMENT_NODE || n.textContent.trim());
     if (empty && !this._wasEmpty) {
       const custom = this._emptySlot.assignedNodes().map(n => n.textContent).join(' ').trim();
-      this._say(custom || this._text('empty-label', 'No match'));
+      this._say(custom || this._word('chipField.empty', 'empty-label'));
     }
     this._wasEmpty = empty;
   }
@@ -843,7 +841,7 @@ class GlkChipField extends GlkFormElement {
     if (!this._field || !this.isConnected) return;
     const chips = [...this._list.children];
     const folding = this._shouldFold();
-    const sig = `${folding}|${this._probeWidth}|${this._chipsDrawn}|${this.getAttribute('more-label')}`;
+    const sig = `${folding}|${this._probeWidth}|${this._chipsDrawn}|${this._word('more', 'more-label')}`;
     if (!force && sig === this._foldSig) return;
     this._foldSig = sig;
     this._field.classList.toggle('glass-chip-field--folded', folding);
@@ -884,7 +882,7 @@ class GlkChipField extends GlkFormElement {
     this._more.hidden = folded === 0;
     const text = `+${folded}`;
     if (this._more.textContent !== text) this._more.textContent = text;
-    this._more.setAttribute('aria-label', fill(this._text('more-label', '{count} more'), { count: folded }));
+    this._more.setAttribute('aria-label', fill(this._word('more', 'more-label'), { count: folded }));
   }
 
   /** "+n": the field opens; read-only, the chips unfold until the focus leaves. */
@@ -1289,6 +1287,14 @@ class GlkChipField extends GlkFormElement {
         break;
       // hint, error, required, required-label: syncValidity() after every change.
     }
+  }
+
+  _wordsChanged() {
+    this._renderChips();
+    this._applyEmptyText();
+    this.syncValidity();
+    this._refreshMenu();
+    this._scheduleFold();
   }
 
   // ── API ──

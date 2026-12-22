@@ -10,10 +10,23 @@ import { GlkFormElement } from '../../base.js';
 // retargeted. Until 1.36.0 the element sent one of its own on top, and a
 // listener on the host got every step twice. One that is not composed is
 // still handed on.
+//
+// The text at the end of the label row is the value with its unit (since
+// 1.45.0; until then a percent sign stood after every value): unit="days"
+// writes "30 days", unit="" the bare number, no unit attribute "30%". A
+// unit that begins with a letter keeps a space before it, a sign stands at
+// the number ("21°"), and white space of its own stays (unit=" €"). Where
+// a unit is not enough, the property format writes the whole text from the
+// number:
+//
+//   range.format = v => (v === 0 ? 'off' : `${Math.floor(v / 60)} h ${v % 60} min`);
+//
+// The slider says the same text (aria-valuetext); before, a screen reader
+// heard the number alone.
 
 class GlkRange extends GlkFormElement {
   static get observedAttributes() {
-    return ['label', 'min', 'max', 'value', 'step', 'name'];
+    return ['label', 'min', 'max', 'value', 'step', 'name', 'unit'];
   }
 
   render() {
@@ -30,16 +43,18 @@ class GlkRange extends GlkFormElement {
     header.appendChild(this._labelEl);
     header.appendChild(this._valueEl);
 
+    // step before value: a browser holds the value to the step it knows when
+    // the value arrives. The other way round value="7.5" step="0.1" started
+    // at 8 (until 1.45.0).
+    const step = this.getAttribute('step');
     this._input = this.createElement('input', ['glass-range'], {
       id: 'field',
       type: 'range',
       min: this.getAttribute('min') || '0',
       max: this.getAttribute('max') || '100',
+      ...(step ? { step } : {}),
       value: this.getAttribute('value') || '50'
     });
-
-    const step = this.getAttribute('step');
-    if (step) this._input.setAttribute('step', step);
 
     const name = this.getAttribute('name');
     if (name) this._input.setAttribute('name', name);
@@ -84,11 +99,17 @@ class GlkRange extends GlkFormElement {
       case 'label':
         this._labelEl.textContent = this.getAttribute('label') || '';
         break;
+      // The browser holds the value between min and max and on a step: the
+      // text and the form's value follow it (since 1.45.0).
       case 'min':
         this._input.min = this.getAttribute('min') || '0';
+        this._updateValueDisplay();
+        this._syncFormValue();
         break;
       case 'max':
         this._input.max = this.getAttribute('max') || '100';
+        this._updateValueDisplay();
+        this._syncFormValue();
         break;
       case 'value':
         this._input.value = this.getAttribute('value') || '50';
@@ -97,6 +118,11 @@ class GlkRange extends GlkFormElement {
         break;
       case 'step':
         this._input.step = this.getAttribute('step') || '';
+        this._updateValueDisplay();
+        this._syncFormValue();
+        break;
+      case 'unit':
+        this._updateValueDisplay();
         break;
       case 'name':
         this._input.setAttribute('name', this.getAttribute('name') || '');
@@ -106,8 +132,18 @@ class GlkRange extends GlkFormElement {
 
   applyDisabled(disabled) { this._input.disabled = disabled; }
 
+  /** The value as text: format's, or the number with its unit. */
+  _valueText() {
+    const text = this._format?.(Number(this._input.value));
+    if (text !== null && text !== undefined) return String(text);
+    const unit = this.unit;
+    return `${this._input.value}${/^\p{L}/u.test(unit) ? '\u00A0' : ''}${unit}`;
+  }
+
   _updateValueDisplay() {
-    this._valueEl.textContent = `${this._input.value}%`;
+    const text = this._valueText();
+    this._valueEl.textContent = text;
+    this._input.setAttribute('aria-valuetext', text);
   }
 
   _syncFormValue() {
@@ -129,6 +165,24 @@ class GlkRange extends GlkFormElement {
     this._input.value = value;
     this._updateValueDisplay();
     this._syncFormValue();
+  }
+
+  /** What stands after the number (since 1.45.0): "%" without the attribute. */
+  get unit() { return this.getAttribute('unit') ?? '%'; }
+  set unit(v) {
+    if (v === null || v === undefined) this.removeAttribute('unit');
+    else this.setAttribute('unit', String(v));
+  }
+
+  /**
+   * Writes the value's text from the number (since 1.45.0), instead of the
+   * unit; where it returns null or undefined, the unit stands. Null when
+   * unset. Set it again when something else it reads has changed.
+   */
+  get format() { return this._format ?? null; }
+  set format(v) {
+    this._format = typeof v === 'function' ? v : null;
+    if (this._input) this._updateValueDisplay();
   }
 }
 

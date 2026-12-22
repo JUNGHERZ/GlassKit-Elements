@@ -1,6 +1,6 @@
 {
   "name": "@jungherz-de/glasskit-elements",
-  "version": "1.44.5",
+  "version": "1.45.0",
   "description": "Vanilla JavaScript Web Components wrapping the GlassKit CSS glassmorphism library",
   "license": "MIT",
   "homepage": "https://glasskit-elements.jungherz.com",
@@ -20,6 +20,7 @@
       "default": "./dist/glasskit-elements.js"
     },
     "./base.js": "./dist/components/base.js",
+    "./words.js": "./dist/components/words.js",
     "./components/*.js": "./dist/components/*.js",
     "./package.json": "./package.json"
   },
@@ -49,10 +50,10 @@
     "vanilla-js"
   ],
   "peerDependencies": {
-    "@jungherz-de/glasskit": ">=1.44.5"
+    "@jungherz-de/glasskit": ">=1.45.0"
   },
   "devDependencies": {
-    "@jungherz-de/glasskit": "^1.44.5",
+    "@jungherz-de/glasskit": "^1.45.0",
     "@rollup/plugin-node-resolve": "^15.0.0",
     "@rollup/plugin-terser": "^0.4.0",
     "rollup": "^4.0.0"

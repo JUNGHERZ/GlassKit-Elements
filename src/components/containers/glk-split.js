@@ -309,6 +309,8 @@ class GlkSplit extends GlkElement {
   }
   _asSheet() { return this._asideForm === 'sheet' || this._asideForm === 'bottom'; }
 
+  _wordsChanged() { this._applyLabels(); }
+
   /** The names: the rail's landmark and button, the column's region and sheet, the close button. */
   _applyLabels() {
     const rail = this.getAttribute('rail-label') || '';
@@ -318,7 +320,7 @@ class GlkSplit extends GlkElement {
     // "Sections: Projects" — the rail's name, then where the user is; read
     // from the button's content, so a new section's name needs nothing.
     const where = this._railLabelSlot.assignedNodes({ flatten: true }).some(n => n.textContent.trim());
-    this._railPrefix.textContent = rail ? (where ? `${rail}: ` : rail) : (where ? '' : 'Navigation');
+    this._railPrefix.textContent = rail ? (where ? `${rail}: ` : rail) : (where ? '' : this._word('split.rail'));
     this._asidePane.setAttribute('aria-label', aside);
     this._sheet.setAttribute('label', aside);
     this._sheet.setAttribute('close-label', this.closeLabel);
@@ -521,10 +523,10 @@ class GlkSplit extends GlkElement {
   get railLabel() { return this.getAttribute('rail-label') || ''; }
   set railLabel(v) { if (v) this.setAttribute('rail-label', v); else this.removeAttribute('rail-label'); }
 
-  get asideLabel() { return this.getAttribute('aside-label') || 'Details'; }
+  get asideLabel() { return this._word('split.aside', 'aside-label'); }
   set asideLabel(v) { if (v) this.setAttribute('aside-label', v); else this.removeAttribute('aside-label'); }
 
-  get closeLabel() { return this.getAttribute('close-label') || 'Close'; }
+  get closeLabel() { return this._word('close', 'close-label'); }
   set closeLabel(v) { if (v) this.setAttribute('close-label', v); else this.removeAttribute('close-label'); }
 
   /** The detail sheet's state below aside-below. */

@@ -1,5 +1,6 @@
 import { GlkElement } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // Empty state for lists and result pages. Came back from EhrenPfoten in 1.15.0.
 //

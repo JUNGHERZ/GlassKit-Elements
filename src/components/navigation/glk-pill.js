@@ -4,6 +4,7 @@ import { GlkElement } from '../../base.js';
 // compact density, --gl-pill-size for any other (since 1.42.0).
 //
 // Attributes: label (the button's aria-label), disabled
+// Properties: disabled (since 1.45.0)
 // Part:       button (since 1.42.0) — the native button
 // Event:      glk-click
 
@@ -65,6 +66,9 @@ class GlkPill extends GlkElement {
     if (value === null) this._btn.removeAttribute(attr);
     else this._btn.setAttribute(attr, value);
   }
+
+  get disabled() { return this.getBoolAttr('disabled'); }
+  set disabled(v) { this.setBoolAttr('disabled', v); }
 }
 
 customElements.define('glk-pill', GlkPill);

@@ -1,5 +1,6 @@
 import { GlkFormElement } from './base.js';
-import { i as isoDate, r as resolveLocale, f as formatters, p as parseIso, l as firstWeekday, a as parseJsonObject, e as weekdayShort, c as addDays, m as isTone } from './shared/dates-DKTSft7C.js';
+import { i as isoDate, f as formatters, p as parseIso, k as firstWeekday, a as parseJsonObject, c as weekdayShort, b as addDays, l as isTone } from './shared/dates-BpVj78Wi.js';
+import { resolveLocale, ENGLISH } from './words.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 
 // One month with a day to pick. Came back from EhrenPfoten in 1.16.0.
@@ -51,11 +52,6 @@ const CHEVRON_RIGHT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6
 const STEPS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 const CELLS = 42;
 const MONTH = /^\d{4}-\d{2}$/;
-const PRESET_LABELS = {
-  today: 'Today', yesterday: 'Yesterday', 'last-7': 'Last 7 days', 'last-30': 'Last 30 days', 'last-90': 'Last 90 days',
-  'this-week': 'This week', 'last-week': 'Last week', 'this-month': 'This month', 'last-month': 'Last month',
-  'this-year': 'This year', 'last-year': 'Last year',
-};
 
 /** "from/to" → [from, to] in order, or null. */
 function parseRange(text) {
@@ -181,16 +177,37 @@ class GlkCalendar extends GlkFormElement {
 
   /** The preset chips (since 1.43.0), the page's own beside them. */
   _buildPresets() {
-    const keys = (this.getAttribute('presets') || '').split(',').map(k => k.trim()).filter(k => k in PRESET_LABELS);
-    let labels = {};
-    try { labels = JSON.parse(this.getAttribute('preset-labels') || '{}') || {}; } catch { labels = {}; }
+    const keys = (this.getAttribute('presets') || '').split(',').map(k => k.trim()).filter(k => Object.hasOwn(ENGLISH.presets, k));
     for (const chip of [...this._presets.querySelectorAll('button[data-preset]')]) chip.remove();
     for (const key of keys) {
       const chip = this.createElement('button', ['glass-badge', 'glass-badge--interactive'], { type: 'button', 'data-preset': key, 'aria-pressed': 'false' });
-      chip.textContent = String(labels[key] ?? PRESET_LABELS[key]);
       this._presets.insertBefore(chip, this._presetSlot);
     }
+    this._labelPresets();
     this._applyPresets();
+  }
+
+  /** The chips' texts: preset-labels, the page's words, English. */
+  _labelPresets() {
+    let labels = {};
+    try { labels = JSON.parse(this.getAttribute('preset-labels') || '{}') || {}; } catch { labels = {}; }
+    for (const chip of this._presets.querySelectorAll('button[data-preset]')) {
+      chip.textContent = String(labels[chip.dataset.preset] ?? this._word(`presets.${chip.dataset.preset}`));
+    }
+  }
+
+  _wordsChanged(lang) {
+    this._applyLabels();
+    this._labelPresets();
+    if (!lang) return;
+    // The days are made anew: the one that held the focus takes it again.
+    const { activeElement } = this._shadow;
+    const iso = this._grid.contains(activeElement) ? activeElement.dataset.value : '';
+    this._build();
+    if (!iso) return;
+    const day = this._dayFor(iso);
+    if (day) this._setTabStop(day);
+    this.focus({ preventScroll: true });
   }
 
   /** The chips show while there are any; the one whose span is the value is pressed. */
@@ -265,8 +282,8 @@ class GlkCalendar extends GlkFormElement {
     const label = this.getAttribute('label');
     if (label) this._grid.setAttribute('aria-label', label);
     else this._grid.removeAttribute('aria-label');
-    this._prev.setAttribute('aria-label', this.getAttribute('prev-label') || 'Previous month');
-    this._next.setAttribute('aria-label', this.getAttribute('next-label') || 'Next month');
+    this._prev.setAttribute('aria-label', this._word('calendar.prev', 'prev-label'));
+    this._next.setAttribute('aria-label', this._word('calendar.next', 'next-label'));
   }
 
   // Show another month because the user asked for it — nav buttons or a key

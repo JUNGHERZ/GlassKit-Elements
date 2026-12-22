@@ -1,5 +1,5 @@
 import { GlkElement } from '../../base.js';
-import { resolveLocale } from '../../dates.js';
+import { resolveLocale } from '../../words.js';
 import '../feedback/glk-menu.js';
 import '../feedback/glk-menu-item.js';
 
@@ -149,6 +149,8 @@ class GlkPager extends GlkElement {
     this._update();
   }
 
+  _wordsChanged() { this._update(); }
+
   /** What the attributes say, read once per update. */
   _state() {
     const size = this.pageSize, total = this.total, approx = this.totalApprox;
@@ -163,20 +165,20 @@ class GlkPager extends GlkElement {
   _update() {
     if (!this._bar) return;
     const s = this._state(), n = v => s.f.grouped.format(v);
-    this._bar.setAttribute('aria-label', this.getAttribute('label') || 'Pages');
+    this._bar.setAttribute('aria-label', this._word('pager.label', 'label'));
     this._bar.classList.toggle('glass-pager--lg', this.getAttribute('size') === 'lg');
 
     // The range: the rows shown, emphasised, and the total.
     const from = s.total > 0 || s.approx ? (s.page - 1) * s.size + 1 : 0;
     const to = s.approx ? s.page * s.size : Math.min(s.total, s.page * s.size);
-    const total = s.approx ? (this.getAttribute('approx-label') || 'more than {total}').replace('{total}', n(s.total)) : n(s.total);
-    this._renderRange(this.getAttribute('range-label') || '{from}\u2013{to} of {total}', { from: n(from), to: n(to), total });
+    const total = s.approx ? this._word('pager.approx', 'approx-label').replace('{total}', n(s.total)) : n(s.total);
+    this._renderRange(this._word('pager.range', 'range-label'), { from: n(from), to: n(to), total });
 
     // The jump: from `jump` pages on, never for a single page.
     const raw = this.getAttribute('jump');
     const threshold = raw === null ? Infinity : (parseInt(raw, 10) || 0);
     this._jump.hidden = !(s.approx || (s.known > 1 && s.known >= threshold)) || raw === null;
-    const jumpLabel = this.getAttribute('jump-label') || 'Go to page';
+    const jumpLabel = this._word('pager.jump', 'jump-label');
     this._jumpText.data = jumpLabel;
     this._field.setAttribute('aria-label', s.approx ? jumpLabel : `${jumpLabel}, ${n(1)}\u2013${n(s.last)}`);
     this._field.style.setProperty('--gl-pager-field-chars', String(Math.max(2, String(s.last).length)));
@@ -186,7 +188,7 @@ class GlkPager extends GlkElement {
     // The sizes.
     const sizes = this.pageSizes;
     this._sizes.hidden = sizes.length < 2;
-    this._sizeText.textContent = (this.getAttribute('size-label') || '{n} per page').replace('{n}', n(s.size));
+    this._sizeText.textContent = this._word('pager.size', 'size-label').replace('{n}', n(s.size));
     const signature = `${sizes.join(',')}|${s.size}|${s.locale}`;
     if (signature !== this._sizesSignature) {
       this._sizesSignature = signature;
@@ -204,12 +206,12 @@ class GlkPager extends GlkElement {
     }
 
     // Previous, the numbers, next.
-    this._prev.setAttribute('aria-label', this.getAttribute('prev-label') || 'Previous page');
-    this._next.setAttribute('aria-label', this.getAttribute('next-label') || 'Next page');
+    this._prev.setAttribute('aria-label', this._word('pager.prev', 'prev-label'));
+    this._next.setAttribute('aria-label', this._word('pager.next', 'next-label'));
     this._prev.setAttribute('aria-disabled', String(s.page <= 1));
     this._next.setAttribute('aria-disabled', String(!s.approx && s.page >= s.known));
     const slots = pageSlots(s.page, s.last, this.numbers, s.approx);
-    this._renderNumbers(slots, s.page, n, this.getAttribute('page-label') || 'Page {page}', s.locale);
+    this._renderNumbers(slots, s.page, n, this._word('pager.page', 'page-label'), s.locale);
     this._measure();
   }
 

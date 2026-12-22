@@ -2,7 +2,7 @@
 // works on local calendar days — a date is "YYYY-MM-DD" in the element API
 // and a local Date inside — so a day never shifts across midnight the way a
 // UTC timestamp would. Names come from Intl, in the language resolveLocale()
-// finds for the element.
+// (words.js) finds for the element.
 
 const pad = n => String(n).padStart(2, '0');
 
@@ -28,31 +28,6 @@ function parseJsonObject(text) {
   } catch {
     return {};
   }
-}
-
-/**
- * The language to name days and months in: the element's locale attribute;
- * else the language of the page around it — the lang of the nearest
- * ancestor, looked up across shadow roots through their hosts, so
- * <html lang="de"> reaches an element inside another component's shadow
- * tree and a <section lang="en"> in a German page stays English; else the
- * browser's; else English. An empty lang means "unknown" in HTML and falls
- * through to the browser's language. (Since 1.19.2 — before, the browser's
- * language came right after the attribute.)
- */
-function resolveLocale(attr, el) {
-  if (attr) return attr;
-  for (let node = el; node; ) {
-    const tagged = node.closest?.('[lang]');
-    if (tagged) {
-      const lang = tagged.getAttribute('lang').trim();
-      if (lang) return lang;
-      break;
-    }
-    const root = node.getRootNode?.();
-    node = typeof ShadowRoot !== 'undefined' && root instanceof ShadowRoot ? root.host : null;
-  }
-  return (typeof navigator !== 'undefined' && navigator.language) || 'en';
 }
 
 // Intl formatters are cheap to keep and not to make; one set per locale.
@@ -148,4 +123,4 @@ function dateFormat(locale, options) {
   return f;
 }
 
-export { parseJsonObject as a, resolveWeekStart as b, addDays as c, dateFormat as d, weekdayShort as e, formatters as f, gridStart as g, isoMonth as h, isoDate as i, addMonths as j, isMonth as k, firstWeekday as l, isTone as m, parseIso as p, resolveLocale as r, weekdayIndex as w };
+export { parseJsonObject as a, addDays as b, weekdayShort as c, dateFormat as d, isoMonth as e, formatters as f, gridStart as g, addMonths as h, isoDate as i, isMonth as j, firstWeekday as k, isTone as l, parseIso as p, resolveWeekStart as r, weekdayIndex as w };

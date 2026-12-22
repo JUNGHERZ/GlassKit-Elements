@@ -1,5 +1,6 @@
 import { GlkElement } from '../../base.js';
-import { isoDate, parseIso, addDays, parseJsonObject, resolveLocale, formatters, weekdayShort, isTone } from '../../dates.js';
+import { isoDate, parseIso, addDays, parseJsonObject, formatters, weekdayShort, isTone } from '../../dates.js';
+import { resolveLocale } from '../../words.js';
 import { revealCentered } from '../../reveal.js';
 
 // A row of day chips that scrolls sideways — a booking horizon, the days
@@ -143,6 +144,17 @@ class GlkDateStrip extends GlkElement {
     if (name === 'value') this._syncValue();
     else if (name === 'label') this._applyLabel();
     else this._build();
+  }
+
+  _wordsChanged(lang) {
+    if (!lang) return;
+    // The chips are made anew: the one that held the focus takes it again.
+    const { activeElement } = this._shadow;
+    const iso = this._strip.contains(activeElement) ? activeElement.dataset.value : '';
+    this._build();
+    if (!iso) return;
+    this._setTabStop(this._chips().find(chip => chip.dataset.value === iso));
+    this.focus({ preventScroll: true });
   }
 
   /** The chip that is the tab stop takes the focus (since 1.33.2). */

@@ -7,6 +7,10 @@
 // subpath '@jungherz-de/glasskit-elements/base.js' for per-component setups.
 export { GlkElement, GlkFormElement } from './base.js';
 
+// The elements' own words in the page's language (since 1.45.0), also by
+// themselves as '@jungherz-de/glasskit-elements/words.js'.
+export { setWords } from './words.js';
+
 // Navigation
 export { GlkNav } from './components/navigation/glk-nav.js';
 export { GlkPill } from './components/navigation/glk-pill.js';

@@ -1,5 +1,6 @@
 import { GlkElement } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // A short message at the top of the screen that hides itself — and, since
 // 1.19.0, one that offers something: "A new version · Reload".
@@ -145,6 +146,8 @@ class GlkToast extends GlkElement {
     }
   }
 
+  _wordsChanged() { this._syncControls(); }
+
   _computeClasses() {
     const classes = ['glass-toast'];
     const variant = this.getAttribute('variant');
@@ -175,7 +178,7 @@ class GlkToast extends GlkElement {
     } else {
       this._closeBtn.remove();
     }
-    this._closeBtn.setAttribute('aria-label', this.getAttribute('close-label') || 'Close');
+    this._closeBtn.setAttribute('aria-label', this._word('close', 'close-label'));
     this._syncInert();
   }
 

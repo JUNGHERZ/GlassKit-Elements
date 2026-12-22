@@ -1,6 +1,7 @@
 import { GlkElement, giveControlName } from './base.js';
 import { t as tooltipBehaviour, f as focusTarget } from './shared/overlay-Cqo4TAXj.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // A short name or hint for a control, on hover and focus (since 1.32.0) —
 // GlassKit's .glass-tooltip. The control is the element in slot="trigger",

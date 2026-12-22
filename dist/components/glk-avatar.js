@@ -1,5 +1,6 @@
 import { GlkElement } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // size: sm (32px), lg (56px); 44px without, or with md. GlassKit's
 // --gl-avatar-size (since 1.37.0) sets any other size, on the element or

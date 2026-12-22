@@ -1,6 +1,7 @@
 import { GlkElement } from './base.js';
 import { o as openPanel } from './shared/overlay-Cqo4TAXj.js';
-import { p as parseIso, i as isoDate, a as parseJsonObject, r as resolveLocale, d as dateFormat, f as formatters, b as resolveWeekStart, c as addDays, w as weekdayIndex, g as gridStart, e as weekdayShort, h as isoMonth, j as addMonths, k as isMonth } from './shared/dates-DKTSft7C.js';
+import { p as parseIso, i as isoDate, a as parseJsonObject, d as dateFormat, f as formatters, r as resolveWeekStart, b as addDays, w as weekdayIndex, g as gridStart, c as weekdayShort, e as isoMonth, h as addMonths, j as isMonth } from './shared/dates-BpVj78Wi.js';
+import { resolveLocale } from './words.js';
 import './glk-segmented.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './shared/reveal-CjjzoxTa.js';
@@ -78,12 +79,6 @@ const CHEVRON_LEFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6
 const CHEVRON_RIGHT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const TONES = ['primary', 'success', 'warning', 'error', 'info'];
-const LABELS = {
-  prev: 'Previous month', next: 'Next month', prevWeek: 'Previous week', nextWeek: 'Next week',
-  today: 'Today', view: 'View', month: 'Month', week: 'Week',
-  more: '{count} more on {date}', items: '{count} items', item: '1 item', none: 'no items',
-  before: 'previous month', after: 'next month',
-};
 // What the element moves in and out of the tab order inside a day: its
 // items and "+n"; of the page's markup what it gave tabindex="-1".
 const OWN = '.glass-month__item, .glass-month__more';
@@ -185,7 +180,7 @@ class GlkMonth extends GlkElement {
 
   get _labels() {
     const own = parseJsonObject(this.getAttribute('labels'));
-    return Object.fromEntries(Object.entries({ ...LABELS, ...own }).map(([key, text]) => [key, String(text)]));
+    return Object.fromEntries(Object.entries({ ...this._wordGroup('month'), ...own }).map(([key, text]) => [key, String(text)]));
   }
 
   /** The children with slot="YYYY-MM-DD", by day. */
@@ -706,6 +701,8 @@ class GlkMonth extends GlkElement {
         this._build();
     }
   }
+
+  _wordsChanged() { this._build(); }
 
   /** The day that is the tab stop takes the focus. */
   focus(options) {

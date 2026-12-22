@@ -1,6 +1,7 @@
 import { GlkElement } from './base.js';
 import { s as scrollLock } from './shared/scroll-lock-CPPPbHHK.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // Since 1.20.0 the overlay is a native <dialog>, opened with showModal(). The
 // browser then does what a modal needs: the dialog lies in the top layer, the
@@ -243,13 +244,15 @@ class GlkModal extends GlkElement {
     }
   }
 
+  _wordsChanged() { this._applyVariant(); }
+
   /** variant="media": the whole window, a head bar and a close button (since 1.43.0). */
   _applyVariant() {
     const media = this.variant === 'media';
     this._overlay.classList.toggle('glass-modal-overlay--media', media);
     this._modal.classList.toggle('glass-modal--media', media);
     this._closeBtn.hidden = !media;
-    this._closeBtn.setAttribute('aria-label', this.getAttribute('close-label') || 'Close');
+    this._closeBtn.setAttribute('aria-label', this._word('close', 'close-label'));
   }
 
   _show() {

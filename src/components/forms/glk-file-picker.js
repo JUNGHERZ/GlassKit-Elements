@@ -1,6 +1,6 @@
 import { GlkElement } from '../../base.js';
 import { acceptsFile, attachFileDrop } from '../../file-drop.js';
-import { resolveLocale } from '../../dates.js';
+import { resolveLocale } from '../../words.js';
 
 // A place to drop a file or to choose one (since 1.43.0) — the first step of
 // an import, GlassKit's .glass-dropzone: an icon, a line (label), one of
@@ -112,9 +112,9 @@ class GlkFilePicker extends GlkElement {
     const message = this.getAttribute('message');
     const slotted = this._messageSlot.assignedNodes().some(n => n.nodeType === Node.ELEMENT_NODE || n.textContent.trim());
     const own = state && (message || slotted);
-    const text = state === 'wrong' && !own ? 'This file is of a kind that cannot be taken here.'
+    const text = state === 'wrong' && !own ? this._word('filePicker.wrong')
       : own ? (slotted ? '' : message)
-        : (this.getAttribute('label') || 'Drop a file here');
+        : this._word('filePicker.label', 'label');
     this._titleText.data = text;
     this._messageSlot.hidden = !(state && slotted);
     const hint = this.getAttribute('hint') || '';
@@ -136,7 +136,7 @@ class GlkFilePicker extends GlkElement {
       this._progress.setAttribute('aria-valuemax', '100');
       this._progress.setAttribute('aria-valuenow', String(Math.round(p * 100)));
     }
-    this._button.textContent = state ? (this.getAttribute('retry-label') || 'Choose another file') : (this.getAttribute('choose-label') || 'Choose a file');
+    this._button.textContent = state ? this._word('filePicker.retry', 'retry-label') : this._word('filePicker.choose', 'choose-label');
     this._button.hidden = state === 'busy';
     this._button.disabled = disabled;
     this._input.accept = this.getAttribute('accept') || '';
@@ -193,6 +193,8 @@ class GlkFilePicker extends GlkElement {
   }
 
   onAttributeChanged() { this._apply(); }
+
+  _wordsChanged() { this._apply(); }
 
   /** Back to the start: no file, no state. */
   reset() {

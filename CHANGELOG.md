@@ -7,6 +7,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.45.0] – 2026-12-22
+
+Versions stay aligned with GlassKit at 1.45.0, which this release is built against (peer dependency `>=1.45.0`).
+
+### Added
+
+- **The elements' own words in the page's language, stated once: `setWords()`.** Dates and figures followed the page's language, but the words the elements bring along were English until an attribute replaced each of them, on every element: "KW 50 (current)" beside "1.000" on a German page, "Close" on every sheet, heard and never seen. `setWords('de', { close: 'Schließen', pager: { range: '{from}–{to} von {total}' } })` sets them once for all elements.
+  - One map of 83 words, those of one element in a group of their own (`calendar`, `presets`, `month`, `pager`, `sort` …). SKILL.md and the docs list every key with its English text.
+  - The language is found as for dates and figures: an element's `locale`, the `lang` around it, the browser's. Words for `de` serve `de-AT` too, those for `de-AT` come before them.
+  - An attribute on the element still wins, and a word nobody set is English, so a page that sets nothing keeps every text, the line of `<glk-columns>` below aside.
+  - Words can come at any time and in steps, and `null` takes one back. A key that does not exist is named in the console and left out.
+  - `@jungherz-de/glasskit-elements/words.js` exports `setWords` and defines no element: imported first, the words are there in the first rendering.
+
+  ([#111](https://github.com/JUNGHERZ/GlassKit-Elements/issues/111))
+- **`unit` and the property `format` on `<glk-range>`.** The value had a percent sign after it, whatever the range measures. `unit="days"` writes "30 days", `unit=""` the bare number; without the attribute it stays "30%". `format` gets the number and returns the whole text, for what a unit cannot say: "1 h 30 min", "off" at 0, a decimal comma. The slider says the same text to a screen reader (`aria-valuetext`), which heard the number alone. ([#110](https://github.com/JUNGHERZ/GlassKit-Elements/issues/110))
+- **The elements follow `<html lang>`.** When a page switches its language, words, dates and figures on it change with it; before, each element did so at its next change. The calendar and the date strip keep the focus on its day.
+- **`messages` on a sortable list or tree takes texts with places,** `'{label} is in its new place.'`, beside functions, and `setWords()` sets them for every list in its group `sort`. ([#111](https://github.com/JUNGHERZ/GlassKit-Elements/issues/111))
+- **Property `disabled` on `<glk-pill>`,** as on the other controls.
+- **Less transparency for readers who asked the system for it (GlassKit 1.45.0).** Under `prefers-reduced-transparency: reduce` the elements take the look of `data-surface="solid"` by themselves, shadow roots included, in both themes. `data-surface="glass"` on `<html>` keeps the glass, for a page that answers the setting itself. ([GlassKit #43](https://github.com/JUNGHERZ/GlassKit/issues/43))
+- **Tokens of GlassKit 1.45.0 that reach the elements by inheritance:** `--gl-float-ground` and `--gl-tab-bar-ground`, what the glass of everything that floats lies on, `--gl-selected-bg` and `--gl-selected-shadow`, the look of what is chosen in the dark theme, and `--gl-color-text-muted-on-glass`.
+
+### Fixed
+
+- **Enter in a field sends the form.** Nothing happened, since the field lies in the shadow root and has no form of its own. Enter in `<glk-input>`, `<glk-search>`, `<glk-checkbox>`, `<glk-radio>` and `<glk-toggle>` does now what it does in a native field: it clicks the form's first submit button, a `<glk-button type="submit">` or a native one, which the `submit` event names as its `submitter`, and does nothing while that button is disabled. A form without a submit button is sent if the field is its only line of text. The value is in the form by then, and `glk-change` has come. `preventDefault()` on the `keydown` keeps the form from being sent, and the Enter that ends an IME's composition does not send it. `<glk-select>` and `<glk-range>` do not send: the browsers do not agree there. ([#112](https://github.com/JUNGHERZ/GlassKit-Elements/issues/112))
+- **A menu, a popover and a tooltip work inside a field.** In the `actions` and the `reference` of `<glk-textarea>` and in the `prefix` and `suffix` of `<glk-input>` a click on their button landed in the field, and the menu never opened. The three take the pointer now, as the issue suggested, and so do `<glk-pill>` and an interactive `<glk-badge>`, which had the same fault. A text area that is disabled or read-only disables the buttons inside them as well. A control in a wrapper of the page's own, a `<span>`, still needs `pointer-events: auto`; the docs say so for the text area too. ([#113](https://github.com/JUNGHERZ/GlassKit-Elements/issues/113))
+- **The button beside a reference stands at the end of its text,** as documented since 1.43.0. It took a line of its own below the text: the reference of one line is 56 px high instead of 95 px.
+- **`<glk-range>` starts at the value it is given.** With a fractional `step`, `value="7.5" step="0.1"` started at 8, since the value arrived before the step. When `min`, `max` or `step` change and the browser moves the value, its text and the form's value follow.
+- **`<glk-columns>` leaves "(current)" out below its axis where nobody translated it.** On a page in another language, without `current-label` or a word of the page's, the colour alone marks the column there; the accessible name keeps the word. ([#111](https://github.com/JUNGHERZ/GlassKit-Elements/issues/111))
+- **What floats can be read over any content (GlassKit 1.45.0).** `<glk-tab-bar>`, `<glk-tab-accessory>`, `<glk-popover>`, `<glk-menu>`, a `modeless` `<glk-sheet>` and the row a drag carries lie on a ground, `--gl-color-bg-dark` at 92 %, and `<glk-toast>` too, whose ground was 80 %. Over a white document in the dark theme the inactive labels of a tab bar read 1.0:1, now 6.6:1 or more. The inactive tabs are stronger for it, on the page as well. ([GlassKit #45](https://github.com/JUNGHERZ/GlassKit/issues/45))
+- **What is chosen can be read in the dark theme (GlassKit 1.45.0).** The selected `<glk-list-item>` and `<glk-tree-item>`, the active row of a sidebar and the drop of a tab bar lie on smoked glass with a rim. The accent label on the drop read 1.9:1, the second line of a chosen row 2.7:1; both read above 4.5:1. ([GlassKit #44](https://github.com/JUNGHERZ/GlassKit/issues/44))
+- **Icons in `<glk-button variant="primary">` are lines (GlassKit 1.45.0),** as in the other variants. They were filled: a plus was not there, an arrow a small triangle. A solid icon takes `class="glass-icon--fill"` on its svg. ([GlassKit #42](https://github.com/JUNGHERZ/GlassKit/issues/42))
+- **The invisible inputs of `<glk-toggle>`, `<glk-checkbox>` and `<glk-radio>` scroll with their control (GlassKit 1.45.0),** in a table that scrolls sideways, in a `<glk-split>` and in any other box that scrolls. They stayed behind and took the clicks on what had moved there. ([GlassKit #41](https://github.com/JUNGHERZ/GlassKit/issues/41))
+
+### Compatibility
+
+- **Enter sends forms now.** Check the forms where it did nothing so far, also those with a single `<glk-input>` or `<glk-search>` and no submit button: without a `submit` listener that calls `preventDefault()` the browser loads the page anew. A page that uses Enter for something else in a field calls `preventDefault()` on the `keydown`. A `keydown` listener that sends the form itself, the workaround of #112, can go; until then the form is still sent once.
+- **`pointer-events: auto` on a menu, a popover or a tooltip in a field,** the workaround of #113, can go. A click on one of them no longer reaches the field.
+- **GlassKit's own markup in place of `<glk-range>`,** the workaround of #110, can go, and so can `current-label`, `close-label` and the like, repeated for the page's language on every element.
+- **What floats and what is chosen looks different.** In the dark theme tab bars, popovers, menus and modeless sheets are smoked glass and let less of the content through; the inactive tabs are stronger in both themes. `--gl-float-ground: transparent` and `--gl-tab-bar-color: var(--gl-icon-muted)` bring the old look back, `initial` for `--gl-selected-bg` and `--gl-selected-shadow` that of the selection. Where the page has a background of its own, set `--gl-color-bg-dark` and `--gl-color-bg-mid` to its colours. GlassKit's changelog has the details.
+- **Check solid icons in primary buttons.** A closed shape without the class or a `fill` attribute on the svg shows as an outline now.
+- **`::part(button)` rules** that turned the icons of primary buttons into lines, and `position: relative` around toggles, checkboxes and radios in a box that scrolls, can go.
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151:
+- **The issue's page (#112):** Enter in each of its forms with a `<glk-input>` gives one `submit` event, as in the native ones, with the button as its `submitter`. Beyond it, 225 forms in each engine against the same form with native fields: every type of field with native submit buttons and with `<glk-button>`, disabled ones and none, alone and beside a second field. In WebKit none differs. In Chromium 12 do, where a date, a time or a month field, a checkbox and a radio pass over a disabled first button to the second; in Firefox 10, where a date or a time field, a checkbox and a radio send a form without a button although a text field stands beside them. There the elements do what the other two browsers do. A composition in an IME, a prevented `keydown`, Enter with Ctrl and a page that sends the form itself give no second and no unwanted `submit`.
+- **The issue's cases (#113):** 35 combinations of slot and control: 11 took the pointer in 1.44.5, now 31. The other four are the wrapper of the page's own, as described. A click beside the button lands in the field. In all four slots the menu opens and chooses with pointer, Enter and Space, gives the focus back to its button, and Enter in it does not send the form around the field.
+- **The issue's case (#110):** "30 days" in the label row and as `aria-valuetext`; pages without `unit` read "30%" as before.
+- **The issue's case (#111):** on a German page without words the line reads "KW 50", with `current: 'aktuell'` "KW 50 (aktuell)". On a page with every element that has words of its own the 383 texts and names (381 in WebKit) are the same as in 1.44.5 as long as it sets nothing, that line aside; with the German list of the docs no English word is left.
+- **Contrast** of tab bars, panels, selection and list rows: the tables in GlassKit 1.45.0's changelog.
+- **Unchanged:** on the docs, the showcase and the landing pages in both languages, at 1440×900 and at 390×844, every one of the 31,549 elements (31,641 on the phone) keeps its box in each engine, icons in primary buttons and the slot of a reference aside.
+
+---
+
 ## [1.44.5] – 2026-12-17
 
 Versions stay aligned with GlassKit at 1.44.5, which this release is built against (peer dependency `>=1.44.5`).
@@ -1961,6 +2013,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.45.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.45.0
 [1.44.5]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.5
 [1.44.4]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.4
 [1.44.3]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.44.3

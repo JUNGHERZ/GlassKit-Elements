@@ -43,22 +43,28 @@
 // comes from takes it back as no move, and the keyboard passes such a list
 // in one step.
 
+import { fill } from './words.js';
+
 const groups = new Map();           // group name → Set of hosts
 const DRAG_START = 6;               // px of pointer travel before a drag
 const LONG_PRESS = 500;             // ms a finger rests before it lifts an item
 const OPEN_DELAY = 600;             // ms over a closed container before it opens
 const EDGE = 40;                    // px from a scroller's edge where it scrolls
 
-export const SORT_MESSAGES = {
-  roleDescription: 'sortable',
-  instructions: 'Press Space to pick up. Arrow keys move it, Space drops it, Escape cancels.',
-  pickedUp: ({ label, position, size, container }) => `${label}, picked up. Position ${position} of ${size} in ${container}.`,
-  moved: ({ position, size }) => `Position ${position} of ${size}.`,
-  into: ({ container, position, size }) => `Into ${container}, position ${position} of ${size}.`,
-  onto: ({ container }) => `Onto ${container}.`,
-  dropped: ({ label }) => `${label} dropped.`,
-  cancelled: ({ label, position, size }) => `Move cancelled, ${label} is back at position ${position} of ${size}.`,
-};
+// Texts said as they are; the others have places to fill.
+const PLAIN = ['roleDescription', 'instructions', 'list', 'tree'];
+
+/**
+ * What a sortable host says: its messages over the page's words over the
+ * English ones (words.js, sort). A message is a function of the values, or
+ * since 1.45.0 a text with places for them, "{label} dropped."
+ */
+export function sortMessages(host) {
+  const all = { ...host._wordGroup('sort'), ...(host.messages || {}) };
+  return Object.fromEntries(Object.entries(all).map(([key, text]) => [
+    key, typeof text === 'function' || PLAIN.includes(key) ? text : values => fill(text, values)
+  ]));
+}
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const groupOf = host => host.getAttribute('group') || '';
@@ -144,7 +150,7 @@ export function attachSortable(host, adapter) {
   // in a scrolling body gives the panel around no scroll range of its own.
   live.style.cssText = 'position:absolute;inset-block-start:0;inset-inline-start:0;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap';
   host.shadowRoot.appendChild(live);
-  const messages = () => ({ ...SORT_MESSAGES, ...(host.messages || {}) });
+  const messages = () => sortMessages(host);
   const say = text => {
     live.textContent = '';
     requestAnimationFrame(() => { live.textContent = text; });

@@ -1,5 +1,5 @@
 import { GlkElement } from './base.js';
-import { r as resolveLocale } from './shared/dates-DKTSft7C.js';
+import { resolveLocale } from './words.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 
 // One share against its whole (since 1.44.0) — "92 % yes" in a table's
@@ -50,6 +50,8 @@ class GlkMeter extends GlkElement {
   }
 
   onAttributeChanged() { this._apply(); }
+
+  _wordsChanged() { this._apply(); }
 
   _apply() {
     if (!this._meter) return;

@@ -190,7 +190,7 @@ class GlkTable extends GlkElement {
 
   _applySort(table) {
     const keys = this._sortKeys();
-    const [ascText, descText] = (this.getAttribute('rank-label') || 'sort key {rank}, ascending|sort key {rank}, descending').split('|');
+    const [ascText, descText] = this._word('table.rank', 'rank-label').split('|');
     for (const th of this._headers(table)) {
       if (th.hasAttribute('data-glk-select')) continue;
       const actions = [...th.childNodes].filter(isAction);
@@ -306,7 +306,7 @@ class GlkTable extends GlkElement {
   _applyChecks(table) {
     if (!this.hasAttribute('selectable')) return;
     const rows = this._bodyRows(table);
-    const pattern = this.getAttribute('select-label') || 'Select {row}';
+    const pattern = this._word('table.select', 'select-label');
     let chosen = 0;
     rows.forEach((row, i) => {
       const on = this._selected.has(this._key(row, i));
@@ -325,7 +325,7 @@ class GlkTable extends GlkElement {
       if (all.checked !== every) all.checked = every;
       if (all.indeterminate !== some) all.indeterminate = some;
       if (all.disabled !== (rows.length === 0)) all.disabled = rows.length === 0;
-      put(all, 'aria-label', this.getAttribute('select-all-label') || 'Select all rows');
+      put(all, 'aria-label', this._word('table.selectAll', 'select-all-label'));
     }
   }
 
@@ -476,6 +476,8 @@ class GlkTable extends GlkElement {
   }
 
   onAttributeChanged() { this.projectLightDom(); }
+
+  _wordsChanged() { this.projectLightDom(); }
 
   get sort() { return this.getAttribute('sort') || ''; }
   set sort(v) {

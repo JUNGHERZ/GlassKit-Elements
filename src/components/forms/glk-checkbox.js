@@ -1,4 +1,4 @@
-import { GlkFormElement, checkControlSheet, forwardHostClicks, applyControlName, CONTROL_NAME_ATTRS } from '../../base.js';
+import { GlkFormElement, checkControlSheet, forwardHostClicks, applyControlName, submitOnEnter, CONTROL_NAME_ATTRS } from '../../base.js';
 
 // A name without a visible label (since 1.33.1), for a control at the end of
 // a row whose title stands on the left: aria-label or aria-labelledby on the
@@ -99,8 +99,8 @@ class GlkCheckbox extends GlkFormElement {
       this._syncFormValue();
     }
     const notes = [];
-    if (state === 'denied') notes.push(this.getAttribute('denied-label') || 'denied');
-    else if (inherited) notes.push(this.getAttribute('inherited-label') || 'inherited');
+    if (state === 'denied') notes.push(this._word('denied', 'denied-label'));
+    else if (inherited) notes.push(this._word('inherited', 'inherited-label'));
     this._note.textContent = notes.join(', ');
     if (notes.length) this._input.setAttribute('aria-describedby', 'state-note');
     else this._input.removeAttribute('aria-describedby');
@@ -121,11 +121,13 @@ class GlkCheckbox extends GlkFormElement {
     };
     this._input.addEventListener('change', this._onChange);
     this._unforwardClicks = forwardHostClicks(this, () => this._input);
+    this._unsubmit = submitOnEnter(this, this._input);
   }
 
   teardownEvents() {
     this._input?.removeEventListener('change', this._onChange);
     this._unforwardClicks?.();
+    this._unsubmit?.();
   }
 
   onAttributeChanged(name) {
@@ -159,6 +161,8 @@ class GlkCheckbox extends GlkFormElement {
         break;
     }
   }
+
+  _wordsChanged() { this._applyLook(); }
 
   applyDisabled(disabled) { this._input.disabled = disabled; }
 

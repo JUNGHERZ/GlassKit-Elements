@@ -1,5 +1,6 @@
 import { GlkElement } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // One level of <glk-breadcrumbs> (since 1.32.0): its text, href (a link) or
 // value (a button), current for the level shown. It renders nothing of its

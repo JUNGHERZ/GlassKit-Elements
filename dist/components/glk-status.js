@@ -1,5 +1,6 @@
 import { GlkElement } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // A status line. Since 1.35.0 the message may be the element's content,
 // with markup — "Included in your package <b>Premium</b>" —; `message` stays

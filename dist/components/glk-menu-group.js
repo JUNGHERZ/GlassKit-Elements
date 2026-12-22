@@ -1,5 +1,6 @@
 import { GlkElement } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // Items of <glk-menu> that belong together (since 1.32.0): role="group",
 // named by `label`, which also shows above them — GlassKit's

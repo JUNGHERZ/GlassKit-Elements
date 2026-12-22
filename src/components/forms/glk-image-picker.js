@@ -103,9 +103,9 @@ class GlkImagePicker extends GlkElement {
     if (hint) this._root.setAttribute('aria-describedby', 'hint');
     else this._root.removeAttribute('aria-describedby');
     this._choose.textContent = this._src
-      ? (this.getAttribute('change-label') || 'Change')
-      : (this.getAttribute('choose-label') || 'Choose');
-    this._remove.textContent = this.getAttribute('remove-label') || 'Remove';
+      ? this._word('imagePicker.change', 'change-label')
+      : this._word('imagePicker.choose', 'choose-label');
+    this._remove.textContent = this._word('imagePicker.remove', 'remove-label');
     this._remove.hidden = !this._src;
     this._input.accept = this.getAttribute('accept') || 'image/*';
   }
@@ -113,7 +113,7 @@ class GlkImagePicker extends GlkElement {
   async _pick(file) {
     if (!file) return;
     if (!acceptsFile(file, this.getAttribute('accept') || 'image/*')) {
-      this.emit('glk-error', { message: 'The file is not of a kind this picker takes.', name: file.name, reason: 'type' });
+      this.emit('glk-error', { message: this._word('imagePicker.wrong'), name: file.name, reason: 'type' });
       return;
     }
     try {
@@ -171,6 +171,8 @@ class GlkImagePicker extends GlkElement {
     if (name === 'src') this._src = value || '';
     this._update();
   }
+
+  _wordsChanged() { this._update(); }
 
   /** The choose button takes the focus (since 1.33.2). */
   focus(options) {

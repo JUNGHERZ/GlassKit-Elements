@@ -1,5 +1,5 @@
 import { GlkElement } from './base.js';
-import { r as resolveLocale } from './shared/dates-DKTSft7C.js';
+import { resolveLocale } from './words.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 
 // How a whole splits into its values (since 1.44.0) — the status of the
@@ -127,6 +127,8 @@ class GlkDistribution extends GlkElement {
     this._apply();
   }
 
+  _wordsChanged() { this._apply(); }
+
   /** The parts as drawn: their colour, and the rest folded into one part past max-parts. */
   _computeModel() {
     const colored = Math.min(PALETTE, Math.max(0, this.colored));
@@ -138,7 +140,7 @@ class GlkDistribution extends GlkElement {
       const rest = items.filter(it => !keep.has(it.index));
       items = items.filter(it => keep.has(it.index));
       items.push({
-        index: -1, label: this.getAttribute('other-label') || 'Other',
+        index: -1, label: this._word('other', 'other-label'),
         value: rest.reduce((s, it) => s + it.value, 0), tone: { slot: 'other' }, indexes: rest.map(it => it.index)
       });
     }

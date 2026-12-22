@@ -1,5 +1,6 @@
 import { GlkElement, CONTROL_NAME_ATTRS, applyControlName, applyControlDescription } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // warning since 1.18.0 (needs GlassKit 1.18.0). Any other value falls back to
 // the neutral badge, as an unknown value of an enumerated attribute does.

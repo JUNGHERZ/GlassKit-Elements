@@ -1,5 +1,6 @@
-import { GlkFormElement, CONTROL_NAME_ATTRS, fieldLabelSheet, applyControlName } from './base.js';
+import { slotPointerRules, GlkFormElement, CONTROL_NAME_ATTRS, fieldLabelSheet, applyControlName, slottedControls } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // glk-input on every key; glk-change { value } once a value is done (since
 // 1.35.0) — on leaving the field with a changed value, as <glk-input>, and
@@ -29,7 +30,9 @@ import '@jungherz-de/glasskit/glasskit-styles.js';
 // of the actions free at its bottom, measured, so the text never runs under
 // them; only what can be used takes the pointer, as on <glk-input>'s
 // affixes. While the field is disabled or read-only, the slotted controls
-// with a disabled property are disabled as well, and enabled again after.
+// with a disabled property are disabled as well, and enabled again after —
+// also the trigger of a menu or popover and what a tooltip wraps (since
+// 1.45.0, when these take the pointer here).
 // slot="hint", or the hint attribute for plain text, is a line below the
 // field in GlassKit's .glass-hint, and describes the field, as the counter
 // does.
@@ -54,24 +57,19 @@ import '@jungherz-de/glasskit/glasskit-styles.js';
 
 const FORWARDED = ['minlength', 'maxlength', 'autocomplete', 'inputmode'];
 
-// What GlassKit's own pointer rule cannot reach in a slot: the slotted
-// controls that can be used take the pointer.
 const actionsSheet = new CSSStyleSheet();
-actionsSheet.replaceSync(`
-  .glass-textarea-wrap__actions ::slotted(:enabled),
-  .glass-textarea-wrap__actions ::slotted(a[href]),
-  .glass-textarea-wrap__actions ::slotted([tabindex]:not(:disabled)) { pointer-events: auto; }
+actionsSheet.replaceSync(`${slotPointerRules('.glass-textarea-wrap__actions', '.glass-textarea-wrap__reference')}
   /* The reference (since 1.43.0): its text clamped to two lines, a button
-     of its own at its end and taking the pointer. */
-  .glass-textarea-wrap__reference ::slotted(:not(button, glk-button)) {
+     of its own at its end — or a pill, a menu, a popover, a tooltip around
+     one (since 1.45.0). GlassKit's rule for the text of plain markup met
+     the slot itself until 1.45.0 and made a block of it: the button stood
+     below the text. */
+  .glass-textarea-wrap__reference > slot[name] { display: contents; }
+  .glass-textarea-wrap__reference ::slotted(*) { flex: none; }
+  .glass-textarea-wrap__reference ::slotted(:not(button, glk-button, glk-pill, glk-menu, glk-popover, glk-tooltip, glk-badge[interactive])) {
     flex: 1 1 auto; min-width: 0;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
-  .glass-textarea-wrap__reference ::slotted(button),
-  .glass-textarea-wrap__reference ::slotted(glk-button) { flex: none; }
-  .glass-textarea-wrap__reference ::slotted(:enabled),
-  .glass-textarea-wrap__reference ::slotted(a[href]),
-  .glass-textarea-wrap__reference ::slotted([tabindex]:not(:disabled)) { pointer-events: auto; }
 `);
 
 class GlkTextarea extends GlkFormElement {
@@ -203,8 +201,7 @@ class GlkTextarea extends GlkFormElement {
   _applyLock() {
     if (!this._actionsSlot) return;
     const locked = this._textarea.disabled || this._textarea.readOnly;
-    for (const el of this._actionsSlot.assignedElements({ flatten: true })) {
-      if (!('disabled' in el)) continue;
+    for (const el of slottedControls(this._actionsSlot.assignedElements({ flatten: true }))) {
       if (locked && !el.disabled) { el.disabled = true; el.setAttribute('data-glk-locked', ''); }
       else if (!locked && el.hasAttribute('data-glk-locked')) { el.removeAttribute('data-glk-locked'); el.disabled = false; }
     }

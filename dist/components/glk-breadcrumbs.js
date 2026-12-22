@@ -1,10 +1,11 @@
 import { GlkElement } from './base.js';
 import { t as tooltipBehaviour } from './shared/overlay-Cqo4TAXj.js';
-import { j as joinGroup } from './shared/sortable-B84NQYAS.js';
+import { j as joinGroup } from './shared/sortable-_lhwUw6O.js';
 import './glk-menu.js';
 import './glk-menu-item.js';
 import './glk-breadcrumb.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // The path through nested levels (since 1.32.0) — GlassKit's
 // .glass-breadcrumbs: My app › Main menu › Services › Online booking. The
@@ -128,8 +129,8 @@ class GlkBreadcrumbs extends GlkElement {
     this._folded = folded;
     const n = folded.length;
     const own = (n === 1 && this.getAttribute('more-label-one')) || this.getAttribute('more-label');
-    const label = own ? own.replace('{count}', String(n)) : `${n} more ${n === 1 ? 'level' : 'levels'}`;
-    this._menuButton.setAttribute('aria-label', label);
+    const label = own || this._word(n === 1 ? 'breadcrumbs.moreOne' : 'breadcrumbs.more');
+    this._menuButton.setAttribute('aria-label', label.replace('{count}', String(n)));
     this._menu.replaceChildren(this._menuButton, ...folded.map(entry => {
       const option = document.createElement('glk-menu-item');
       option.textContent = entry.item.label;
@@ -153,7 +154,12 @@ class GlkBreadcrumbs extends GlkElement {
   }
 
   _applyLabel() {
-    this._nav?.setAttribute('aria-label', this.getAttribute('label') || 'Breadcrumb');
+    this._nav?.setAttribute('aria-label', this.label);
+  }
+
+  _wordsChanged() {
+    this._applyLabel();
+    this._fillMenu(this._folded || []);
   }
 
   setupEvents() {
@@ -286,7 +292,7 @@ class GlkBreadcrumbs extends GlkElement {
   get collapse() { return this.getAttribute('collapse') === 'never' ? 'never' : 'auto'; }
   set collapse(v) { this.setAttribute('collapse', v === 'never' ? 'never' : 'auto'); }
 
-  get label() { return this.getAttribute('label') || 'Breadcrumb'; }
+  get label() { return this._word('breadcrumbs.label', 'label'); }
   set label(v) {
     if (v) this.setAttribute('label', v);
     else this.removeAttribute('label');

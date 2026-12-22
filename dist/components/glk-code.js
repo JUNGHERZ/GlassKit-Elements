@@ -1,6 +1,7 @@
 import { GlkElement } from './base.js';
 import { C as COPY_ICON, c as copyButton } from './shared/clipboard--FCojlIa.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // A code block (since 1.44.0) — GlassKit's .glass-code: text to read and to
 // copy, not to edit, in the fixed-width font. The body a webhook sends, the
@@ -137,7 +138,7 @@ class GlkCode extends GlkElement {
     this._copyBtn.hidden = !this.getBoolAttr('copy');
     this._copyBtn.disabled = this.text === '';
     if (!this._copier?.copied) {
-      const label = this.getAttribute('copy-label') || 'Copy';
+      const label = this._word('copy', 'copy-label');
       const caption = (this.getAttribute('caption') || '').trim();
       this._copyBtn.setAttribute('aria-label', caption ? `${label}: ${caption}` : label);
     }
@@ -172,7 +173,7 @@ class GlkCode extends GlkElement {
 
   async _copy() {
     const text = this.text;
-    const { copied, error } = await this._copier.copy(text, () => this.getAttribute('copied-label') || 'Copied');
+    const { copied, error } = await this._copier.copy(text, () => this._word('copied', 'copied-label'));
     this.emit('glk-copy', { copied, text });
     if (!copied) this.emit('glk-error', { name: error?.name || 'Error', message: error?.message || '' });
   }
@@ -208,6 +209,8 @@ class GlkCode extends GlkElement {
   }
 
   onAttributeChanged() { this._apply(); }
+
+  _wordsChanged() { this._applyCopy(); }
 
   /** The text the block shows and copies. Set, it replaces the element's content. */
   get text() {

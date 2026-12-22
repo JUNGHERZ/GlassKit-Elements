@@ -1,5 +1,5 @@
 import { GlkElement } from '../../base.js';
-import { resolveLocale } from '../../dates.js';
+import { resolveLocale } from '../../words.js';
 
 // One share against its whole (since 1.44.0) — "92 % yes" in a table's
 // summary row, a quota in a tile: GlassKit's .glass-meter, a fill in a
@@ -49,6 +49,8 @@ class GlkMeter extends GlkElement {
   }
 
   onAttributeChanged() { this._apply(); }
+
+  _wordsChanged() { this._apply(); }
 
   _apply() {
     if (!this._meter) return;

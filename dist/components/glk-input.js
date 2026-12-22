@@ -1,6 +1,7 @@
-import { GlkFormElement, CONTROL_NAME_ATTRS, fieldLabelSheet, applyControlName } from './base.js';
+import { slotPointerRules, GlkFormElement, CONTROL_NAME_ATTRS, fieldLabelSheet, applyControlName, submitOnEnter } from './base.js';
 import { C as COPY_ICON, c as copyButton } from './shared/clipboard--FCojlIa.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // Attributes that belong to the inner <input> and are handed down unchanged:
 // the picker's range and step, the typing limits, the pattern, autofill and
@@ -12,24 +13,14 @@ const FORWARDED = ['min', 'max', 'step', 'minlength', 'maxlength', 'pattern', 'a
 // GlassKit's .glass-input-wrap. An affix shows only while something is
 // slotted into it, and its width is measured, so the text keeps clear of a
 // unit of any length. As in GlassKit, a click on text, an icon or a disabled
-// control goes through to the field, and what can be used takes its own: an
-// enabled control (<glk-button>, <glk-select> … are form-associated, so they
-// count), a link, an element with tabindex. GlassKit's own rule cannot reach
-// slotted elements, hence this one. ::slotted() sees the slotted element,
-// not what is inside it: a button wrapped in a slotted <span> needs
-// pointer-events: auto from the page. Until 1.22.1 every slotted element took
+// control goes through to the field, and what can be used takes its own; see
+// slotPointerRules() in base.js. Until 1.22.1 every slotted element took
 // the pointer — a unit caught the click meant for the field, a disabled
 // button took it and moved the focus into the field, read-only and locked
-// or not. Simple selectors only inside ::slotted(), so that no browser drops
-// the rule.
+// or not. Until 1.45.0 a menu, a popover, a tooltip, a pill and an
+// interactive badge took none.
 const affixSheet = new CSSStyleSheet();
-affixSheet.replaceSync(`
-  .glass-input-wrap__prefix ::slotted(:enabled),
-  .glass-input-wrap__prefix ::slotted(a[href]),
-  .glass-input-wrap__prefix ::slotted([tabindex]:not(:disabled)),
-  .glass-input-wrap__suffix ::slotted(:enabled),
-  .glass-input-wrap__suffix ::slotted(a[href]),
-  .glass-input-wrap__suffix ::slotted([tabindex]:not(:disabled)) { pointer-events: auto; }
+affixSheet.replaceSync(`${slotPointerRules('.glass-input-wrap__prefix', '.glass-input-wrap__suffix')}
   .glk-hidden-text {
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
     overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
@@ -69,6 +60,9 @@ const DOTS = '\u2022\u2022\u2022\u2022';
 //
 // counter (since 1.37.0) shows the value's length at the end of the label
 // row, "12/58" with maxlength, as on <glk-textarea>.
+//
+// Enter sends the element's form (since 1.45.0), as in a native field; see
+// submitOnEnter() in base.js.
 
 class GlkInput extends GlkFormElement {
   static get observedAttributes() {
@@ -161,8 +155,8 @@ class GlkInput extends GlkFormElement {
     if (!reveal) this._shown = false;
     this._revealBtn.setAttribute('aria-pressed', String(Boolean(this._shown)));
     this._revealBtn.innerHTML = this._shown ? EYE_OFF : EYE;
-    this._revealBtn.setAttribute('aria-label', this.getAttribute('reveal-label') || 'Show password');
-    if (!this._copier?.copied) this._copyBtn.setAttribute('aria-label', this.getAttribute('copy-label') || 'Copy');
+    this._revealBtn.setAttribute('aria-label', this._word('reveal', 'reveal-label'));
+    if (!this._copier?.copied) this._copyBtn.setAttribute('aria-label', this._word('copy', 'copy-label'));
     this._input.readOnly = locked || this.getBoolAttr('readonly');
     // What the field shows: the value, or dots in its place.
     const hides = this._hidesValue() && !(this._shown && !locked);
@@ -182,7 +176,7 @@ class GlkInput extends GlkFormElement {
   _value() { return this._masked ? this._secret : this._input.value; }
 
   async _copy() {
-    const { copied } = await this._copier.copy(this._value(), () => this.getAttribute('copied-label') || 'Copied');
+    const { copied } = await this._copier.copy(this._value(), () => this._word('copied', 'copied-label'));
     this.emit('glk-copy', { copied });
   }
 
@@ -206,6 +200,7 @@ class GlkInput extends GlkFormElement {
     };
     this._input.addEventListener('input', this._onInput);
     this._input.addEventListener('change', this._onChangeNative);
+    this._unsubmit = submitOnEnter(this, this._input);
 
     // Affixes: shown while something is slotted, measured while shown.
     this._onSlotChange = () => this._applyAffixes();
@@ -245,6 +240,7 @@ class GlkInput extends GlkFormElement {
   teardownEvents() {
     this._input?.removeEventListener('input', this._onInput);
     this._input?.removeEventListener('change', this._onChangeNative);
+    this._unsubmit?.();
     this._box?.removeEventListener('slotchange', this._onSlotChange);
     this._affixObserver?.disconnect();
     this._revealBtn?.removeEventListener('mousedown', this._keepFocus);
@@ -320,6 +316,8 @@ class GlkInput extends GlkFormElement {
         }
     }
   }
+
+  _wordsChanged() { this._applySecret(); }
 
   applyDisabled(disabled) { this._input.disabled = disabled; }
 

@@ -144,6 +144,8 @@ class GlkToast extends GlkElement {
     }
   }
 
+  _wordsChanged() { this._syncControls(); }
+
   _computeClasses() {
     const classes = ['glass-toast'];
     const variant = this.getAttribute('variant');
@@ -174,7 +176,7 @@ class GlkToast extends GlkElement {
     } else {
       this._closeBtn.remove();
     }
-    this._closeBtn.setAttribute('aria-label', this.getAttribute('close-label') || 'Close');
+    this._closeBtn.setAttribute('aria-label', this._word('close', 'close-label'));
     this._syncInert();
   }
 

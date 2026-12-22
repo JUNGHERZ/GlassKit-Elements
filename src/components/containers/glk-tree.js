@@ -1,5 +1,5 @@
 import { GlkElement } from '../../base.js';
-import { attachSortable } from '../../sortable.js';
+import { attachSortable, sortMessages } from '../../sortable.js';
 import { keepFocus } from '../../keep-focus.js';
 
 // A tree with levels that open and close (since 1.32.0) — GlassKit's
@@ -116,7 +116,7 @@ class GlkTree extends GlkElement {
         containerOf: (item) => (item.parentElement?.localName === ITEM ? item.parentElement : this),
         childrenOf: (container) => this._childrenOf(container),
         canContain: (item) => item.hasAttribute('container') || item.hasChildren,
-        nameOf: (container) => (container === this ? this.label || 'tree' : container.label),
+        nameOf: (container) => (container === this ? this.label || sortMessages(this).tree : container.label),
         open: (item) => { if (!item.expanded) this._toggle(item, true); },
         insert: (container, item, ref) => {
           // Dropped into a level that is loading: not one of the children it waits for.
@@ -245,7 +245,7 @@ class GlkTree extends GlkElement {
   /** load-error on an item: said in the live region. */
   _loadFailed(item) {
     if (!this._live) return;
-    const text = `${item.label}: ${item.getAttribute('load-error') || 'Could not load.'}`;
+    const text = `${item.label}: ${item._word('tree.loadError', 'load-error')}`;
     this._live.textContent = '';
     requestAnimationFrame(() => { this._live.textContent = text; });
   }
@@ -331,7 +331,9 @@ class GlkTree extends GlkElement {
   get sortable() { return this.getBoolAttr('sortable'); }
   set sortable(v) { this.setBoolAttr('sortable', v); }
 
-  /** The texts of the announcements, translated (see SORT_MESSAGES); the items take them at once. */
+  _wordsChanged() { this._sort?.sync(); }
+
+  /** The texts of the announcements, over the page's words (see sortMessages); the items take them at once. */
   get messages() { return this._messages ?? null; }
   set messages(v) {
     this._messages = v || null;

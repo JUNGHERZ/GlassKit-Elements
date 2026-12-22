@@ -1,5 +1,6 @@
 import { GlkElement, CONTROL_NAME_ATTRS, applyControlName, applyControlDescription, forwardHostClicks } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 const VARIANTS = ['primary', 'secondary', 'tertiary'];
 // size takes a height, auto, or since 1.31.0 both: "sm auto" for a small

@@ -1,5 +1,6 @@
 import { GlkElement } from './base.js';
-import { f as formatters, r as resolveLocale, a as parseJsonObject, p as parseIso, i as isoDate, c as addDays, e as weekdayShort, m as isTone } from './shared/dates-DKTSft7C.js';
+import { f as formatters, a as parseJsonObject, p as parseIso, i as isoDate, b as addDays, c as weekdayShort, l as isTone } from './shared/dates-BpVj78Wi.js';
+import { resolveLocale } from './words.js';
 import { r as revealCentered } from './shared/reveal-CjjzoxTa.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 
@@ -144,6 +145,17 @@ class GlkDateStrip extends GlkElement {
     if (name === 'value') this._syncValue();
     else if (name === 'label') this._applyLabel();
     else this._build();
+  }
+
+  _wordsChanged(lang) {
+    if (!lang) return;
+    // The chips are made anew: the one that held the focus takes it again.
+    const { activeElement } = this._shadow;
+    const iso = this._strip.contains(activeElement) ? activeElement.dataset.value : '';
+    this._build();
+    if (!iso) return;
+    this._setTabStop(this._chips().find(chip => chip.dataset.value === iso));
+    this.focus({ preventScroll: true });
   }
 
   /** The chip that is the tab stop takes the focus (since 1.33.2). */

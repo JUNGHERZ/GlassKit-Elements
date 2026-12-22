@@ -2,6 +2,7 @@ import { GlkElement } from './base.js';
 import { s as scrollLock } from './shared/scroll-lock-CPPPbHHK.js';
 import { p as panelOpenWithin } from './shared/overlay-Cqo4TAXj.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // Bottom sheet — the mobile sibling of <glk-modal>. Came back from
 // EhrenPfoten in 1.15.0.
@@ -169,6 +170,8 @@ class GlkSheet extends GlkElement {
     }
     this._head.hidden = !any;
   }
+
+  _wordsChanged() { this._applyClose(); }
 
   /** dismissible: a close button at the end of the head, named by close-label. */
   _applyClose() {
@@ -420,7 +423,7 @@ class GlkSheet extends GlkElement {
   get dismissible() { return this.getBoolAttr('dismissible'); }
   set dismissible(v) { this.setBoolAttr('dismissible', v); }
 
-  get closeLabel() { return this.getAttribute('close-label') || 'Close'; }
+  get closeLabel() { return this._word('close', 'close-label'); }
   set closeLabel(v) {
     if (v) this.setAttribute('close-label', v);
     else this.removeAttribute('close-label');

@@ -1,6 +1,7 @@
 import { GlkElement } from './base.js';
 import { o as openPanel, f as focusTarget } from './shared/overlay-Cqo4TAXj.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // A menu button (since 1.32.0) — GlassKit's .glass-menu: the overflow menu
 // of a header, the actions of a table row. The button is the element in

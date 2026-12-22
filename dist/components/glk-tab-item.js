@@ -1,6 +1,7 @@
 import { GlkElement } from './base.js';
 import { t as tooltipBehaviour } from './shared/overlay-Cqo4TAXj.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
+import './words.js';
 
 // The icon: an inline <svg> child is copied into the shadow root, where
 // GlassKit's rules reach it. Anything else — a font icon such as Material

@@ -122,9 +122,11 @@ class GlkTreeItem extends GlkElement {
     this._applyDescription();
   }
 
+  _wordsChanged() { if (this._row) this._applyDescription(); }
+
   /** The description: why the children did not load, how to move the item. */
   _applyDescription() {
-    const error = this.hasAttribute('load-error') ? (this.getAttribute('load-error') || 'Could not load.') : '';
+    const error = this.hasAttribute('load-error') ? this._word('tree.loadError', 'load-error') : '';
     const text = [error, this._sortText].filter(Boolean).join(' ') || null;
     if ('ariaDescription' in this._internals) this._internals.ariaDescription = text;
     else if (text) this.setAttribute('aria-description', text);

@@ -1,4 +1,5 @@
 import { GlkElement } from '../../base.js';
+import { keyed, patch, setText } from '../../patch.js';
 import { resolveLocale } from '../../words.js';
 import '../feedback/glk-menu.js';
 import '../feedback/glk-menu-item.js';
@@ -188,7 +189,7 @@ class GlkPager extends GlkElement {
     // The sizes.
     const sizes = this.pageSizes;
     this._sizes.hidden = sizes.length < 2;
-    this._sizeText.textContent = this._word('pager.size', 'size-label').replace('{n}', n(s.size));
+    setText(this._sizeText, this._word('pager.size', 'size-label').replace('{n}', n(s.size)));
     const signature = `${sizes.join(',')}|${s.size}|${s.locale}`;
     if (signature !== this._sizesSignature) {
       this._sizesSignature = signature;
@@ -235,16 +236,15 @@ class GlkPager extends GlkElement {
   }
 
   /**
-   * The page buttons and gaps between previous and next, made again only
-   * when they change. A page button that had the focus hands it to the
-   * button of the same page, else to the current one.
+   * The page buttons and gaps between previous and next, drawn again only
+   * when they change; the button of a page that stays is the same. One that
+   * had the focus and went hands it to the current page.
    */
   _renderNumbers(slots, page, n, pageLabel, locale) {
     const signature = `${slots.join(',')}|${page}|${locale}|${pageLabel}`;
     if (signature === this._numbersSignature) return;
     this._numbersSignature = signature;
     const focused = this.shadowRoot.activeElement?.dataset?.page;
-    for (const el of this._nav.querySelectorAll('[data-page], .glass-pager__gap')) el.remove();
     const items = slots.map(v => {
       if (v === GAP) {
         const gap = this.createElement('span', ['glass-pager__gap'], { 'aria-hidden': 'true' });
@@ -252,7 +252,7 @@ class GlkPager extends GlkElement {
         return gap;
       }
       const current = v === page;
-      const button = this.createElement('button', ['glass-pager__page'], { type: 'button', part: current ? 'page current' : 'page', 'data-page': String(v) });
+      const button = keyed(this.createElement('button', ['glass-pager__page'], { type: 'button', part: current ? 'page current' : 'page', 'data-page': String(v) }), `page ${v}`);
       button.textContent = n(v);
       button.setAttribute('aria-label', pageLabel.replace('{page}', n(v)));
       if (current) {
@@ -261,14 +261,8 @@ class GlkPager extends GlkElement {
       }
       return button;
     });
-    this._nav.insertBefore(this._fragment(items), this._next);
+    patch(this._nav, [this._prev, ...items, this._next]);
     if (focused) (this._nav.querySelector(`[data-page="${focused}"]`) ?? this._nav.querySelector('[aria-current]'))?.focus();
-  }
-
-  _fragment(nodes) {
-    const fragment = document.createDocumentFragment();
-    fragment.append(...nodes);
-    return fragment;
   }
 
   /**

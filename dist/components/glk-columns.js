@@ -1,4 +1,5 @@
 import { GlkElement } from './base.js';
+import { a as place } from './shared/patch-DwCYIpay.js';
 import { resolveLocale, ownWord, ENGLISH, isEnglish } from './words.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 
@@ -85,6 +86,7 @@ class GlkColumns extends GlkElement {
     this._periods = this.createElement('div', ['glass-columns__periods'], { part: 'periods', 'aria-hidden': 'true' });
     this._wrapper.appendChild(this._root);
     this._cols = [];
+    this._keys = [];
     this._apply();
   }
 
@@ -135,8 +137,14 @@ class GlkColumns extends GlkElement {
     const holder = axis ? this._plot : this._root;
     const tag = interactive ? 'button' : 'span';
     const pattern = this.getAttribute('column-label') || '{period}, {value}';
+    // A period that is still there, known by its label, keeps its column
+    // (since 1.47.0): a press on it and the focus outlive a row that moves
+    // on by a month.
+    const there = new Map();
+    this._cols.forEach((el, i) => there.set(this._keys[i], [...(there.get(this._keys[i]) ?? []), el]));
+    this._keys = values.map((_, i) => periodOf(i) || `#${i}`);
     const cols = values.map((v, i) => {
-      let el = this._cols[i];
+      let el = there.get(this._keys[i])?.shift();
       if (!el || el.localName !== tag) {
         el = document.createElement(tag);
         if (interactive) el.type = 'button';
@@ -154,9 +162,10 @@ class GlkColumns extends GlkElement {
       }
       return el;
     });
+    const lost = this._cols.includes(this._shadow.activeElement) && !cols.includes(this._shadow.activeElement);
     this._cols = cols;
-    const same = holder.children.length === cols.length && cols.every((el, i) => holder.children[i] === el);
-    if (!same) holder.replaceChildren(...cols);
+    place(holder, cols);
+    if (lost) this.focus({ preventScroll: true });
 
     if (axis) {
       const compact = max >= 10000 ? numberFormat(locale, { notation: 'compact' }) : fmt;

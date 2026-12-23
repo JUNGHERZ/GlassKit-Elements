@@ -1,5 +1,5 @@
 import { GlkElement } from './base.js';
-import { a as attachDroplet } from './shared/glasskit-droplet-hzz2ey4D.js';
+import { a as attachDroplet } from './shared/glasskit-droplet-Dt4YZHNN.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
 

@@ -78,13 +78,21 @@ import { GlkElement } from '../../base.js';
 // and sets --gl-table-head-offset on each. A summary row in <thead> carries
 // data-summary, so that the column names are taken from the row above it.
 //
+// The current row (since 1.47.0): current="<data-key>" marks the row whose
+// details stand beside the table, as selected does on a <glk-list-item> —
+// GlassKit's tint, .is-selected, and aria-current="true" —, also after the
+// rows were rendered again, and as a card. The page sets it, a click does
+// not. In a table with boxes the tint is that of a chosen row; the box says
+// which rows are chosen. A row the page itself gives .is-selected keeps it:
+// without selectable the element takes back only its own.
+//
 // Attributes: sort, direction (ascending | descending), sticky-header,
 //             list-below, sticky-first, selectable, select-label,
 //             select-all-label (the last four since 1.42.0), rank-label,
-//             sticky-footer (both since 1.43.0)
+//             sticky-footer (both since 1.43.0), current (since 1.47.0)
 // Properties: sort, direction, stickyHeader, listBelow, stickyFirst,
 //             selectable, selected (an array of keys), sortKeys (an array
-//             of { key, direction }, since 1.43.0), stickyFooter
+//             of { key, direction }, since 1.43.0), stickyFooter, current
 // Slots:      default (the table), empty
 // Events:     glk-table-sort, glk-table-select (since 1.42.0)
 // Parts:      wrap, empty
@@ -127,16 +135,20 @@ function put(el, name, value) {
 }
 
 class GlkTable extends GlkElement {
-  static get observedAttributes() { return ['sort', 'direction', 'sticky-header', 'list-below', 'sticky-first', 'selectable', 'select-label', 'select-all-label', 'rank-label', 'sticky-footer']; }
+  static get observedAttributes() { return ['sort', 'direction', 'sticky-header', 'list-below', 'sticky-first', 'selectable', 'select-label', 'select-all-label', 'rank-label', 'sticky-footer', 'current']; }
 
   static get observesLightDom() { return true; }
 
   constructor() {
     super();
     this._selected = new Set();
+    this._tinted = new WeakSet();            // rows whose .is-selected is the element's
+    this._current = new WeakSet();           // and whose aria-current is
   }
 
   render() {
+    // What the observer watches: the element's width, not its height.
+    this._probe = this.createElement('div', [], { 'aria-hidden': 'true', style: 'height:0;overflow:hidden' });
     this._frame = this.createElement('div', ['glass-table-frame']);
     this._wrap = this.createElement('div', ['glass-table-wrap'], { part: 'wrap' });
     this._empty = this.createElement('div', ['glass-table__empty'], { part: 'empty' });
@@ -144,7 +156,7 @@ class GlkTable extends GlkElement {
     this._empty.appendChild(this._emptySlot);
     this._wrap.append(document.createElement('slot'), this._empty);
     this._frame.appendChild(this._wrap);
-    this._wrapper.appendChild(this._frame);
+    this._wrapper.append(this._probe, this._frame);
     this.projectLightDom();
   }
 
@@ -282,7 +294,7 @@ class GlkTable extends GlkElement {
   _applySelect(table) {
     if (!this.hasAttribute('selectable')) {
       for (const cell of table.querySelectorAll(':scope > * > tr > [data-glk-select]')) cell.remove();
-      for (const row of this._bodyRows(table)) if (row.classList.contains('is-selected')) row.classList.remove('is-selected');
+      this._applyTint(table);
       return;
     }
     const head = table.tHead;
@@ -302,6 +314,27 @@ class GlkTable extends GlkElement {
     this._applyChecks(table);
   }
 
+  /**
+   * The tint of the chosen rows and of the current one (since 1.47.0).
+   * Without selectable a class the page set itself stays; until 1.46.1 the
+   * element took it off every row (#117).
+   */
+  _applyTint(table) {
+    const selectable = this.hasAttribute('selectable'), current = this.getAttribute('current');
+    this._bodyRows(table).forEach((row, i) => {
+      const key = this._key(row, i), open = current !== null && key === current;
+      if (open || (selectable && this._selected.has(key))) {
+        if (!row.classList.contains('is-selected')) row.classList.add('is-selected');
+        this._tinted.add(row);
+      } else if (selectable || this._tinted.has(row)) {
+        if (row.classList.contains('is-selected')) row.classList.remove('is-selected');
+        this._tinted.delete(row);
+      }
+      if (open) { put(row, 'aria-current', 'true'); this._current.add(row); }
+      else if (this._current.has(row)) { put(row, 'aria-current', null); this._current.delete(row); }
+    });
+  }
+
   /** The boxes, the rows' tint and the header's box follow the keys chosen. */
   _applyChecks(table) {
     if (!this.hasAttribute('selectable')) return;
@@ -317,8 +350,8 @@ class GlkTable extends GlkElement {
         const name = [...row.cells].find(cell => !cell.hasAttribute('data-glk-select'));
         put(box, 'aria-label', pattern.replace('{row}', name ? text(name) : String(i + 1)));
       }
-      if (row.classList.contains('is-selected') !== on) row.classList.toggle('is-selected', on);
     });
+    this._applyTint(table);
     const all = table.tHead?.rows[0]?.cells[0]?.hasAttribute('data-glk-select') ? table.tHead.rows[0].cells[0].querySelector('input') : null;
     if (all) {
       const every = rows.length > 0 && chosen === rows.length, some = chosen > 0 && !every;
@@ -462,7 +495,11 @@ class GlkTable extends GlkElement {
       if (t) this._applyLayout(t);
       this._applyEdges();
     });
-    this._resize.observe(this);
+    // Its width, on a probe of no height (since 1.47.0): the rows turned into
+    // cards, or the height limit of a sticky header off, change the element's
+    // own height, and an observer of the element then reported a loop to the
+    // page's error log (#119).
+    this._resize.observe(this._probe);
     this.projectLightDom();
   }
 
@@ -508,6 +545,13 @@ class GlkTable extends GlkElement {
   set listBelow(v) {
     if (v) this.setAttribute('list-below', v);
     else this.removeAttribute('list-below');
+  }
+
+  /** The key of the row whose details are open (since 1.47.0), or null. */
+  get current() { return this.getAttribute('current'); }
+  set current(v) {
+    if (v === null || v === undefined) this.removeAttribute('current');
+    else this.setAttribute('current', String(v));
   }
 
   get stickyFirst() { return this.getBoolAttr('sticky-first'); }

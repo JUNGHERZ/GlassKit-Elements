@@ -50,14 +50,26 @@
 // shorter. Among tiles the two keys go from tile to tile first. Whatever
 // place the keyboard leads to scrolls into view, as the next column of a
 // board wider than the screen has to.
+//
+// Since 1.47.0 what scrolls under a held item is what the pointer is over,
+// on each axis the innermost box with room that way: the column of a board,
+// and the board sideways; before, always the scroller of the list the item
+// came from, and up and down only. An item the keyboard carries is put down
+// by Enter as by Space, and no key clicks it; the focus leaving it, however
+// it leaves, and a press with a pointer end the carrying. A press that
+// became a drag clicks nothing on release, also after Escape. The ghost
+// makes way for a list's drop label.
 
 import { fill } from './words.js';
 
 const groups = new Map();           // group name → Set of hosts
 const DRAG_START = 6;               // px of pointer travel before a drag
 const LONG_PRESS = 500;             // ms a finger rests before it lifts an item
+const TOUCH = ['-webkit-user-select', '-webkit-touch-callout'];   // off while a finger rests on a row (iOS)
 const OPEN_DELAY = 600;             // ms over a closed container before it opens
 const EDGE = 40;                    // px from a scroller's edge where it scrolls
+const SPEED = 0.48;                 // px a millisecond it scrolls there
+const TURN = 16;                    // px towards a side before a box scrolls sideways
 
 // Texts said as they are; the others have places to fill.
 const PLAIN = ['roleDescription', 'instructions', 'list', 'tree'];
@@ -116,15 +128,25 @@ const byDocument = (a, b) => {
   return x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 };
 
-/** The nearest box that scrolls vertically, or the page. */
-function scrollerOf(el) {
-  for (let n = el; n; n = n.parentElement || n.getRootNode()?.host) {
-    if (!(n instanceof Element)) continue;
-    const cs = getComputedStyle(n);
-    if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1) return n;
-  }
-  return document.scrollingElement;
-}
+/** What lies around a node as the page is drawn: the slot a child stands in, the host of a shadow root. */
+const outer = n => n.assignedSlot ?? n.parentNode ?? n.host ?? null;
+
+/** The innermost element that has the focus, through shadow roots. */
+const activeElement = () => {
+  let el = document.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  return el;
+};
+
+const scrolls = overflow => overflow === 'auto' || overflow === 'scroll';
+const between = (v, lo, hi) => Math.min(Math.max(v, lo), Math.max(lo, hi));
+
+/** Whether a box can scroll on in a direction, 1 down or right, -1 up or left. */
+const hasRoom = ({ el, rtl }, axis, dir) => {
+  const max = axis === 'y' ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth;
+  const at = axis === 'y' ? el.scrollTop : el.scrollLeft + (rtl ? max : 0);
+  return dir < 0 ? at >= 1 : at <= max - 1;
+};
 
 /**
  * Makes host's items sortable. adapter tells the host's own structure:
@@ -153,6 +175,8 @@ export function attachSortable(host, adapter) {
   let drag = null;              // the drag going on
   let press = null;             // a pointer down, not yet a drag
   let pressTimer = 0, scrollFrame = 0, openTimer = 0, eatClick = false;
+  let enterHeld = false;        // the Enter that put an item down, still held
+  const snaps = new Map();      // boxes that scrolled with their snapping off
 
   // ── Announcements ──
   const live = document.createElement('div');
@@ -423,10 +447,17 @@ export function attachSortable(host, adapter) {
   const startDrag = (item, via, x, y) => {
     const row = adapter.rowOf(item);
     const r = row.getBoundingClientRect();
-    drag = { item, via, target: null, refused: false, grab: { x: x - r.left, y: y - r.top }, x, y, inline: new Map() };
+    drag = {
+      item, via, target: null, refused: false, inline: new Map(),
+      grab: { x: x - r.left, y: y - r.top }, x, y, minX: x, maxX: x, aside: 0, box: {}, scrolledAt: 0,
+    };
     row.classList.add('is-sort-source');
     fill(true);
     if (via !== 'keyboard') {
+      press.dragged = true;                                  // its release clicks nothing any more
+      for (const box of boxesAt(x, y).boxes.reverse()) {
+        for (const axis of ['x', 'y']) if (box[axis] && !box.page) drag.box[axis] = box;
+      }
       ghost.textContent = labelOf(item);
       ghost.style.width = `${Math.min(r.width, 360)}px`;
       ghost.showPopover();
@@ -436,24 +467,152 @@ export function attachSortable(host, adapter) {
     host.emit('glk-sort-start', { item, from: adapter.containerOf(item), via });
     window.addEventListener('touchmove', holdPage, { passive: false });
   };
+  /**
+   * How far the ghost steps aside for the words of the lit list (since
+   * 1.47.0): below them, or above where the window ends; 0 beside them.
+   */
+  const asideOf = (left, top) => {
+    const words = drag.target?.kind === 'list' ? drag.target.el.querySelector('.glass-list__drop-label')?.getBoundingClientRect() : null;
+    if (!words?.width) return 0;
+    const { offsetWidth: w, offsetHeight: h } = ghost, gap = 8;
+    if (left >= words.right + gap || left + w <= words.left - gap || top >= words.bottom + gap || top + h <= words.top - gap) return 0;
+    const below = words.bottom + gap;
+    return (below + h <= innerHeight ? below : words.top - gap - h) - top;
+  };
   const placeGhost = () => {
-    ghost.style.left = `${Math.round(drag.x - drag.grab.x)}px`;
-    ghost.style.top = `${Math.round(drag.y - drag.grab.y)}px`;
+    const left = drag.x - drag.grab.x, top = drag.y - drag.grab.y;
+    const aside = asideOf(left, top), was = drag.aside;
+    drag.aside = aside;
+    ghost.style.left = `${Math.round(left)}px`;
+    ghost.style.top = `${Math.round(top + aside)}px`;
+    // It glides aside and back; between, it follows the pointer.
+    if (Boolean(aside) !== Boolean(was) && !reducedMotion()) {
+      ghost.animate([{ transform: `translateY(${was - aside}px)` }, { transform: 'none' }], { duration: 120, easing: 'ease-out' });
+    }
   };
   const holdPage = e => { if (drag) e.preventDefault(); };     // a lifted item, not a scroll
+
+  // ── Scrolling under a held item ──
+  /**
+   * The boxes at a point that scroll and hold a list or a tree of the
+   * group, from the inside out, the page last, each with the part of it
+   * that is in sight; and the list of the group that lies there. What
+   * covers them, a floating bar, is looked through; a box inside an item is
+   * the item's own; from a panel that stands fixed the page stays where it is.
+   */
+  const boxesAt = (x, y) => {
+    const { documentElement: html, body, scrollingElement } = document;
+    const all = members(host);
+    const holds = new Set();
+    for (const h of all) {
+      const first = h._sortAdapter?.items()[0];
+      for (let n = first ? outer(first) : h; n && !holds.has(n); n = outer(n)) holds.add(n);
+    }
+    const own = getComputedStyle(html);
+    const isPage = n => n === html || (n === body && own.overflowY === 'visible');
+    const boxes = [];
+    let list = null, fixed = false;
+    search: for (const root of roots()) {
+      for (const el of root.elementsFromPoint(x, y)) {
+        let found = false;
+        const rows = all.includes(el) && el._sortAdapter?.items()[0];
+        for (let n = rows ? outer(rows) : el; n && !fixed; n = outer(n)) {
+          if (!(n instanceof Element) || !holds.has(n) || isPage(n)) continue;
+          found = true;
+          if (all.includes(n)) list ??= n;
+          const cs = getComputedStyle(n);
+          // Asked for content too: overflow-x: auto alone makes overflow-y auto.
+          const x = scrolls(cs.overflowX) && n.scrollWidth > n.clientWidth + 1;
+          const y = scrolls(cs.overflowY) && n.scrollHeight > n.clientHeight + 1;
+          if (x || y) boxes.push({ el: n, x, y, rtl: cs.direction === 'rtl' });
+          fixed = cs.position === 'fixed';
+        }
+        if (found) break search;
+      }
+    }
+    let seen = { x: [0, html.clientWidth], y: [0, html.clientHeight] };
+    if (!fixed) {
+      const { overflowX, overflowY } = own.overflowY === 'visible' ? getComputedStyle(body) : own;
+      const free = overflow => overflow !== 'hidden' && overflow !== 'clip';
+      boxes.push({ el: scrollingElement, page: true, x: free(overflowX), y: free(overflowY), rtl: own.direction === 'rtl' });
+    }
+    for (const box of [...boxes].reverse()) {
+      if (!box.page) {
+        const r = box.el.getBoundingClientRect();
+        seen = { x: [Math.max(seen.x[0], r.left), Math.min(seen.x[1], r.right)], y: [Math.max(seen.y[0], r.top), Math.min(seen.y[1], r.bottom)] };
+      }
+      box.seen = seen;
+    }
+    return { boxes, list };
+  };
+
+  /**
+   * What scrolls on an axis, and which way: the innermost box the pointer
+   * is at the edge of that has room there. Past the edge of the box it was
+   * in, on open ground, the pointer still counts as at that edge — also of
+   * the box beside it, below the next column. So it does on a scroll bar
+   * that lies over the box's edge, as Safari's do while something scrolls.
+   */
+  const edgeOn = axis => {
+    const p = { x: between(drag.x, 0, innerWidth - 1), y: between(drag.y, 0, innerHeight - 1) };
+    const pick = (boxes, at) => {
+      for (const box of boxes) {
+        if (!box[axis]) continue;
+        const [lo, hi] = box.seen[axis], edge = Math.min(EDGE, (hi - lo) / 4);
+        const dir = at[axis] < lo + edge ? -1 : at[axis] > hi - edge ? 1 : 0;
+        if (!dir || !hasRoom(box, axis, dir)) continue;
+        // Sideways only for a pointer on its way there, or at the very edge:
+        // the handle at a row's end is no wish to leave the column.
+        if (axis === 'x' && (dir < 0 ? drag.maxX - drag.x : drag.x - drag.minX) < TURN
+          && (dir < 0 ? at.x - lo : hi - at.x) > 4) continue;
+        return { el: box.el, axis, dir };
+      }
+      return null;
+    };
+    const innerOf = boxes => boxes.find(box => box[axis] && !box.page);
+    const { boxes, list } = boxesAt(p.x, p.y);
+    const inner = innerOf(boxes);
+    if (inner) drag.box[axis] = inner;
+    const found = pick(boxes, p);
+    const last = drag.box[axis];
+    if (found || inner || list || !last?.el.isConnected) return found;
+    // Asked again a little inside that edge, clear of its scroll bars.
+    const r = last.el.getBoundingClientRect(), bar = 20;
+    const near = {
+      x: between(p.x, Math.max(0, r.left) + bar, Math.min(innerWidth, r.right) - bar),
+      y: between(p.y, Math.max(0, r.top) + bar, Math.min(innerHeight, r.bottom) - bar),
+    };
+    for (const q of [{ ...p, [axis]: near[axis] }, near]) {
+      const beside = boxesAt(q.x, q.y).boxes.filter(box => !box.page);
+      if (!innerOf(beside)) continue;
+      drag.box[axis] = innerOf(beside);
+      return pick(beside, p);
+    }
+    return null;
+  };
 
   const autoScroll = () => {
     cancelAnimationFrame(scrollFrame);
     if (!drag || drag.via === 'keyboard') return;
-    const scroller = scrollerOf(host);
-    const page = scroller === document.scrollingElement;
-    const top = page ? 0 : scroller.getBoundingClientRect().top;
-    const bottom = page ? innerHeight : scroller.getBoundingClientRect().bottom;
-    const v = drag.y < top + EDGE ? -1 : drag.y > bottom - EDGE ? 1 : 0;
-    if (!v) return;
-    scrollFrame = requestAnimationFrame(() => {
-      scroller.scrollTop += v * 8;
-      if (drag) { aim(targetAt(drag.x, drag.y)); autoScroll(); }
+    const edges = [edgeOn('y'), edgeOn('x')].filter(Boolean);
+    if (!edges.length) { drag.scrolledAt = 0; return; }
+    scrollFrame = requestAnimationFrame(now => {
+      if (!drag) return;
+      // The same speed at 60 and at 120 frames a second.
+      const px = Math.round(between((now - (drag.scrolledAt || now - 16)) * SPEED, 1, 24));
+      drag.scrolledAt = now;
+      for (const { el, axis, dir } of edges) {
+        // A box that snaps would go back to its column at every step.
+        if (!snaps.has(el) && getComputedStyle(el).scrollSnapType !== 'none') {
+          snaps.set(el, el.style.scrollSnapType);
+          el.style.scrollSnapType = 'none';
+        }
+        el.scrollBy({ [axis === 'y' ? 'top' : 'left']: dir * px, behavior: 'instant' });
+      }
+      aim(targetAt(drag.x, drag.y));
+      if (!drag) return;
+      placeGhost();
+      autoScroll();
     });
   };
 
@@ -464,6 +623,8 @@ export function attachSortable(host, adapter) {
     fill(false);
     clearTimeout(openTimer);
     cancelAnimationFrame(scrollFrame);
+    for (const [el, snap] of snaps) el.style.scrollSnapType = snap;
+    snaps.clear();
     window.removeEventListener('touchmove', holdPage);
     drag = null;
   };
@@ -477,7 +638,8 @@ export function attachSortable(host, adapter) {
     anim.onfinish = () => { if (ghost.matches(':popover-open')) ghost.hidePopover(); };
   };
 
-  const cancel = () => {
+  /** back: the item comes into view again, for the focus that is on it. */
+  const cancel = (back = true) => {
     if (!drag) return;
     const item = drag.item;
     const container = adapter.containerOf(item);
@@ -487,18 +649,32 @@ export function attachSortable(host, adapter) {
     if (keyboard) say(messages().cancelled({ label: labelOf(item), position, size }));
     hideGhost(null);
     endDrag();
-    if (keyboard) show(adapter.rowOf(item));                 // back where the focus is
+    if (keyboard && back) show(adapter.rowOf(item));
   };
 
   const down = e => {
-    if (drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    eatClick = false;                                        // a new press: the click of the last one is past
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (drag?.via === 'keyboard') cancel(false);             // the pointer takes over (since 1.47.0)
+    if (drag) return;
     const path = e.composedPath();
     const item = path.find(n => n.localName?.endsWith('-item') && adapter.owns(n));
     if (!draggable(item)) return;
     const handle = handleOf(item);
     if (handle && !path.includes(handle)) return;               // with a handle, only the handle
     if (path.some(n => n.matches?.('input, textarea, select, [contenteditable]'))) return;
-    press = { item, id: e.pointerId, x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch', onHandle: Boolean(handle) };
+    press = {
+      item, id: e.pointerId, x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch', onHandle: Boolean(handle),
+      row: adapter.rowOf(item), roots: path.filter(n => n instanceof ShadowRoot),
+    };
+    // A held button marks text, and out of the list's scroller Safari and
+    // Firefox then scroll that by themselves, whatever the pointer is over.
+    // The event that forbids it does not leave the row's shadow root, and
+    // Firefox asks for the property. So does an iPhone: a finger that rests
+    // to lift the row marked its text, and with that took the drag away.
+    for (const root of press.roots) root.addEventListener('selectstart', still);
+    press.row?.style.setProperty('-moz-user-select', 'none');
+    if (press.touch) for (const p of TOUCH) press.row?.style.setProperty(p, 'none');
     if (press.touch && !press.onHandle) {
       clearTimeout(pressTimer);
       pressTimer = setTimeout(() => {
@@ -508,11 +684,19 @@ export function attachSortable(host, adapter) {
       }, LONG_PRESS);
     }
   };
+  const release = () => {
+    if (!press) return;
+    for (const root of press.roots) root.removeEventListener('selectstart', still);
+    press.row?.style.removeProperty('-moz-user-select');
+    for (const p of TOUCH) press.row?.style.removeProperty(p);
+    press = null;
+  };
   const move = e => {
     if (press && e.pointerId === press.id && !drag) {
+      if (press.dragged) return;                             // its drag is over, the button still held
       const far = Math.hypot(e.clientX - press.x, e.clientY - press.y) > DRAG_START;
       if (press.touch && !press.onHandle) {
-        if (far) { clearTimeout(pressTimer); press = null; }   // a swipe: the page scrolls
+        if (far) { clearTimeout(pressTimer); release(); }      // a swipe: the page scrolls
         return;
       }
       if (!far) return;
@@ -521,17 +705,25 @@ export function attachSortable(host, adapter) {
     if (!drag || drag.via === 'keyboard' || (press && e.pointerId !== press.id)) return;
     drag.x = e.clientX;
     drag.y = e.clientY;
-    placeGhost();
+    drag.minX = Math.min(drag.minX, drag.x);
+    drag.maxX = Math.max(drag.maxX, drag.x);
     aim(targetAt(drag.x, drag.y));
+    if (!drag) return;                                       // the page ended it
+    placeGhost();
     autoScroll();
   };
   const up = e => {
     clearTimeout(pressTimer);
     if (!press || e.pointerId !== press.id) return;
-    press = null;
+    const { dragged } = press;
+    release();
+    // A press that became a drag is no click, whatever ended the drag:
+    // the release, Escape before it, or the page (since 1.47.0).
+    if (dragged) {
+      eatClick = true;
+      setTimeout(() => { eatClick = false; }, 400);
+    }
     if (!drag || drag.via === 'keyboard') return;
-    eatClick = true;
-    setTimeout(() => { eatClick = false; }, 400);
     if (e.type === 'pointercancel') { cancel(); return; }
     const { item, target, refused, via } = drag;
     const to = destination(target, item);
@@ -546,6 +738,35 @@ export function attachSortable(host, adapter) {
   };
   const click = e => { if (eatClick) { eatClick = false; e.stopPropagation(); e.preventDefault(); } };
   const escape = e => { if (e.key === 'Escape' && drag && drag.via !== 'keyboard') { e.preventDefault(); cancel(); } };
+  /**
+   * The focus leaves an item the keyboard carries: put down where it was
+   * (since 1.47.0), as Tab does. Asked a moment later — the page may render
+   * the list anew and give the focus back —, and of the focus itself: a
+   * window that is left keeps it.
+   */
+  const left = () => {
+    const carried = drag;
+    if (carried?.via !== 'keyboard') return;
+    setTimeout(() => {
+      if (drag !== carried) return;
+      let n = activeElement();
+      while (n && !(n.localName?.endsWith('-item') && adapter.owns(n))) n = n.parentNode || n.host;
+      if (n !== carried.item) cancel(false);
+    });
+  };
+  /**
+   * Enter puts down what the keyboard carries, as Space does (since 1.47.0).
+   * It is the item's own key otherwise, and its listener comes first: before
+   * it, and so that no Enter of the same press clicks the item.
+   */
+  const enter = e => {
+    if (e.key !== 'Enter') return;
+    if (e.repeat && enterHeld) { e.preventDefault(); e.stopPropagation(); return; }
+    enterHeld = drag?.via === 'keyboard';
+    if (!enterHeld) return;
+    e.stopPropagation();
+    keydown(e, drag.item);
+  };
   // A held mouse selects no text and drags no link or image of its own.
   const still = e => { if (press || (drag && drag.via !== 'keyboard')) e.preventDefault(); };
 
@@ -557,6 +778,8 @@ export function attachSortable(host, adapter) {
   window.addEventListener('pointercancel', up);
   host.addEventListener('click', click, true);
   document.addEventListener('keydown', escape, true);
+  host.addEventListener('keydown', enter, true);
+  host.addEventListener('focusout', left);
 
   // ── Keyboard ──
   /** The keyboard's place: a container and an index in it, without the item. */
@@ -628,6 +851,8 @@ export function attachSortable(host, adapter) {
   };
 
   const keydown = (e, item) => {
+    // A held Space picks up once; it does not put down again by itself.
+    if (e.key === ' ' && e.repeat && drag?.via === 'keyboard') { e.preventDefault(); return true; }
     if (!drag) {
       if (e.key !== ' ' || !draggable(item)) return false;
       // Space on the item itself, or on a handle that takes the focus; a
@@ -741,6 +966,7 @@ export function attachSortable(host, adapter) {
         kb.container = outer;
         break;
       }
+      case 'Enter':
       case ' ': {
         e.preventDefault();
         const { item: it, target, refused } = drag;
@@ -790,10 +1016,17 @@ export function attachSortable(host, adapter) {
       document.removeEventListener('selectstart', still);
       host.removeEventListener('dragstart', still);
       window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('pointercancel', up);
-      host.removeEventListener('click', click, true);
       document.removeEventListener('keydown', escape, true);
+      host.removeEventListener('keydown', enter, true);
+      host.removeEventListener('focusout', left);
+      // Sorting ends while the button of a drag is held: its release still clicks nothing.
+      const done = () => {
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+        host.removeEventListener('click', click, true);
+      };
+      if (press?.dragged) window.addEventListener('pointerup', () => setTimeout(done, 400), { once: true });
+      else { release(); done(); }
       clearTimeout(pressTimer);
       for (const item of adapter.items()) adapter.mark?.(item, null);
       live.remove();

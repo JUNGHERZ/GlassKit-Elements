@@ -1,6 +1,7 @@
 import { GlkElement } from '../../base.js';
 import { acceptsFile, attachFileDrop } from '../../file-drop.js';
-import { resolveLocale } from '../../words.js';
+import { setText } from '../../patch.js';
+import { fill, ownWord, resolveLocale } from '../../words.js';
 
 // A place to drop a file or to choose one (since 1.43.0) — the first step of
 // an import, GlassKit's .glass-dropzone: an icon, a line (label), one of
@@ -23,6 +24,20 @@ import { resolveLocale } from '../../words.js';
 // runs), "ready" and "wrong" as above, none the zone as it starts. reset()
 // returns to it.
 //
+// multiple (since 1.47.0): the dialog lets the user choose several files, and
+// all that are dropped are taken, each checked against accept. One glk-change
+// tells of them, files, beside file, name, size and type of the first; the
+// zone shows how many there are and their size together, "3 files", 5.3 MB —
+// a list of them is the page's. Another choice replaces them, as in a file
+// input. Its words turn plural ("Drop files here").
+//
+// A file that is not taken never goes without a word (since 1.47.0): each has
+// its glk-reject, reason "type" or, where one file is asked for and more are
+// dropped, "count"; the first that passes accept is the one taken. These come
+// before the glk-change, which names them too, rejected; the zone says "Not
+// taken: notes.xls" below the file. Until 1.46.1 the first file dropped was
+// looked at and the others were dropped silently.
+//
 // The size of the file is written in the language of the element (since
 // 1.44.2): locale, else the lang around it, else the browser's — "5,3 KB" on
 // a German page, where it was always "5.3 KB".
@@ -31,13 +46,16 @@ import { resolveLocale } from '../../words.js';
 //             (the sentence of the state; default "This file is of a kind
 //             that cannot be taken here."), progress, choose-label (default
 //             "Choose a file"), retry-label (default "Choose another
-//             file"), disabled, locale (default the page's language)
-// Properties: file (the last file taken, or null), state, progress,
-//             disabled · Methods: reset()
+//             file"), disabled, locale (default the page's language); since
+//             1.47.0 multiple, files-label ("{count} files"), skipped-label
+//             ("Not taken: {names}")
+// Properties: file (the last file taken, or null), files (all taken, since
+//             1.47.0), multiple, state, progress, disabled · Methods: reset()
 // Slots:      icon (replaces the upload icon), message (the state's
 //             sentence, with markup)
 // Events:     glk-change, glk-reject
-// Parts:      zone, icon, title, hint, file, progress, actions, button
+// Parts:      zone, icon, title, hint, file, skipped, progress, actions,
+//             button
 
 const STATES = ['ready', 'wrong', 'busy'];
 const ICONS = {
@@ -69,11 +87,13 @@ function formatSize(bytes, locale) {
 
 class GlkFilePicker extends GlkElement {
   static get observedAttributes() {
-    return ['label', 'hint', 'accept', 'state', 'message', 'progress', 'choose-label', 'retry-label', 'disabled', 'locale'];
+    return ['label', 'hint', 'accept', 'state', 'message', 'progress', 'choose-label', 'retry-label', 'disabled', 'locale', 'multiple', 'files-label', 'skipped-label'];
   }
 
   render() {
     this._file = null;
+    this._files = [];
+    this._refused = [];
     this._zone = this.createElement('div', ['glass-dropzone'], { part: 'zone', role: 'group' });
     this._icon = this.createElement('span', ['glass-dropzone__icon'], { part: 'icon', 'aria-hidden': 'true' });
     this._iconSlot = this.createElement('slot', [], { name: 'icon' });
@@ -87,6 +107,7 @@ class GlkFilePicker extends GlkElement {
     this._name = this.createElement('span', ['glass-dropzone__name']);
     this._size = this.createElement('span', ['glass-dropzone__size']);
     this._fileRow.append(this._name, this._size);
+    this._skipped = this.createElement('div', ['glass-dropzone__hint'], { part: 'skipped', id: 'skipped' });
     this._progressWrap = this.createElement('div', ['glass-dropzone__progress'], { part: 'progress' });
     this._progress = this.createElement('div', ['glass-progress', 'glass-progress--sm'], { role: 'progressbar', 'aria-labelledby': 'file' });
     const track = this.createElement('div', ['glass-progress__track']);
@@ -98,31 +119,49 @@ class GlkFilePicker extends GlkElement {
     this._button = this.createElement('button', ['glass-btn', 'glass-btn--secondary', 'glass-btn--sm', 'glass-btn--auto'], { type: 'button', part: 'button' });
     this._input = this.createElement('input', [], { type: 'file', tabindex: '-1', hidden: '' });
     actions.append(this._button, this._input);
-    this._zone.append(this._icon, this._title, this._fileRow, this._hint, this._progressWrap, actions);
+    this._zone.append(this._icon, this._title, this._fileRow, this._skipped, this._hint, this._progressWrap, actions);
     this._wrapper.appendChild(this._zone);
     this._apply();
+  }
+
+  /**
+   * A word of the zone, in the plural where it asks for several files. A
+   * language the page has only given the singular for keeps to that.
+   */
+  _wordOf(name, attr) {
+    if (!this.multiple) return this._word(`filePicker.${name}`, attr);
+    const lang = this._language();
+    return (attr && this.getAttribute(attr)) || ownWord(`filePicker.${name}Many`, lang) || ownWord(`filePicker.${name}`, lang)
+      || this._word(`filePicker.${name}Many`);
   }
 
   /** The zone for its state: icon, lines, file, bar, button. */
   _apply() {
     if (!this._zone) return;
-    const state = this.state, file = this._file, disabled = this.disabled;
+    const state = this.state, file = this._file, files = this._files, disabled = this.disabled;
     this._zone.className = ['glass-dropzone', ...(state ? [`glass-dropzone--${state}`] : []), ...(disabled ? ['glass-dropzone--disabled'] : [])].join(' ');
     this._iconSlot.innerHTML = ICONS[state || 'idle'];
     const message = this.getAttribute('message');
     const slotted = this._messageSlot.assignedNodes().some(n => n.nodeType === Node.ELEMENT_NODE || n.textContent.trim());
     const own = state && (message || slotted);
-    const text = state === 'wrong' && !own ? this._word('filePicker.wrong')
+    const text = state === 'wrong' && !own ? (this._refused.length > 1 ? this._wordOf('wrong') : this._word('filePicker.wrong'))
       : own ? (slotted ? '' : message)
-        : this._word('filePicker.label', 'label');
+        : this._wordOf('label', 'label');
     this._titleText.data = text;
     this._messageSlot.hidden = !(state && slotted);
     const hint = this.getAttribute('hint') || '';
     this._hint.textContent = hint;
     this._hint.hidden = !hint || state === 'busy';
     this._fileRow.hidden = !(file && (state === 'ready' || state === 'busy'));
-    this._name.textContent = file?.name || '';
-    this._size.textContent = file ? formatSize(file.size, resolveLocale(this.getAttribute('locale'), this)) : '';
+    this._name.textContent = files.length > 1 ? fill(this._word('filePicker.files', 'files-label'), { count: files.length }) : file?.name || '';
+    const bytes = files.length > 1 ? files.reduce((sum, f) => sum + f.size, 0) : file?.size;
+    this._size.textContent = file ? formatSize(bytes, resolveLocale(this.getAttribute('locale'), this)) : '';
+    // What was left out while something was taken: three names, and how many more.
+    const left = files.length ? this._refused : [];
+    const names = left.slice(0, 3).map(f => f.name);
+    if (left.length > 3) names.push(fill(this._word('more'), { count: left.length - 3 }));
+    this._skipped.textContent = names.length ? fill(this._word('filePicker.skipped', 'skipped-label'), { names: names.join(', '), count: left.length }) : '';
+    this._skipped.hidden = !names.length || this._fileRow.hidden;
     this._progressWrap.hidden = state !== 'busy';
     const p = this.progress;
     // Without a figure the bar runs: GlassKit's .glass-progress--indeterminate.
@@ -136,42 +175,55 @@ class GlkFilePicker extends GlkElement {
       this._progress.setAttribute('aria-valuemax', '100');
       this._progress.setAttribute('aria-valuenow', String(Math.round(p * 100)));
     }
-    this._button.textContent = state ? this._word('filePicker.retry', 'retry-label') : this._word('filePicker.choose', 'choose-label');
+    setText(this._button, state ? this._wordOf('retry', 'retry-label') : this._wordOf('choose', 'choose-label'));
     this._button.hidden = state === 'busy';
     this._button.disabled = disabled;
     this._input.accept = this.getAttribute('accept') || '';
+    this._input.multiple = this.multiple;
     this._zone.setAttribute('aria-labelledby', 'title');
-    const described = ['file', 'hint'].filter(id => !this._zone.querySelector(`#${id}`).hidden);
+    const described = ['file', 'skipped', 'hint'].filter(id => !this._zone.querySelector(`#${id}`).hidden);
     if (described.length) this._zone.setAttribute('aria-describedby', described.join(' '));
     else this._zone.removeAttribute('aria-describedby');
     this._zone.setAttribute('aria-busy', String(state === 'busy'));
   }
 
-  /** A dropped or chosen file: taken, or refused by accept. */
-  _take(file) {
-    if (!file || this.disabled) return;
-    const detail = { file, name: file.name, size: file.size, type: file.type };
-    if (!acceptsFile(file, this.getAttribute('accept'))) {
-      this._file = file;
-      this.removeAttribute('message');
-      this.setAttribute('state', 'wrong');
-      this._apply();
-      this.emit('glk-reject', { ...detail, reason: 'type' });
-      return;
+  /**
+   * Dropped or chosen files: each taken, or refused by accept; without
+   * multiple the first that passes is the one. The refusals are told first:
+   * a listener that words the message for a refused file writes it before
+   * the files taken turn the zone to "ready" and clear it.
+   */
+  _take(list) {
+    if (!list.length || this.disabled) return;
+    const accept = this.getAttribute('accept');
+    const taken = [], rejected = [];
+    const tell = file => ({ file, name: file.name, size: file.size, type: file.type });
+    for (const file of list) {
+      if (!acceptsFile(file, accept)) rejected.push({ ...tell(file), reason: 'type' });
+      else if (taken.length && !this.multiple) rejected.push({ ...tell(file), reason: 'count' });
+      else taken.push(file);
     }
-    this._file = file;
-    this.removeAttribute('message');
-    this.setAttribute('state', 'ready');
-    this._apply();
-    this.emit('glk-change', detail);
+    const show = state => {
+      this._files = taken;
+      this._refused = rejected;
+      this._file = taken[0] ?? rejected[0].file;
+      this.removeAttribute('message');
+      this.setAttribute('state', state);
+      this._apply();
+    };
+    if (!taken.length) show('wrong');
+    for (const detail of rejected) this.emit('glk-reject', { ...detail });
+    if (!taken.length) return;
+    show('ready');
+    this.emit('glk-change', { ...tell(taken[0]), files: [...taken], rejected });
   }
 
   setupEvents() {
     this._onButton = () => this._input.click();
     this._onInput = (e) => {
-      const file = e.target.files?.[0];
+      const files = [...(e.target.files ?? [])];             // before the value goes, and the list with it
       e.target.value = '';
-      this._take(file);
+      this._take(files);
     };
     this._onSlot = () => this._apply();
     this._button.addEventListener('click', this._onButton);
@@ -179,7 +231,7 @@ class GlkFilePicker extends GlkElement {
     this._messageSlot.addEventListener('slotchange', this._onSlot);
     this._undrop = attachFileDrop(this._zone, {
       onOver: on => this._zone.classList.toggle('is-drop-target', on && !this.disabled),
-      onFiles: files => this._take(files[0]),
+      onFiles: files => this._take(files),
       enabled: () => !this.disabled && this.state !== 'busy',
     });
   }
@@ -199,6 +251,8 @@ class GlkFilePicker extends GlkElement {
   /** Back to the start: no file, no state. */
   reset() {
     this._file = null;
+    this._files = [];
+    this._refused = [];
     this.removeAttribute('state');
     this.removeAttribute('message');
     this.removeAttribute('progress');
@@ -212,6 +266,13 @@ class GlkFilePicker extends GlkElement {
   }
 
   get file() { return this._file ?? null; }
+
+  /** All files taken (since 1.47.0); one at most without multiple. */
+  get files() { return [...(this._files ?? [])]; }
+
+  /** Whether several files can be chosen and dropped (since 1.47.0). */
+  get multiple() { return this.getBoolAttr('multiple'); }
+  set multiple(v) { this.setBoolAttr('multiple', v); }
 
   get state() {
     const v = this.getAttribute('state');

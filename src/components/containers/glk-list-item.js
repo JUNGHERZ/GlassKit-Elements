@@ -1,4 +1,5 @@
 import { GlkElement } from '../../base.js';
+import { setText } from '../../patch.js';
 
 // Module-level override sheet — shared by all instances.
 // Suppresses the auto-divider when glk-list marks this item as the
@@ -224,7 +225,7 @@ class GlkListItem extends GlkElement {
     else this._item.appendChild(this._handle);
   }
 
-  /** A tile in a <glk-list grid> (since 1.34.0), a card, a stacked row (since 1.43.0). */
+  /** A tile in a <glk-list grid> (since 1.34.0), a card, a stacked row (since 1.43.0), a row beside a chosen one (since 1.47.0). */
   _applyTile() {
     if (!this._item) return;
     const list = this.parentElement?.localName === 'glk-list' ? this.parentElement : null;
@@ -234,6 +235,7 @@ class GlkListItem extends GlkElement {
     // stack-below width (both since 1.43.0).
     this._item.classList.toggle('glass-list__item--card', !grid && Boolean(list?.hasAttribute('cards')));
     this._item.classList.toggle('glass-list__item--stacked', !grid && Boolean(list?._stacked));
+    this._item.classList.toggle('glass-list__item--pill', !grid && Boolean(list?._someSelected) && !list.hasAttribute('cards'));
   }
 
   /**
@@ -261,7 +263,7 @@ class GlkListItem extends GlkElement {
         break;
       case 'subtitle': {
         const value = this.getAttribute('subtitle') || '';
-        this._subtitleEl.textContent = value;
+        setText(this._subtitleEl, value);
         this._subtitleEl.hidden = !value;
         break;
       }
@@ -279,7 +281,7 @@ class GlkListItem extends GlkElement {
         break;
       case 'detail': {
         const detail = this.getAttribute('detail') || '';
-        this._valueEl.textContent = detail;
+        setText(this._valueEl, detail);
         this._valueEl.hidden = !detail;
         // Re-evaluate trailing visibility.
         if (this._onTrailingSlotChange) this._onTrailingSlotChange();
@@ -299,6 +301,7 @@ class GlkListItem extends GlkElement {
         break;
       case 'selected':
         this._applySelected();
+        this.parentElement?._checkSelected?.();
         break;
       case 'handle':
         this._applyHandle();
@@ -311,7 +314,7 @@ class GlkListItem extends GlkElement {
   }
 
   _applyTitle() {
-    if (this._titleEl) this._titleEl.textContent = this._title || '';
+    if (this._titleEl) setText(this._titleEl, this._title || '');
   }
 
   // `title` is the heading, never a tooltip — see GlkElement.takeTitle().

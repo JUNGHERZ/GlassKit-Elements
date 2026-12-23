@@ -1,5 +1,6 @@
 import { GlkFormElement } from './base.js';
 import { i as isoDate, f as formatters, p as parseIso, k as firstWeekday, a as parseJsonObject, c as weekdayShort, b as addDays, l as isTone } from './shared/dates-BpVj78Wi.js';
+import { k as keyed, p as patch } from './shared/patch-DwCYIpay.js';
 import { resolveLocale, ENGLISH } from './words.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 
@@ -146,17 +147,17 @@ class GlkCalendar extends GlkFormElement {
     const max = this.getAttribute('max') || '';
     this._shown = month;
     this._title.textContent = f.month.format(first);
-    this._grid.replaceChildren();
+    const cells = [];
     const offset = (first.getDay() - this._weekStart + 7) % 7;   // cells before the 1st
     for (let i = 0; i < 7; i += 1) {
       const wd = this.createElement('span', ['glass-calendar__wd'], { 'aria-hidden': 'true' });
       wd.textContent = weekdayShort(f, addDays(first, i - offset));
-      this._grid.appendChild(wd);
+      cells.push(wd);
     }
     for (let i = 0; i < CELLS; i += 1) {
       const date = addDays(first, i - offset);
       const iso = isoDate(date);
-      const day = this.createElement('button', ['glass-calendar__day'], { type: 'button', 'data-value': iso, 'aria-label': f.day.format(date) });
+      const day = keyed(this.createElement('button', ['glass-calendar__day'], { type: 'button', 'data-value': iso, 'aria-label': f.day.format(date) }), iso);
       if (date.getMonth() !== first.getMonth()) day.classList.add('glass-calendar__day--other');
       if (iso === today) day.classList.add('glass-calendar__day--today');
       if ((min && iso < min) || (max && iso > max)) day.setAttribute('aria-disabled', 'true');
@@ -167,8 +168,11 @@ class GlkCalendar extends GlkFormElement {
         dots.appendChild(this.createElement('span', ['glass-calendar__mark', `glass-calendar__mark--${tone}`]));
       }
       day.append(num, dots);
-      this._grid.appendChild(day);
+      cells.push(day);
     }
+    // Days that stay keep their node: the focus, and a press that began on
+    // one while the page set new marks.
+    patch(this._grid, cells);
     this.applyDisabled(this._actuallyDisabled);
     this._syncValue();
     // The chips are made once and kept across months: one may hold the focus.

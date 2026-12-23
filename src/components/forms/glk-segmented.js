@@ -1,4 +1,5 @@
 import { GlkFormElement } from '../../base.js';
+import { patch, place, setText } from '../../patch.js';
 import { revealCentered } from '../../reveal.js';
 import { tooltipBehaviour } from '../../overlay.js';
 import { attachDroplet } from '@jungherz-de/glasskit/glasskit-droplet.js';
@@ -62,9 +63,10 @@ import '../feedback/glk-menu-item.js';
 //
 // Form-associated: a surrounding <form> receives name=value, reset restores
 // the initial value. A value change only re-sets aria-pressed, never rebuilds,
-// so focus stays on the button that was pressed. New options with the same
-// values in the same order — a count that changed — fill the buttons in
-// place (since 1.29.0), so the focus and the drop stay as well.
+// so focus stays on the button that was pressed. New options fill the
+// buttons in place (since 1.29.0 those of the same values in the same order,
+// a count that changed; since 1.47.0 every value that is still there keeps
+// its button), so the focus, a press and the drop stay as well.
 //
 // overflow="scroll" keeps the chosen option in view: it is centred in the
 // row after the first layout, on every value change and when the row's width
@@ -172,27 +174,28 @@ class GlkSegmented extends GlkFormElement {
   _build() {
     const list = parseList(this.getAttribute('options'));
     const iconOnly = this.iconOnly;
-    // The same values in the same order keep their buttons; anything else
-    // starts the row afresh.
-    const buttons = this._buttons();
-    const same = buttons.length === list.length
-      && list.every((option, i) => buttons[i].dataset.value === String(option.value ?? ''));
-    let fresh = buttons;
-    if (!same) {
-      for (const button of buttons) {
-        this._applyTip(button, '', '');
-        this._optionObserver?.unobserve(button);
-      }
-      fresh = list.map(() => this.createElement('button', [], { type: 'button', part: 'item' }));
-      this._group.replaceChildren(...fresh);
-      for (const button of fresh) this._optionObserver?.observe(button);
-      if (this._menu && this.overflow === 'menu') this._group.appendChild(this._menu);
+    // A value that is still there keeps its button, also with one option
+    // more or less (since 1.47.0, #124): the row was built anew then, and
+    // the focus and a press on it were gone.
+    const before = this._buttons(), there = new Map();
+    for (const button of before) there.set(button.dataset.value, [...(there.get(button.dataset.value) ?? []), button]);
+    const buttons = list.map(option => there.get(String(option.value ?? ''))?.shift()
+      ?? this.createElement('button', [], { type: 'button', part: 'item' }));
+    const gone = [...there.values()].flat();
+    const lost = gone.includes(this._shadow.activeElement);
+    for (const button of gone) {
+      this._applyTip(button, '', '');
+      this._optionObserver?.unobserve(button);
     }
+    place(this._group, [...buttons, ...[...this._group.children].filter(node => !before.includes(node))]);
+    for (const button of buttons) if (!before.includes(button)) this._optionObserver?.observe(button);
     this._menuSignature = null;
-    fresh.forEach((button, i) => this._fill(button, list[i], iconOnly));
+    buttons.forEach((button, i) => this._fill(button, list[i], iconOnly));
     this._syncIcons();
     this.applyDisabled(this._actuallyDisabled);
     this._syncValue();
+    // The option that had the focus went: the chosen one has it.
+    if (lost) this.focus({ preventScroll: true });
   }
 
   /** Gives an option's button its tone, icon box, label and count. */
@@ -224,7 +227,7 @@ class GlkSegmented extends GlkFormElement {
       else parts.push(pill);
       name = `${label}, ${option.badgeLabel ? String(option.badgeLabel) : badge}`;
     }
-    button.replaceChildren(...parts);
+    patch(button, parts);
     if (iconOnly || badge) button.setAttribute('aria-label', name);
     else button.removeAttribute('aria-label');
     // A tooltip instead of the native title (since 1.39.0).
@@ -392,6 +395,7 @@ class GlkSegmented extends GlkFormElement {
   _fit() {
     if (this.overflow !== 'menu' || !this._menu) return;
     const buttons = this._buttons(), n = buttons.length;
+    const focused = this._shadow.activeElement;
     const chosen = buttons.findIndex(b => b.dataset.value === this.value);
     const show = (k) => {
       const shown = new Set();
@@ -416,13 +420,16 @@ class GlkSegmented extends GlkFormElement {
       folded = show(--k);
     }
     this._fillMenu(folded);
+    // The focus goes with its option into the menu, and out of it (since 1.47.0).
+    if (focused?.hidden && buttons.includes(focused)) this._moreButton.focus({ preventScroll: true });
+    else if (focused === this._moreButton && this._menu.hidden) this.focus({ preventScroll: true });
   }
 
   /** The "more" option's text — its count — and the sign of the counts it holds. */
   _fillMore(folded) {
     const options = this.options;
     const label = this.moreLabel.replace('{count}', String(folded.length));
-    this._moreText.textContent = label;
+    setText(this._moreText, label);
     const counted = folded.map(b => options[this._buttons().indexOf(b)]).filter(o => o && badgeText(o.badge));
     let name = label;
     this._moreSign.hidden = !counted.length;
@@ -453,25 +460,31 @@ class GlkSegmented extends GlkFormElement {
     const signature = folded.map(b => b.dataset.value).join('\u0001') + '|' + JSON.stringify(folded.map(b => options[buttons.indexOf(b)]));
     if (signature === this._menuSignature) return;
     this._menuSignature = signature;
+    const there = new Map([...this._menu.children].map(node => [node.getAttribute('value'), node]));
     const items = folded.map(button => {
       const option = options[buttons.indexOf(button)] || {};
-      const label = String(option.label ?? button.dataset.value);
-      const item = document.createElement('glk-menu-item');
-      item.setAttribute('value', button.dataset.value);
-      item.append(label);
-      if (button.disabled) item.setAttribute('disabled', '');
+      const { value } = button.dataset;
+      const label = String(option.label ?? value);
+      const item = there.get(value) ?? document.createElement('glk-menu-item');
+      there.delete(value);
+      const parts = [document.createTextNode(label)];
+      item.setAttribute('value', value);
+      item.toggleAttribute('disabled', button.disabled);
       const badge = badgeText(option.badge);
       if (badge) {
         const tone = BADGE_TONES.includes(option.badgeTone) ? [`glass-segmented__badge--${option.badgeTone}`] : [];
         const pill = this.createElement('span', ['glass-segmented__badge', ...tone], { slot: 'trailing' });
         if (!tone.length && TONES.includes(option.tone)) pill.classList.add(`glass-segmented__badge--${option.tone}`);
         pill.textContent = badge;
-        item.append(pill);
+        parts.push(pill);
         item.setAttribute('aria-label', `${label}, ${option.badgeLabel ? String(option.badgeLabel) : badge}`);
+      } else {
+        item.removeAttribute('aria-label');
       }
+      patch(item, parts);
       return item;
     });
-    this._menu.replaceChildren(this._moreButton, ...items);
+    place(this._menu, [this._moreButton, ...items]);
   }
 
   /** inherited: GlassKit's dashed row, and the group described as such. */

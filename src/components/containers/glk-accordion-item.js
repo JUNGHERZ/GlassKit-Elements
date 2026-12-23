@@ -1,4 +1,5 @@
 import { GlkElement } from '../../base.js';
+import { setText } from '../../patch.js';
 
 const CHEVRON_SVG = `<span class="glass-accordion__trigger-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></span>`;
 
@@ -90,7 +91,7 @@ class GlkAccordionItem extends GlkElement {
   }
 
   _applyTitle() {
-    if (this._triggerText) this._triggerText.textContent = this._title || '';
+    if (this._triggerText) setText(this._triggerText, this._title || '');
   }
 
   // `title` is the heading, never a tooltip — see GlkElement.takeTitle().

@@ -1,4 +1,5 @@
 import { GlkElement } from '../../base.js';
+import { place, setText } from '../../patch.js';
 import { scrollLock } from '../../scroll-lock.js';
 
 // Since 1.20.0 the overlay is a native <dialog>, opened with showModal(). The
@@ -69,15 +70,26 @@ function copyOf(node) {
   return copy;
 }
 
+// An action with aria-busy="true" (since 1.47.0, #125) is under way: GlassKit
+// turns a ring beside its label. Its copy keeps the focus, which a disabled
+// one loses, says with aria-disabled that a press does nothing, and hands no
+// click on. disabled wins, as on a <glk-button busy>.
+const isBusy = action => action.getAttribute('aria-busy') === 'true';
+
 /** Gives an action's copy the attributes and the content of its original. */
 function mirror(copy, original) {
   for (const { name } of [...copy.attributes]) {
-    if (!original.hasAttribute(name)) copy.removeAttribute(name);
+    if (!original.hasAttribute(name) && !(name === 'aria-disabled' && isBusy(original))) copy.removeAttribute(name);
   }
   for (const { name, value } of original.attributes) {
     if (!isHandler(name) && copy.getAttribute(name) !== value) copy.setAttribute(name, value);
   }
-  if (copy.innerHTML !== original.innerHTML) {
+  // A label is written where it stands: replaced, a press on it is no click
+  // any more in Safari.
+  const label = n => n.childNodes.length === 1 && n.firstChild.nodeType === Node.TEXT_NODE;
+  if (label(copy) && label(original)) {
+    setText(copy, original.textContent);
+  } else if (copy.innerHTML !== original.innerHTML) {
     copy.replaceChildren(...[...original.childNodes].map(copyOf));
   }
 }
@@ -146,26 +158,41 @@ class GlkModal extends GlkElement {
     if (signature === this._footerSignature) return;
     this._footerSignature = signature;
 
-    // As many actions as copies: each copy takes its original's attributes
-    // and content in place, so the one that has the focus keeps it — a
-    // confirm button that the page enables, or relabels while it works.
+    // An action that is still there keeps its copy, also with one more or
+    // one less (since 1.47.0): the copy takes its original's attributes and
+    // content in place, so the focus stays and a press on it is a click — a
+    // confirm button that the page enables, or relabels while it works. A
+    // framework that renders new buttons gets the copies at their places, or,
+    // where their number changed, those with the same words.
     const copies = [...this._footer.children];
-    if (copies.length === buttons.length) {
-      buttons.forEach((btn, i) => mirror(copies[i], btn));
-      return;
-    }
-
-    this._footer.innerHTML = '';
-    buttons.forEach((btn, i) => {
-      const clone = copyOf(btn);
-      // Look the original up again at click time instead of closing over it: a
-      // framework that re-renders replaces the node, and a captured reference
-      // would then forward the click to a button no longer in the document.
-      clone.addEventListener('click', () => {
-        this.querySelectorAll('[slot="actions"] button')[i]?.click();
-      });
-      this._footer.appendChild(clone);
-    });
+    this._originals ??= new WeakMap();
+    const own = new Map(copies.map(copy => [this._originals.get(copy), copy]));
+    const free = copies.map(copy => (buttons.includes(this._originals.get(copy)) ? null : copy));
+    const words = el => el.textContent.trim();
+    place(this._footer, buttons.map((btn, i) => {
+      let copy = own.get(btn);
+      if (!copy) {
+        const at = copies.length === buttons.length ? i : free.findIndex(c => c && words(c) === words(btn));
+        copy = free[at];
+        if (copy) free[at] = null;
+      }
+      if (copy) {
+        mirror(copy, btn);
+      } else {
+        copy = copyOf(btn);
+        // Look the original up again at click time instead of closing over it: a
+        // framework that re-renders replaces the node, and a captured reference
+        // would then forward the click to a button no longer in the document.
+        copy.addEventListener('click', () => {
+          if (isBusy(copy)) return;
+          const at = [...this._footer.children].indexOf(copy);
+          this.querySelectorAll('[slot="actions"] button')[at]?.click();
+        });
+      }
+      if (isBusy(btn)) copy.setAttribute('aria-disabled', 'true');
+      this._originals.set(copy, btn);
+      return copy;
+    }));
   }
 
   setupEvents() {

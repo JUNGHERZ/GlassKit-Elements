@@ -1,5 +1,6 @@
 import { GlkElement } from '../../base.js';
 import { tooltipBehaviour } from '../../overlay.js';
+import { setText } from '../../patch.js';
 
 // The icon: an inline <svg> child is copied into the shadow root, where
 // GlassKit's rules reach it. Anything else — a font icon such as Material
@@ -134,7 +135,7 @@ class GlkTabItem extends GlkElement {
       this._iconEl.appendChild(this._badgeEl);
     }
     this._badgeEl.classList.toggle('glass-tab-bar__badge--dot', dot);
-    this._badgeEl.textContent = dot ? '' : badge;
+    setText(this._badgeEl, dot ? '' : badge);
   }
 
   /**
@@ -229,7 +230,7 @@ class GlkTabItem extends GlkElement {
         this._tellBar();
         break;
       case 'label':
-        this._labelEl.textContent = this.getAttribute('label') || '';
+        setText(this._labelEl, this.getAttribute('label') || '');
         if (this._railPanel) this._railPanel.textContent = this.getAttribute('label') || '';
         this._applyName();
         break;

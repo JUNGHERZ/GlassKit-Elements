@@ -1,5 +1,6 @@
 import { GlkElement } from '../../base.js';
 import { isoDate, parseIso, addDays, parseJsonObject, formatters, weekdayShort, isTone } from '../../dates.js';
+import { keyed, patch } from '../../patch.js';
 import { resolveLocale } from '../../words.js';
 import { revealCentered } from '../../reveal.js';
 
@@ -48,12 +49,12 @@ class GlkDateStrip extends GlkElement {
     const start = parseIso(this.getAttribute('start')) ?? new Date();
     const today = this.getAttribute('today') || isoDate(new Date());
     const count = Math.max(1, Math.floor(Number(this.getAttribute('days'))) || 7);
-    this._strip.replaceChildren();
+    const chips = [];
     for (let i = 0; i < count; i += 1) {
       const date = addDays(start, i);
       const iso = isoDate(date);
       const mark = readMark(marks[iso]);
-      const chip = this.createElement('button', ['glass-date-strip__day'], { type: 'button', 'data-value': iso, 'aria-label': f.day.format(date) });
+      const chip = keyed(this.createElement('button', ['glass-date-strip__day'], { type: 'button', 'data-value': iso, 'aria-label': f.day.format(date) }), iso);
       if (iso === today) chip.classList.add('glass-date-strip__day--today');
       if (mark.disabled) chip.disabled = true;
       const wd = this.createElement('span', ['glass-date-strip__wd']);
@@ -63,8 +64,9 @@ class GlkDateStrip extends GlkElement {
       const dot = this.createElement('span', ['glass-date-strip__mark']);
       if (mark.tone) dot.classList.add(`glass-date-strip__mark--${mark.tone}`);
       chip.append(wd, num, dot);
-      this._strip.appendChild(chip);
+      chips.push(chip);
     }
+    patch(this._strip, chips);
     this._syncValue();
   }
 

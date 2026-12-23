@@ -1,4 +1,5 @@
 import { GlkElement } from './base.js';
+import { s as setText } from './shared/patch-DwCYIpay.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
 
@@ -143,7 +144,7 @@ class GlkTreeItem extends GlkElement {
 
   _apply() {
     const label = this.getAttribute('label') || '';
-    this._labelEl.textContent = label;
+    setText(this._labelEl, label);
     this._internals.ariaLabel = label;
     const parent = this.hasChildren, expanded = parent && this.expanded;
     this._internals.ariaExpanded = parent ? String(expanded) : null;

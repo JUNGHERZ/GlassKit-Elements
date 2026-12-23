@@ -23,10 +23,34 @@ const FORWARDED_ARIA = ['aria-expanded', 'aria-haspopup', 'aria-pressed'];
 // the host, which has no role, and named nothing.
 const DESCRIBED = 'aria-describedby';
 
+// busy (since 1.47.0, #125): what the click started is under way. The
+// browser takes the focus from a disabled button and gives it to the page,
+// for good, and a dimmed button says "you cannot do this". A busy one keeps
+// the focus and its colours, a ring turns beside the label or in place of
+// an svg, and a press does nothing. The look is GlassKit's, for
+// .glass-btn[aria-busy="true"]; a slotted svg is out of its reach but for
+// the box: the ring is the box's edge, and its padding leaves the drawing
+// no room. !important, or a page's reset, padding and borders at 0, wins.
+const busySheet = new CSSStyleSheet();
+busySheet.replaceSync(`
+  .glass-btn.has-icon::before, .glass-btn.has-icon::after { content: none; }
+  .glass-btn.has-icon ::slotted(svg:first-of-type) {
+    box-sizing: border-box !important; padding: calc(var(--glk-icon, 20px) / 2 - 2px) !important;
+    border: 2px solid !important; border-radius: 50% !important;
+    border-color: currentColor color-mix(in srgb, currentColor 30%, transparent) color-mix(in srgb, currentColor 30%, transparent) !important;
+    animation: glass-spin .8s linear infinite !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glass-btn.has-icon ::slotted(svg:first-of-type) { animation: none !important; }
+  }
+`);
+
 class GlkButton extends GlkElement {
   static get observedAttributes() {
-    return ['variant', 'size', 'type', ...FORWARDED_ARIA, ...CONTROL_NAME_ATTRS, DESCRIBED];
+    return ['variant', 'size', 'type', 'busy', ...FORWARDED_ARIA, ...CONTROL_NAME_ATTRS, DESCRIBED];
   }
+
+  static get hostStyles() { return busySheet; }
 
   // focus() and autofocus land on the native button (since 1.33.2; until
   // then the element could not take the focus from outside).
@@ -53,7 +77,9 @@ class GlkButton extends GlkElement {
     applyControlName(this, this._btn);
     applyControlDescription(this, this._btn);
 
-    this._btn.appendChild(document.createElement('slot'));
+    const slot = document.createElement('slot');
+    slot.addEventListener('slotchange', () => this._applyBusy());
+    this._btn.appendChild(slot);
     this._wrapper.appendChild(this._btn);
   }
 
@@ -64,7 +90,7 @@ class GlkButton extends GlkElement {
       applyControlDescription(this, this._btn);
     });
     this._onClick = (e) => {
-      if (this._actuallyDisabled) {
+      if (this._actuallyDisabled || this.busy) {
         e.preventDefault();
         e.stopPropagation();
         return;
@@ -122,6 +148,10 @@ class GlkButton extends GlkElement {
       case 'variant':
       case 'size':
         this._btn.className = this._computeClasses().join(' ');
+        this._applyBusy();
+        break;
+      case 'busy':
+        this._applyBusy();
         break;
       case 'type':
         this._btn.setAttribute('type', this.getAttribute('type') || 'button');
@@ -138,7 +168,29 @@ class GlkButton extends GlkElement {
     }
   }
 
-  applyDisabled(disabled) { this._btn.disabled = disabled; }
+  applyDisabled(disabled) {
+    this._btn.disabled = disabled;
+    this._applyBusy();
+  }
+
+  /** The native button stays in reach and says that it works; disabled wins. */
+  _applyBusy() {
+    const busy = this.busy && !this._actuallyDisabled;
+    for (const attr of ['aria-busy', 'aria-disabled']) {
+      if (busy) this._btn.setAttribute(attr, 'true');
+      else this._btn.removeAttribute(attr);
+    }
+    const icon = busy && this.querySelector(':scope > svg');
+    this._btn.classList.remove('has-icon');
+    if (!icon) return;
+    // An icon that the page hides, on a phone say, shows no ring either: then
+    // it turns beside the label. It is as wide as the icon, 20px or what the
+    // page gave it.
+    const { display, width } = getComputedStyle(icon);
+    if (display === 'none') return;
+    this._btn.style.setProperty('--glk-icon', `${parseFloat(width) || 20}px`);
+    this._btn.classList.add('has-icon');
+  }
 
   _forward(attr) {
     const value = this.getAttribute(attr);
@@ -168,6 +220,10 @@ class GlkButton extends GlkElement {
 
   get disabled() { return this.getBoolAttr('disabled'); }
   set disabled(v) { this.setBoolAttr('disabled', v); }
+
+  /** What the click started is under way (since 1.47.0). */
+  get busy() { return this.getBoolAttr('busy'); }
+  set busy(v) { this.setBoolAttr('busy', v); }
 
   get type() { return this.getAttribute('type') || 'button'; }
   set type(v) { this.setAttribute('type', v); }

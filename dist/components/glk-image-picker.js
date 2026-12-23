@@ -1,5 +1,6 @@
 import { GlkElement } from './base.js';
 import { a as acceptsFile, b as attachFileDrop } from './shared/file-drop-BY48R07P.js';
+import { s as setText } from './shared/patch-DwCYIpay.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
 
@@ -104,10 +105,10 @@ class GlkImagePicker extends GlkElement {
     else this._root.removeAttribute('aria-labelledby');
     if (hint) this._root.setAttribute('aria-describedby', 'hint');
     else this._root.removeAttribute('aria-describedby');
-    this._choose.textContent = this._src
+    setText(this._choose, this._src
       ? this._word('imagePicker.change', 'change-label')
-      : this._word('imagePicker.choose', 'choose-label');
-    this._remove.textContent = this._word('imagePicker.remove', 'remove-label');
+      : this._word('imagePicker.choose', 'choose-label'));
+    setText(this._remove, this._word('imagePicker.remove', 'remove-label'));
     this._remove.hidden = !this._src;
     this._input.accept = this.getAttribute('accept') || 'image/*';
   }

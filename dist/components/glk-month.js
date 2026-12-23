@@ -1,11 +1,12 @@
 import { GlkElement } from './base.js';
 import { o as openPanel } from './shared/overlay-Cqo4TAXj.js';
 import { p as parseIso, i as isoDate, a as parseJsonObject, d as dateFormat, f as formatters, r as resolveWeekStart, b as addDays, w as weekdayIndex, g as gridStart, c as weekdayShort, e as isoMonth, h as addMonths, j as isMonth } from './shared/dates-BpVj78Wi.js';
+import { s as setText, p as patch, k as keyed } from './shared/patch-DwCYIpay.js';
 import { resolveLocale } from './words.js';
 import './glk-segmented.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './shared/reveal-CjjzoxTa.js';
-import './shared/glasskit-droplet-hzz2ey4D.js';
+import './shared/glasskit-droplet-Dt4YZHNN.js';
 import './glk-menu.js';
 import './glk-menu-item.js';
 
@@ -198,7 +199,7 @@ class GlkMonth extends GlkElement {
   _build() {
     if (!this._grid) return;
     this._closeMore(false);
-    const refocus = this._grid.contains(this._shadow.activeElement) || this._focusInSlot();
+    const refocus = Boolean(this._focused());
     this._leave();
     const locale = resolveLocale(this.getAttribute('locale'), this);
     const L = this._labels;
@@ -227,7 +228,7 @@ class GlkMonth extends GlkElement {
     if (this._title.textContent !== title) this._title.textContent = title;
     this._prev.setAttribute('aria-label', week ? L.prevWeek : L.prev);
     this._next.setAttribute('aria-label', week ? L.nextWeek : L.next);
-    this._todayBtn.textContent = L.today;
+    setText(this._todayBtn, L.today);
     const options = JSON.stringify([{ value: 'month', label: L.month }, { value: 'week', label: L.week }]);
     if (this._switch.getAttribute('options') !== options) this._switch.setAttribute('options', options);
     this._switch.setAttribute('value', this.view);
@@ -249,17 +250,30 @@ class GlkMonth extends GlkElement {
       for (let d = 0; d < 7; d += 1) row.appendChild(this._cell(addDays(start, w * 7 + d), ctx));
       rows.push(row);
     }
-    this._grid.replaceChildren(...rows);
+    // A day and an item that stay keep their node, and with it a press that
+    // began on them (#123).
+    patch(this._grid, rows);
     if (listed && !week) this._hideUnlisted(month, today);
     this._setTabStop(this._stopNear(this._focus, this._dir ?? 1));
     this._dir = null;
-    if (refocus) this._stop?.focus();
+    this._drawn = this._signature();
+    if (!refocus) return;
+    // Inside its day the focus stays, on an item or on the page's own that stayed.
+    const at = this._focused();
+    if (at && at !== this._stop && this._cellOf(at) === this._stop) this._enter(this._stop, false);
+    else this._stop?.focus();
+  }
+
+  /** What the days are drawn from, as text; the records' other fields are the page's. */
+  _signature() {
+    const days = [...this._byDay].map(([day, recs]) => [day, ...recs.map(r => [r.id, labelOf(r), r.href, r.tone].map(String))]);
+    return JSON.stringify([this._todayIso, this.locale, days]);
   }
 
   /** One day: its number, its items up to max-items, the page's markup, "+n". */
   _cell(date, { month, first, today, week, listed, L, f, max, slotted }) {
     const iso = isoDate(date);
-    const cell = document.createElement('div');
+    const cell = keyed(document.createElement('div'), iso);
     const other = !week && !iso.startsWith(month);
     cell.className = `glass-month__day${other ? ' glass-month__day--other' : ''}${iso === today ? ' glass-month__day--today' : ''}`;
     cell.setAttribute('role', 'gridcell');
@@ -298,7 +312,7 @@ class GlkMonth extends GlkElement {
   /** An item: a link with href, else a button, in its tone. */
   _item(rec, iso, index, tabIndex) {
     const href = typeof rec.href === 'string' && rec.href ? rec.href : null;
-    const item = document.createElement(href ? 'a' : 'button');
+    const item = keyed(document.createElement(href ? 'a' : 'button'), `item ${rec.id ?? labelOf(rec)}`);
     item.className = 'glass-month__item';
     if (href) item.href = href;
     else item.type = 'button';
@@ -438,9 +452,12 @@ class GlkMonth extends GlkElement {
     return null;
   }
 
-  _focusInSlot() {
+  /** What has the focus in the grid: a day, an item, or the page's own in a day; else null. */
+  _focused() {
+    const inside = this._shadow.activeElement;
+    if (inside && this._grid.contains(inside)) return inside;
     const active = document.activeElement;
-    return Boolean(active && active !== this && this.contains(active) && this._cellOf(active));
+    return active && active !== this && this.contains(active) && this._cellOf(active) ? active : null;
   }
 
   // ── "+n": the day's full list ──
@@ -733,7 +750,9 @@ class GlkMonth extends GlkElement {
   set items(v) {
     this._data = typeof v === 'string' ? parseJson(v) : v ?? null;
     this._byDay = byDay(this._data);
-    if (this._grid) this._build();
+    // The same records again, as a page that draws from state sets them on
+    // every render: nothing to draw, and an open "+n" stays open.
+    if (this._grid && this._signature() !== this._drawn) this._build();
   }
 
   get maxItems() {

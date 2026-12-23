@@ -1,5 +1,6 @@
 import { GlkFormElement, fieldLabelSheet, applyControlName, CONTROL_NAME_ATTRS } from '../../base.js';
 import { openPanel } from '../../overlay.js';
+import { keyed, patch, place, setText } from '../../patch.js';
 import { fill } from '../../words.js';
 
 // A field that holds its chosen values as chips (since 1.44.0), with a text
@@ -404,9 +405,9 @@ class GlkChipField extends GlkFormElement {
     if (tone) chip.style.setProperty('--gl-badge-tone', tone);
     else chip.style.removeProperty('--gl-badge-tone');
     const icon = this._iconNode(option) ?? (link ? svg(ICONS.link) : null);
-    chip._icon.replaceChildren(...(icon ? [icon] : []));
-    chip._text.textContent = option.label;
-    label.replaceChildren(...(icon ? [chip._icon] : []), chip._text);
+    patch(chip._icon, icon ? [icon] : []);
+    setText(chip._text, option.label);
+    place(label, [...(icon ? [chip._icon] : []), chip._text]);
     chip._remove.hidden = readonly || disabled;
     chip._remove.setAttribute('aria-label', fill(this._word('chipField.remove', 'remove-label'), { label: option.label }));
   }
@@ -418,13 +419,13 @@ class GlkChipField extends GlkFormElement {
       const node = icon.cloneNode(true);
       node.removeAttribute('id');
       node.setAttribute('aria-hidden', 'true');
-      return node;
+      return keyed(node, icon.outerHTML, true);
     }
     if (typeof icon === 'string' && icon) {
       const img = document.createElement('img');
       img.src = icon;
       img.alt = '';
-      return img;
+      return keyed(img, icon, true);
     }
     return null;
   }
@@ -458,7 +459,7 @@ class GlkChipField extends GlkFormElement {
     const count = fill(this._word('chipField.count', 'count-label'), { count: this._values.length });
     const name = this._name();
     this._list.setAttribute('aria-label', name ? `${name}, ${count}` : count);
-    this._summary.textContent = this._values.length ? count : '';
+    setText(this._summary, this._values.length ? count : '');
     if (name) this._listbox.setAttribute('aria-label', name);
     else this._listbox.removeAttribute('aria-label');
     this._applyDescription();
@@ -480,7 +481,7 @@ class GlkChipField extends GlkFormElement {
     const missing = Boolean(this._showRequired) && this._missing() && this._internals.willValidate;
     const error = this.getBoolAttr('error') || missing;
     const text = missing ? this._word('chipField.required', 'required-label') : (this.getAttribute('hint') || '');
-    this._hint.textContent = text;
+    setText(this._hint, text);
     this._hint.hidden = !text;
     this._hint.classList.toggle('glass-hint--error', error);
     this._field.classList.toggle('glass-input--error', error);
@@ -599,8 +600,10 @@ class GlkChipField extends GlkFormElement {
     return [text.slice(0, at), mark, text.slice(at + query.length)].filter(part => part !== '');
   }
 
+  /** A row as it is to be, under the name of its value; patch() writes it into the one shown. */
   _rowEl(row) {
     const el = this.createElement('div', ['glass-menu__item'], { role: 'option', part: 'option' });
+    keyed(el, row.create !== undefined ? 'create' : `option ${row.option.value}`);
     const multiple = this.multiple;
     if (row.create !== undefined) {
       el.id = 'create';
@@ -672,7 +675,9 @@ class GlkChipField extends GlkFormElement {
     const previous = this._rows[this._active];
     const wasVisible = this._listbox.children[this._active]?.classList.contains('is-focus-visible') ?? false;
     this._rows = rows;
-    this._listbox.replaceChildren(...rows.map(row => this._rowEl(row)));
+    // The rows whose value is still there stay, and with them a press that
+    // began on one while the page set options or value again (#123).
+    patch(this._listbox, rows.map(row => this._rowEl(row)));
 
     const sameRow = (a, b) => a && b && (a.create !== undefined ? b.create !== undefined : a.option?.value === b.option?.value);
     let active = -1, visible = false;

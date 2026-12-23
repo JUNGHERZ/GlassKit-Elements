@@ -1,4 +1,5 @@
 import { GlkElement } from '../../base.js';
+import { setText } from '../../patch.js';
 
 // An item of <glk-tree> (since 1.32.0): GlassKit's .glass-tree__row with its
 // children, nested <glk-tree-item> elements, in a .glass-tree__group below.
@@ -141,7 +142,7 @@ class GlkTreeItem extends GlkElement {
 
   _apply() {
     const label = this.getAttribute('label') || '';
-    this._labelEl.textContent = label;
+    setText(this._labelEl, label);
     this._internals.ariaLabel = label;
     const parent = this.hasChildren, expanded = parent && this.expanded;
     this._internals.ariaExpanded = parent ? String(expanded) : null;

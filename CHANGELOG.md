@@ -7,6 +7,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.47.0] – 2026-12-23
+
+Versions stay aligned with GlassKit at 1.47.0, which this release is built against (peer dependency `>=1.47.0`).
+
+### Added
+
+- **`<glk-file-picker multiple>` takes several files,** dropped or chosen. Every one is checked against `accept`, and those that pass are taken together, in one `glk-change`: its detail has `files` and `rejected` beside the first file, which stands there as before, and the property `files` holds them. The zone shows the name and the size of one file, "3 files" and their size together from two on, and below that the names of those it did not take. `files-label` and `skipped-label` word the two lines, and the word list has them, with "Drop files here" and its siblings for several. ([#118](https://github.com/JUNGHERZ/GlassKit-Elements/issues/118))
+- **`<glk-table current="spring">` marks the row whose detail stands beside the table,** by its `data-key`, with the tint of a chosen row and `aria-current="true"`, as `selected` does on a `<glk-list-item>`. No column of checkboxes comes with it, it stands beside `selectable` as well, on a card too, and holds when the rows are rendered again. ([#117](https://github.com/JUNGHERZ/GlassKit-Elements/issues/117))
+- **`<glk-button busy>` says that its work is under way.** A ring turns beside the label, or in place of a `<svg>`, at the same width and undimmed. Clicks, Enter and Space do nothing, `type="submit"` does not send the form a second time, not by Enter in a field either, and the button keeps the focus: from a `disabled` one the browser takes it for good. The native button inside says `aria-busy` and `aria-disabled`; `disabled` wins where both are set. An action of a `<glk-modal>` does the same with `aria-busy="true"`. ([#125](https://github.com/JUNGHERZ/GlassKit-Elements/issues/125))
+- **The part `drop-label` of `<glk-list>`:** the words of a list that takes a drop as a whole.
+
+### Fixed
+
+- **A render takes no click away and no focus.** A page that draws from its state sets the same data again and again, and each time the elements made the nodes for it anew. When that fell between press and release, the pressed row was gone and the browser gave the click to nobody: no `glk-change`, no word. In Safari a text written once more was enough. A part whose entry is still there keeps its node now, by its value, its `id`, its day or its label, and only what differs is written. It was reported for `<glk-chip-field>` and `<glk-segmented>` and is the same in `<glk-month>`, `<glk-calendar>`, `<glk-date-strip>`, `<glk-pager>`, `<glk-tab-item>`, `<glk-list-item>`, `<glk-tree-item>`, `<glk-accordion-item>`, `<glk-image-picker>` and `<glk-modal>`. The open "+3" of a day in `<glk-month>` stays open, too. ([#123](https://github.com/JUNGHERZ/GlassKit-Elements/issues/123))
+- **One entry more or less leaves the others alone.** A `<glk-segmented>` that got an option, or lost one, made every button anew: the focus fell to the top of the page, and a click under way was lost. Every value that is still there keeps its button. If the option that has the focus goes, the chosen one has it; if it folds away with `overflow="menu"`, the "more" button has it, and in the open menu it stays on its item. The same holds for the actions of a `<glk-modal>`, the levels of `<glk-breadcrumbs>`, the columns of `<glk-columns>` and the parts of `<glk-distribution>`. ([#124](https://github.com/JUNGHERZ/GlassKit-Elements/issues/124))
+- **Dragging to an edge scrolls what the pointer is over.** It scrolled the box around the list the item came from, and up and down only: in a board the wrong column moved, and the columns outside the window could not be reached. On each axis it is the innermost box now that has room that way, the column up and down and the board sideways, both at once in a corner, at the same speed on a screen of 60 and of 120 Hz. A box with scroll snap scrolls along too. ([#122](https://github.com/JUNGHERZ/GlassKit-Elements/issues/122))
+- **An item the keyboard carries is put down when something else happens.** Enter drops it, as Space does, where it clicked the item and left it picked up. When the focus leaves it, by a click elsewhere or by a script, the carrying ends and says so, as with Tab, and a press with the mouse ends it and starts a drag of its own; until then nothing could be dragged in that list any more. ([#121](https://github.com/JUNGHERZ/GlassKit-Elements/issues/121))
+- **A press that became a drag clicks nothing.** After Escape had cancelled a drag, letting go of the button clicked the item. The same where the page ends the drag. ([#120](https://github.com/JUNGHERZ/GlassKit-Elements/issues/120))
+- **On an iPhone the long press lifts the row.** Safari marked the row's text instead, showed its menu for it and took the drag away.
+- **Of several files dropped on a `<glk-file-picker>` without `multiple`** the first one that passes `accept` is taken, and the others are named: a line in the zone, and a `glk-reject` with `reason: "count"` for each. It looked at the first file alone, whatever that was, and the rest was gone without a word. ([#118](https://github.com/JUNGHERZ/GlassKit-Elements/issues/118))
+- **A class `is-selected` the page puts on a row** stays in a `<glk-table>` that is not `selectable`. The table took it away at every look. ([#117](https://github.com/JUNGHERZ/GlassKit-Elements/issues/117))
+- **`<glk-card fill>` is as high as its content needs after a change of width in Safari.** After turning an iPhone, or with the window, it kept the height of the width before, and the last button could be cut off. ([#116](https://github.com/JUNGHERZ/GlassKit-Elements/issues/116))
+- **`<glk-table>` with `list-below`** no longer makes a browser report a "ResizeObserver loop" when it becomes narrow. In Safari `<glk-breadcrumbs>` did the same in a flex row, where its levels fold, and now and then while the page was loading. ([#119](https://github.com/JUNGHERZ/GlassKit-Elements/issues/119))
+- **What a drop onto a whole list does can be read (GlassKit 1.47.0).** `drop-label` stands right under the header, at the top of what is in sight of the list while it scrolls, and on a second line where it has to. The dragged item makes way for it. ([GlassKit #53](https://github.com/JUNGHERZ/GlassKit/issues/53))
+- **The drop of a `droplet` stays on its item (GlassKit 1.47.0)** when a `<glk-segmented>` gets its options in another order, or a `<glk-tab-bar>` its items. It stood where the item had been until the next size change.
+- **Beside a `selected` item, hover, press and the keyboard's ring have its shape (GlassKit 1.47.0):** the pill instead of a square bar across the row. ([GlassKit #49](https://github.com/JUNGHERZ/GlassKit/issues/49))
+- **Long words and long labels (GlassKit 1.47.0):** the title and the body of a `<glk-sheet>` and a `<glk-modal>` break a word that is wider than the panel, the actions of a `<glk-modal>` grow with a label of three lines, and an option longer than its `<glk-select>` no longer makes the sheet around it scroll sideways in Safari. ([GlassKit #50](https://github.com/JUNGHERZ/GlassKit/issues/50), [GlassKit #56](https://github.com/JUNGHERZ/GlassKit/issues/56), [GlassKit #51](https://github.com/JUNGHERZ/GlassKit/issues/51))
+
+### Compatibility
+
+- **What can go:** data held back while a list is open or a button is held, a comparison before `options` or `value` is set, `pointerdown` in place of an element's event, a focus put back by hand after `options` changed; a timer that scrolled a board during a drag, `user-select: none` on sortable rows for the iPhone, a class set after every render to mark a table's row, a zone of your own for several files, and a spinner of your own in a button, with the `focus()` after its `disabled`.
+- **`glk-reject` of a `<glk-file-picker>` may come more than once,** one for each file that was not taken, and with `reason: "count"`. A page that shows one message for it shows the last one; `rejected` in `glk-change` has them all.
+- **In another language than English** a file picker has new words to be given with `setWords()`: `skipped` ("Not taken: {names}") shows without `multiple` too, once somebody drops several files.
+- **Enter drops an item the keyboard carries.** It clicked it before, with `interactive`.
+- **An entry without a `value`,** a level of `<glk-breadcrumbs>` or a part of `<glk-distribution>`, is known by its label: under a new label it is a new one.
+- **`data-drop-label` is no longer on the list inside `<glk-list>`,** which has an element for the words. Nothing outside could reach it but `::part(list)::after`; `::part(drop-label)` does now.
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151:
+- **Clicks and the focus:** 40 presses on 15 elements, with their data set once more or changed between press and release: 18 reached the page in Chromium, 10 in WebKit and 19 in Firefox, all 40 do now. 120 cases of one entry more, one less or another order, with the focus on an entry or a press under way: 24, 20 and 25 went well, all 120 do now.
+- **Busy buttons:** 97 of them, with a label, an icon before or after it, two icons, an icon of 16 or 28px, and an icon alone, in a page with and without a CSS reset: each is as wide and as high with the ring as without it, and none of five ways to press it gets through.
+- **As if drawn anew:** seven elements went through 60 random changes of their data each, and after every one had the same tree as a fresh element with that data.
+- **Dragging:** eight drags within a list, between lists and in a tree have the events and the result of 1.46.1. 17 layouts of boxes that scroll, from the board of the issue to a sheet over a long page: what is under the pointer moves, and nothing else. On an iPhone 17 with iOS 26.3, in the simulator, the long press lifts the row, and the board scrolls along.
+- **Unchanged:** on the docs, the showcase and the landing pages in both languages, at 1440×900 and at 390×844, every element keeps its box, but for two lines of a sheet's head in the docs at 390px, as in GlassKit's.
+
+---
+
 ## [1.46.1] – 2026-12-22
 
 Versions stay aligned with GlassKit at 1.46.1, which this release is built against (peer dependency `>=1.46.1`).
@@ -2136,6 +2182,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.47.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.47.0
 [1.46.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.46.1
 [1.46.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.46.0
 [1.45.2]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.45.2

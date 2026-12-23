@@ -1,6 +1,7 @@
 import { GlkElement } from '../../base.js';
 import { attachSortable, sortMessages } from '../../sortable.js';
 import { keepFocus } from '../../keep-focus.js';
+import { setText } from '../../patch.js';
 
 // sortable (since 1.32.0): the items can be reordered by mouse, touch and
 // keyboard; lists with the same group exchange items, and drop them onto
@@ -61,12 +62,21 @@ import { keepFocus } from '../../keep-focus.js';
 // and the page puts it where its order says; cancelled, it stays where it
 // came from. Its own items cannot land in it again; the keyboard goes on
 // from list to list, past such a list in one step. drop-label words what
-// the drop does ("Set to Done"), shown in the lit list.
+// the drop does ("Set to Done"), shown in the lit list: since 1.47.0 at the
+// top edge of what is in sight of it, under its header, on as many lines as
+// it needs (GlassKit's .glass-list__drop), and the dragged item's ghost
+// makes way for it.
+//
+// An item with selected (since 1.47.0) gives every row of the list the shape
+// of its pill for hover, press and the keyboard's ring: the list looks for
+// one and marks its rows, .glass-list__item--pill, as no rule reaches from
+// the chosen row to the others across their shadow roots. Not in cards and
+// tiles.
 //
 // Attributes: flush, bare, header, sortable, group, handle, grid,
 //             collapsible, collapsed, count; since 1.43.0 cards,
 //             stack-below, drop, drop-label
-// Parts:      header, list, fold (the header's button), count
+// Parts:      header, list, fold (the header's button), count, drop-label
 // Events:     glk-toggle { collapsed } (since 1.42.0); glk-sort-start,
 //             glk-sort-over, glk-sort, glk-sort-cancel (see sortable.js)
 
@@ -107,8 +117,31 @@ class GlkList extends GlkElement {
 
   _applyDropLabel() {
     const label = this.getAttribute('drop-label');
-    if (label) this._ul.setAttribute('data-drop-label', label);
-    else this._ul.removeAttribute('data-drop-label');
+    if (!label) { this._drop?.remove(); return; }
+    // The announcements say it for assistive technology.
+    if (!this._drop) {
+      this._drop = this.createElement('li', ['glass-list__drop'], { 'aria-hidden': 'true' });
+      this._drop.appendChild(this.createElement('span', ['glass-list__drop-label'], { part: 'drop-label' }));
+    }
+    this._drop.firstChild.textContent = label;
+    if (!this._drop.isConnected) this._ul.prepend(this._drop);
+  }
+
+  /**
+   * Whether an item is chosen, for the shape of all rows (since 1.47.0).
+   * Asked once the page's turn is over: it takes selected from one item and
+   * gives it to another.
+   */
+  _checkSelected() {
+    if (this._selectedCheck) return;
+    this._selectedCheck = true;
+    queueMicrotask(() => {
+      this._selectedCheck = false;
+      const some = Boolean(this.querySelector(':scope > glk-list-item[selected]'));
+      if (some === Boolean(this._someSelected)) return;
+      this._someSelected = some;
+      for (const item of this.querySelectorAll(':scope > glk-list-item')) item._applyTile?.();
+    });
   }
 
   /** stack-below: whether the list is narrower than that width (since 1.43.0). */
@@ -140,7 +173,7 @@ class GlkList extends GlkElement {
         this._fold.append(this._foldText, this._count);
         this._fold.addEventListener('click', () => this._toggle(!this.collapsed));
       }
-      this._foldText.textContent = text;
+      setText(this._foldText, text);
       if (this._fold.parentNode !== this._header) this._header.replaceChildren(this._fold);
       this._header.hidden = false;
     } else {
@@ -170,7 +203,7 @@ class GlkList extends GlkElement {
   _applyCount() {
     if (!this._count) return;
     const text = this.getAttribute('count') ?? String(this._items().length);
-    if (this._count.textContent !== text) this._count.textContent = text;
+    setText(this._count, text);
     this._count.hidden = !text;
   }
 
@@ -184,11 +217,13 @@ class GlkList extends GlkElement {
   setupEvents() {
     this._syncLast();
     this._applyCount();
+    this._checkSelected();
     // The items, and an item hidden or shown: the count follows (since 1.42.0).
     this._mutObserver = new MutationObserver((records) => {
       if (!records.some(r => (r.type === 'childList' ? r.target === this : r.target.parentElement === this))) return;
       this._syncLast();
       this._applyCount();
+      this._checkSelected();
       this._sort?.sync();
     });
     this._mutObserver.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });

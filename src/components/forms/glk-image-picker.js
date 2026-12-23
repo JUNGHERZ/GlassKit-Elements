@@ -1,5 +1,6 @@
 import { GlkElement } from '../../base.js';
 import { acceptsFile, attachFileDrop } from '../../file-drop.js';
+import { setText } from '../../patch.js';
 
 // One image with a preview, resized on the client before it goes anywhere.
 // Came back from EhrenPfoten in 1.16.0, where it was the photo picker.
@@ -102,10 +103,10 @@ class GlkImagePicker extends GlkElement {
     else this._root.removeAttribute('aria-labelledby');
     if (hint) this._root.setAttribute('aria-describedby', 'hint');
     else this._root.removeAttribute('aria-describedby');
-    this._choose.textContent = this._src
+    setText(this._choose, this._src
       ? this._word('imagePicker.change', 'change-label')
-      : this._word('imagePicker.choose', 'choose-label');
-    this._remove.textContent = this._word('imagePicker.remove', 'remove-label');
+      : this._word('imagePicker.choose', 'choose-label'));
+    setText(this._remove, this._word('imagePicker.remove', 'remove-label'));
     this._remove.hidden = !this._src;
     this._input.accept = this.getAttribute('accept') || 'image/*';
   }

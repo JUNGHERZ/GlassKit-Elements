@@ -46,6 +46,9 @@ export const ENGLISH = {
   filePicker: {
     label: 'Drop a file here', choose: 'Choose a file', retry: 'Choose another file',
     wrong: 'This file is of a kind that cannot be taken here.',
+    labelMany: 'Drop files here', chooseMany: 'Choose files', retryMany: 'Choose other files',
+    wrongMany: 'These files are of a kind that cannot be taken here.',
+    files: '{count} files', skipped: 'Not taken: {names}',
   },
   imagePicker: { choose: 'Choose', change: 'Change', remove: 'Remove', wrong: 'The file is not of a kind this picker takes.' },
   month: {

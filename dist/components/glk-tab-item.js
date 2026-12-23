@@ -1,5 +1,6 @@
 import { GlkElement } from './base.js';
 import { t as tooltipBehaviour } from './shared/overlay-Cqo4TAXj.js';
+import { s as setText } from './shared/patch-DwCYIpay.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
 
@@ -136,7 +137,7 @@ class GlkTabItem extends GlkElement {
       this._iconEl.appendChild(this._badgeEl);
     }
     this._badgeEl.classList.toggle('glass-tab-bar__badge--dot', dot);
-    this._badgeEl.textContent = dot ? '' : badge;
+    setText(this._badgeEl, dot ? '' : badge);
   }
 
   /**
@@ -231,7 +232,7 @@ class GlkTabItem extends GlkElement {
         this._tellBar();
         break;
       case 'label':
-        this._labelEl.textContent = this.getAttribute('label') || '';
+        setText(this._labelEl, this.getAttribute('label') || '');
         if (this._railPanel) this._railPanel.textContent = this.getAttribute('label') || '';
         this._applyName();
         break;

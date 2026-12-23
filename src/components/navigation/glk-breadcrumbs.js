@@ -1,4 +1,5 @@
 import { GlkElement } from '../../base.js';
+import { keyed, patch, place } from '../../patch.js';
 import { tooltipBehaviour } from '../../overlay.js';
 import { joinGroup } from '../../sortable.js';
 import '../feedback/glk-menu.js';
@@ -51,7 +52,9 @@ class GlkBreadcrumbs extends GlkElement {
     this._nav = this.createElement('nav', ['glass-breadcrumbs'], { part: 'nav' });
     this._list = this.createElement('ol', ['glass-breadcrumbs__list'], { part: 'list' });
     this._nav.appendChild(this._list);
-    this._wrapper.appendChild(this._nav);
+    // What the observer watches: the width, not the height.
+    this._probe = this.createElement('div', [], { 'aria-hidden': 'true', style: 'height:0;overflow:hidden' });
+    this._wrapper.append(this._probe, this._nav);
     this._applyLabel();
     this.projectLightDom();
   }
@@ -79,13 +82,27 @@ class GlkBreadcrumbs extends GlkElement {
     this._fit();
   }
 
+  /**
+   * A level that is still there, known by its value, else its address, else
+   * its label, keeps its node (since 1.47.0): a press on it and the focus
+   * outlive a path that grows or shrinks at its end.
+   */
   _render(crumbs) {
     this._tips?.forEach(t => t.destroy());
     this._tips = [];
+    // The "…" crumb, shown when the middle folds; made once.
+    if (!this._more) {
+      this._more = this.createElement('li', ['glass-breadcrumbs__item', 'glass-breadcrumbs__item--overflow']);
+      this._menu = document.createElement('glk-menu');
+      this._menuButton = this.createElement('button', ['glass-breadcrumbs__crumb', 'glass-breadcrumbs__overflow'], { part: 'overflow', type: 'button', slot: 'trigger' });
+      this._menuButton.textContent = '…';
+      this._menu.appendChild(this._menuButton);
+      this._more.appendChild(this._menu);
+    }
+    this._more.hidden = true;
     const currentIndex = crumbs.findIndex(c => c.current);
     const current = currentIndex >= 0 ? currentIndex : crumbs.length - 1;
-    this._entries = crumbs.map((item, index) => {
-      const li = this.createElement('li', ['glass-breadcrumbs__item']);
+    const levels = crumbs.map((item, index) => {
       let el;
       if (index === current) {
         el = this.createElement('span', ['glass-breadcrumbs__current'], { part: 'current', 'aria-current': 'page' });
@@ -95,19 +112,13 @@ class GlkBreadcrumbs extends GlkElement {
         el = this.createElement('button', ['glass-breadcrumbs__crumb'], { part: 'crumb', type: 'button' });
       }
       el.textContent = item.label;
+      const li = keyed(this.createElement('li', ['glass-breadcrumbs__item']), `${el.localName} ${item.getAttribute('value') || item.href || item.label}`);
       li.appendChild(el);
-      return { item, index, li, el, current: index === current };
+      return li;
     });
-    // The "…" crumb, shown when the middle folds.
-    this._more = this.createElement('li', ['glass-breadcrumbs__item', 'glass-breadcrumbs__item--overflow']);
-    this._menu = document.createElement('glk-menu');
-    this._menuButton = this.createElement('button', ['glass-breadcrumbs__crumb', 'glass-breadcrumbs__overflow'], { part: 'overflow', type: 'button', slot: 'trigger' });
-    this._menuButton.textContent = '…';
-    this._menu.appendChild(this._menuButton);
-    this._more.appendChild(this._menu);
-    this._more.hidden = true;
-    this._list.replaceChildren(...this._entries.map(e => e.li));
-    if (this._entries.length) this._list.insertBefore(this._more, this._entries[1]?.li ?? null);
+    patch(this._list, levels.length ? [levels[0], this._more, ...levels.slice(1)] : []);
+    const shown = [...this._list.children].filter(li => li !== this._more);
+    this._entries = crumbs.map((item, index) => ({ item, index, li: shown[index], el: shown[index].firstElementChild, current: index === current }));
   }
 
   /** Folds the middle levels until the path fits, keeping the first and the last two. */
@@ -139,12 +150,15 @@ class GlkBreadcrumbs extends GlkElement {
     const own = (n === 1 && this.getAttribute('more-label-one')) || this.getAttribute('more-label');
     const label = own || this._word(n === 1 ? 'breadcrumbs.moreOne' : 'breadcrumbs.more');
     this._menuButton.setAttribute('aria-label', label.replace('{count}', String(n)));
-    this._menu.replaceChildren(this._menuButton, ...folded.map(entry => {
-      const option = document.createElement('glk-menu-item');
-      option.textContent = entry.item.label;
+    const there = new Map([...this._menu.children].filter(el => el !== this._menuButton).map(option => [option.textContent, option]));
+    place(this._menu, [this._menuButton, ...folded.map(entry => {
+      const { label: text } = entry.item;
+      const option = there.get(text) ?? document.createElement('glk-menu-item');
+      there.delete(text);
+      if (!option.hasChildNodes()) option.textContent = text;
       option.setAttribute('value', String(entry.index));
       return option;
-    }));
+    })]);
   }
 
   /** Cut labels show in full on hover, focus and a long press. */
@@ -184,13 +198,20 @@ class GlkBreadcrumbs extends GlkElement {
     };
     this._wrapper.addEventListener('click', this._onClick);
     this._wrapper.addEventListener('glk-select', this._onSelect);
+    // On a probe of no height (since 1.47.0): levels that came into the page
+    // while its size was being reported gave the element another height, and
+    // Safari wrote a loop into the page's error log. In a row that is as wide
+    // as its content, folding changes the width too: watched again a frame
+    // later.
     this._resize = new ResizeObserver(() => {
-      if (this._nav.clientWidth !== this._width) {
-        this._width = this._nav.clientWidth;
-        this._fit();
-      }
+      if (this._nav.clientWidth === this._width) return;
+      this._width = this._nav.clientWidth;
+      this._fit();
+      if (this._nav.clientWidth === this._width) return;
+      this._resize.unobserve(this._probe);
+      requestAnimationFrame(() => { if (this.isConnected) this._resize.observe(this._probe); });
     });
-    this._resize.observe(this);
+    this._resize.observe(this._probe);
     this._applyGroup();
   }
 

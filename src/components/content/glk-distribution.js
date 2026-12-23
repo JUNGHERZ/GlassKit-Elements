@@ -1,4 +1,5 @@
 import { GlkElement } from '../../base.js';
+import { place, setText } from '../../patch.js';
 import { resolveLocale } from '../../words.js';
 
 // How a whole splits into its values (since 1.44.0) — the status of the
@@ -101,6 +102,7 @@ class GlkDistribution extends GlkElement {
     this._box = this.createElement('div', ['glass-distribution']);
     this._wrapper.appendChild(this._box);
     this._els = [];
+    this._names = [];
     this._apply();
   }
 
@@ -164,8 +166,13 @@ class GlkDistribution extends GlkElement {
     const pattern = this.getAttribute('part-label') || '{label}, {value}, {share}';
     const nameOf = it => pattern.replaceAll('{label}', it.label).replaceAll('{value}', count(it.value)).replaceAll('{share}', share(it.value));
     const tag = interactive ? 'button' : (list ? 'div' : 'span');
+    // A part that is still there, known by its label, keeps its node (since
+    // 1.47.0): a press on it and the focus outlive one part more or less.
+    const there = new Map();
+    this._els.forEach((el, i) => there.set(this._names[i], [...(there.get(this._names[i]) ?? []), el]));
+    this._names = model.items.map(it => it.label);
     const els = model.items.map((it, i) => {
-      let el = this._els[i];
+      let el = there.get(it.label)?.shift();
       if (!el || el.localName !== tag || el.dataset.kind !== (list ? 'row' : 'part')) {
         el = document.createElement(tag);
         el.dataset.kind = list ? 'row' : 'part';
@@ -187,11 +194,11 @@ class GlkDistribution extends GlkElement {
       el.setAttribute('part', list ? 'row' : 'part');
       if (list) {
         const [name, bar, num, pct] = el.children;
-        name.firstChild.textContent = it.label;
+        setText(name.firstChild, it.label);
         bar.hidden = it.value <= 0;
         bar.style.inlineSize = `${model.largest ? it.value / model.largest * 100 : 0}%`;
-        num.textContent = count(it.value);
-        pct.textContent = share(it.value);
+        setText(num, count(it.value));
+        setText(pct, share(it.value));
         el.hidden = false;
         if (interactive) el.removeAttribute('role'); else el.setAttribute('role', 'listitem');
       } else {
@@ -203,8 +210,10 @@ class GlkDistribution extends GlkElement {
       else el.removeAttribute('aria-label');
       return el;
     });
-    if (els.length !== this._box.children.length || els.some((el, i) => this._box.children[i] !== el)) this._box.replaceChildren(...els);
+    const lost = this._els.includes(this._shadow.activeElement) && !els.includes(this._shadow.activeElement);
+    place(this._box, els);
     this._els = els;
+    if (lost) this.focus({ preventScroll: true });
 
     // The element is the mark (role and name on the host, so aria-label
     // or aria-labelledby on it name it directly): an image named from its

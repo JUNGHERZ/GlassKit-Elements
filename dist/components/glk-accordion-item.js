@@ -1,4 +1,5 @@
 import { GlkElement } from './base.js';
+import { s as setText } from './shared/patch-DwCYIpay.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
 
@@ -92,7 +93,7 @@ class GlkAccordionItem extends GlkElement {
   }
 
   _applyTitle() {
-    if (this._triggerText) this._triggerText.textContent = this._title || '';
+    if (this._triggerText) setText(this._triggerText, this._title || '');
   }
 
   // `title` is the heading, never a tooltip — see GlkElement.takeTitle().

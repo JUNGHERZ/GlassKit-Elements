@@ -1,17 +1,20 @@
 import { GlkElement } from '../../base.js';
 
 // <glk-card fill> stretches the visible card to the height of its grid or flex
-// cell. The host must become a grid for this: it is stretched by the outer
+// cell. The host becomes a flex row for this: it is stretched by the outer
 // layout but keeps height:auto, so a percentage height on the inner card has
-// nothing definite to resolve against. Making the host a grid stretches its
-// single child instead, which needs no percentage at all. The card also becomes
-// a flex column so a footer can be pushed down with margin-top:auto.
+// nothing definite to resolve against. A flex row stretches its single child
+// instead, which needs no percentage at all. Until 1.46.1 the host was a grid,
+// and Safari kept the card's height of the width before after a resize or a
+// rotation, the last button cut off (#116). The card also becomes a flex
+// column so a footer can be pushed down with margin-top:auto.
 //
-// Both boxes are grid items now, and a grid item's min-width:auto is its
-// min-content width — content that cannot wrap (a nowrap list subtitle) would
-// widen the card past its cell instead of being truncated. min-width:0 lets the
-// card and the host yield to the cell; min-height:0 does the same for a cell of
-// fixed height, so a scrollable child inside the card can shrink and scroll.
+// Both boxes are items of a flex or grid box now, and an item's min-width:auto
+// is its min-content width — content that cannot wrap (a nowrap list subtitle)
+// would widen the card past its cell instead of being truncated. min-width:0
+// lets the card and the host yield to the cell; min-height:0 does the same for
+// a cell of fixed height, so a scrollable child inside the card can shrink and
+// scroll.
 //
 // A card on glass (since 1.42.0) — in another <glk-card>, a <glk-modal> or a
 // <glk-sheet>, or in an element with GlassKit's .glass-card, .glass-modal or
@@ -38,8 +41,8 @@ function onGlass(el) {
 
 const fillSheet = new CSSStyleSheet();
 fillSheet.replaceSync(`
-  :host([fill]) { display: grid; min-width: 0; }
-  :host([fill]) .glass-card { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  :host([fill]) { display: flex; min-width: 0; }
+  :host([fill]) .glass-card { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 `);
 
 class GlkCard extends GlkElement {

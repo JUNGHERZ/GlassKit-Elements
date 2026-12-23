@@ -5,7 +5,7 @@
   <a href="#"><img src="https://img.shields.io/badge/vanilla_JS-no_dependencies-44cc11?style=flat-square" alt="Vanilla JS"></a>
   <a href="#"><img src="https://img.shields.io/badge/components-56-7ec8e3?style=flat-square" alt="56 Components"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.47.0-lightgrey?style=flat-square" alt="Changelog"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.48.0-lightgrey?style=flat-square" alt="Changelog"></a>
   <a href="https://www.npmjs.com/package/@jungherz-de/glasskit-elements"><img src="https://img.shields.io/badge/npm-%40jungherz--de%2Fglasskit--elements-cb3837?style=flat-square&logo=npm" alt="npm"></a>
 </p>
 
@@ -52,7 +52,7 @@ It is the **app layer** of the GlassKit family — three layers, one design lang
 |---|---|
 | 🔌 **Shadow DOM** | Style encapsulation via `adoptedStyleSheets` — no CSS leaking |
 | 🧩 **56 Components** | Buttons, cards, toggles, modals, accordions, lists, popovers, tab bars (incl. floating + accessory), tooltips, menus, trees, breadcrumbs, tables, and more |
-| 🪶 **Lightweight** | 619 KB minified / 126 KB gzipped (IIFE bundle, GlassKit's component rules included), no external dependencies |
+| 🪶 **Lightweight** | 626 KB minified / 126 KB gzipped (IIFE bundle, GlassKit's component rules included), no external dependencies |
 | 📦 **Three bundle formats** | IIFE for `<script>`, minified IIFE for production, ESM for bundlers & tree-shaking |
 | 🎛️ **Form Participation** | Input, toggle, checkbox, radio, select — all work natively with `<form>` via `ElementInternals`: value, reset and, since 1.20.0, validity; `<glk-button type="submit">` submits, and so does Enter in a field (since 1.45.0) |
 | 🌗 **Theme Sync** | Automatic dark/light mode sync via `data-theme` on `<html>`, compact controls via `data-density`, opaque surfaces via `data-surface`, and by themselves for a reader who asked the system for less transparency (since 1.45.0) |
@@ -70,7 +70,7 @@ It is the **app layer** of the GlassKit family — three layers, one design lang
 
 ```html
 <!-- 1. GlassKit CSS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.47/glasskit.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.48/glasskit.min.css">
 
 <!-- 2. GlassKit Elements -->
 <script src="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"></script>
@@ -111,7 +111,7 @@ The per-component files leave `@jungherz-de/glasskit/glasskit-styles.js` as an e
 <!DOCTYPE html>
 <html data-theme="dark">
 <head>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.47/glasskit.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.48/glasskit.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"></script>
 </head>
 <body>
@@ -480,7 +480,7 @@ inherits them — no JavaScript, no per-element setup:
 > upgrading from ≤1.8.0 and already ship a brand stylesheet, expect your components to
 > change to the colors you intended all along.
 
-**Primary as text (GlassKit 1.26.0).** The active `<glk-tab-item>`, `<glk-list-item variant="accent">`, the value of `<glk-range>`, the primary action of `<glk-modal>` and `<glk-accordion-item>` draw text and line icons in `--gl-color-primary-text`, which is the primary unless you set it. A brand that darkens its primary for white button text lightens the text in its dark theme, and the buttons keep their colour — the light rule after the dark one, because `:root` matches a page in the light theme too:
+**Primary as text (GlassKit 1.26.0).** The active `<glk-tab-item>`, `<glk-list-item variant="accent">`, the value of `<glk-range>`, the primary action of `<glk-modal>` and `<glk-accordion-item>` draw text and line icons in `--gl-color-primary-text`, which is the primary unless you set it. In the dark theme the text among them, the active tab's apart, takes `--gl-color-primary-on-glass`, the same with 55 % white, so that it reads on the page and on glass (GlassKit 1.48.0). A brand that darkens its primary for white button text lightens the text in its dark theme, and the buttons keep their colour — the light rule after the dark one, because `:root` matches a page in the light theme too:
 
 ```css
 :root, [data-theme='dark'] { --gl-color-primary-text: color-mix(in srgb, var(--gl-color-primary) 18%, #ffffff); }
@@ -496,6 +496,12 @@ inherits them — no JavaScript, no per-element setup:
 **Controls on glass (GlassKit 1.42.0).** Each pane of glass adds white over what lies below it, and in dark mode the controls on a card on a card fell to 2.0 to 2.7:1. A `<glk-card>` now gives the controls on it the values a modal and a sheet give theirs: the segmented track, the tertiary button and the neutral badge lie in a well, the tinted badges on a scrim. Glass on glass takes deeper ones. A card finds the glass around it itself, through slots and shadow roots, and `nested` marks a pane of another kind. The labels of segmented options that are not chosen and of tertiary buttons take `--gl-color-control-text`. Light mode keeps its controls; only the scrims under the tinted badges change. Since GlassKit 1.42.1 the other glass does the same: the controls in a `<glk-list>` and on its tiles, in a `<glk-accordion-item>`, a `<glk-popover>`, a `<glk-menu>`, in the rows of a `<glk-table>` as cards and among the actions of a `<glk-textarea>` take a card's values, and the deeper ones on other glass, through slots and shadow roots, without an attribute.
 
 **Glass over any content (GlassKit 1.46.0).** A tab bar, a menu and a toast always have the page's content under them, a white document or a dark photo. GlassKit is glass, so that content shines through `<glk-tab-bar>` and `<glk-tab-accessory>`, `<glk-menu>`, `<glk-popover>`, `<glk-toast>`, `<glk-tooltip>`, a `modeless` `<glk-sheet>` and the row a drag carries, blurred and in its own colours, and what stands on them reads because the glass dims what lies under it, never because something covers it up. `--gl-float-dim` is that dimming, three filters behind the blur, as in Apple's Liquid Glass: over a white document, a black page and strong colours, text reads 4.5:1 or more and icons 3:1 or more in both themes, and in the dark theme 62 % of the page's colour come through. Text and icons in your accent, the active tab first of all, keep that colour; GlassKit's own orange reads 1.8 to 2.6:1 in the light theme. `--gl-float-ground` puts a ground of your own under the glass, on the page or on one element, `--gl-tab-bar-ground` under the bar alone. The glass has to see the page: an opacity below 1, a filter, a mask or a `backdrop-filter` on something around a tab bar or a modeless sheet cuts it off. Menus, popovers, toasts and tooltips open in the top layer and see it from anywhere.
+
+**The glass at rest (GlassKit 1.48.0).** A card is white over a blurred page, and so brighter than the page: where the background is brightest, muted text read 3.1:1 on a `<glk-card>` in the dark theme, white 3.5:1 on one with `glow`. The glass of what rests on the page dims what lies under it now, as the glass of what floats does: `<glk-card>`, `<glk-list>`, `<glk-accordion-item>`, the rows of a `<glk-table>` as cards, `<glk-status>`, the fields, the panes of a `<glk-split>`, a sidebar and a rail of the `<glk-tab-bar>` that do not float, a `<glk-sheet inline>`. Text reads 4.5:1 or more over the whole of `.glass-bg`, and as much of the page's colour comes through as before. Glass on glass is thinner, a field on glass lies in a well, and a placeholder is the muted text, in the light theme too, where nothing else changes. `--gl-pane-dim` is that dimming, `--gl-pane-dim-deep` the one of a `glow` card. Accent and red as text take `--gl-color-primary-on-glass` and `--gl-color-error-on-glass`, also in a component of your own. A page that may be bright anywhere, a photo, gives its cards the glass of what floats:
+
+```css
+[data-theme="dark"] { --gl-pane-dim: var(--gl-float-dim-deep); --gl-pane-dim-deep: var(--gl-float-dim-deep); }
+```
 
 **What is chosen (GlassKit 1.45.0).** In the dark theme the selected `<glk-list-item>` and `<glk-tree-item>`, the active row of a sidebar and the drop of a tab bar lie on smoked glass, where raised glass was the brightest spot of the page: the accent label on the drop reads 4.5:1 or more instead of 1.9:1, a chosen row's second line above 7:1. `--gl-selected-bg` and `--gl-selected-shadow` set the look, `--gl-color-text-muted-on-glass` the muted text of rows on glass. The light theme is unchanged.
 
@@ -568,9 +574,9 @@ glasskit-elements/
       feedback/           # glk-progress, glk-modal, glk-toast, glk-popover, glk-tooltip, glk-menu, ...
       containers/         # glk-accordion, glk-list, glk-tree, glk-table, ...
   dist/
-    glasskit-elements.js      # IIFE bundle (1032 KB raw / 236 KB gzipped)
-    glasskit-elements.min.js  # IIFE minified (619 KB raw / 126 KB gzipped)
-    glasskit-elements.esm.js  # ES module bundle (1000 KB raw / 234 KB gzipped)
+    glasskit-elements.js      # IIFE bundle (1040 KB raw / 236 KB gzipped)
+    glasskit-elements.min.js  # IIFE minified (626 KB raw / 126 KB gzipped)
+    glasskit-elements.esm.js  # ES module bundle (1007 KB raw / 234 KB gzipped)
     components/               # one ESM file per element + base.js (GlkElement, GlkFormElement) + words.js (setWords); shared/ holds the modules several of them import
   index.html                  # Landing page
   docs.html                   # Documentation
@@ -607,7 +613,7 @@ One refinement does not fall back quietly: GlassKit's `--gl-label-hidden` (since
 
 Contributions are welcome! Please feel free to submit a Pull Request.
 
-**The glass has to show.** What lies under a surface that floats shines through it, blurred and in its own colours, and the text on it reads because the glass dims what is there, never because something covers it up. So an element puts no opaque background under or into a menu, a popover, a toast, a tooltip, a tab bar or a modeless sheet, and fades the panel itself instead of a wrapper around it. `npm run check:glass` measures both halves on the bundle and fails when either slips.
+**The glass has to show.** What lies under a surface that floats, or under a card, a list and a field, shines through it, blurred and in its own colours, and the text on it reads because the glass dims what is there, never because something covers it up. So an element puts no opaque background under or into a menu, a popover, a toast, a tooltip, a tab bar or a modeless sheet, and fades the panel itself instead of a wrapper around it. `npm run check:glass` measures both halves on the bundle and fails when either slips.
 
 1. Fork the repository
 2. Create your feature branch (`git checkout -b feature/new-component`)

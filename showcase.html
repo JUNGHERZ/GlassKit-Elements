@@ -28,7 +28,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GlassKit Elements — Showcase">
   <meta name="twitter:description" content="Interactive showcase of all 56 GlassKit Elements web components with glassmorphism styling.">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.47/glasskit.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.48/glasskit.min.css">
   <script src="/dist/glasskit-elements.min.js"></script>
   <style>
     body {
@@ -61,14 +61,11 @@
       stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
     }
     .demo-section h2 {
-      color: rgba(255,255,255,0.6);
+      color: var(--gl-color-text-muted);
       font-size: 13px;
       text-transform: uppercase;
       letter-spacing: 1px;
       margin: 24px 0 12px;
-    }
-    [data-theme="light"] .demo-section h2 {
-      color: rgba(0,0,0,0.5);
     }
     .demo-row {
       display: flex;
@@ -94,7 +91,7 @@
 
   <!-- Navigation + Theme -->
   <div class="demo-nav-area">
-    <h2 style="color:rgba(255,255,255,0.6);font-size:13px;text-transform:uppercase;letter-spacing:1px;margin:0 0 12px;">Navigation + Theme</h2>
+    <h2 style="color:var(--gl-color-text-muted);font-size:13px;text-transform:uppercase;letter-spacing:1px;margin:0 0 12px;">Navigation + Theme</h2>
     <glk-nav>
       <glk-pill label="Back" onclick="history.back()">
         <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
@@ -102,7 +99,7 @@
       <glk-theme-toggle></glk-theme-toggle>
     </glk-nav>
 
-    <glk-title>Component Showcase v1.47.0</glk-title>
+    <glk-title>Component Showcase v1.48.0</glk-title>
   </div>
 
   <div class="demo-section">
@@ -439,7 +436,7 @@
         <svg slot="trailing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/></svg>
       </glk-list-item>
     </glk-list>
-    <p style="opacity:.75;margin:10px 0 12px">Drag a row, hold it on touch, or focus it and press Space.</p>
+    <p style="color:var(--gl-color-text-muted);margin:10px 0 12px">Drag a row, hold it on touch, or focus it and press Space.</p>
 
     <glk-divider></glk-divider>
 
@@ -673,10 +670,10 @@
 
     <!-- Your own element on GlkElement -->
     <h2>Your own element</h2>
-    <p style="opacity:.75;margin:0 0 10px">Defined on this page in 20 lines on the exported <code>GlkElement</code> &mdash; GlassKit button styling and theme sync come from the base class.</p>
+    <p style="color:var(--gl-color-text-muted);margin:0 0 10px">Defined on this page in 20 lines on the exported <code>GlkElement</code> &mdash; GlassKit button styling and theme sync come from the base class.</p>
     <div class="demo-row" style="align-items:center">
       <demo-counter count="0"></demo-counter>
-      <span data-demo-count-out style="opacity:.75">&hellip;</span>
+      <span data-demo-count-out style="color:var(--gl-color-text-muted)">&hellip;</span>
     </div>
     <script>
   // A project element on the exported base class: shadow root with GlassKit's

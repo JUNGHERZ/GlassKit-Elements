@@ -2,9 +2,10 @@
 
 ## The rule: the glass has to show
 
-GlassKit is called GlassKit because it is glass. What lies under a tab bar, a menu, a popover, a toast, a tooltip, a modeless sheet or a dragged row shines through it, blurred and in its own colours.
+GlassKit is called GlassKit because it is glass. What lies under a tab bar, a menu, a popover, a toast, a tooltip, a modeless sheet or a dragged row shines through it, blurred and in its own colours, and so does the page under a card, a list, an accordion or a field.
 
 - **Text on it reads because the glass dims what lies under it** (GlassKit's `--gl-float-dim`), never because something covers it up. An element puts no opaque or nearly opaque ground under or into a surface that floats, neither in its own styles nor by setting one of GlassKit's tokens, however good the contrast figures look with it.
+- **What rests on the page dims it the same way in the dark theme** (GlassKit's `--gl-pane-dim`, since 1.48.0). An element lays no dark ground under a card, a list or a field, and leaves these tokens to GlassKit and to the page.
 - **A row that is lit on that glass takes `--gl-float-hover`, a tint on it lies on `--gl-float-well`.** A lighter surface such as `--gl-surface-2`, right on a card, takes the text to 3.9:1 there.
 - **The glass has to see the page.** Panels open in the top layer. An element fades or filters the panel itself, never a wrapper around it: an opacity below 1, a filter or a mask on an ancestor cuts the glass off.
 - **Both halves are measured.** `npm run check:glass` works out from the bundle the contrast on the glass and how much of the page's colour comes through, and fails when either slips. It runs before every deploy and release. Do not lower its limits to get a change through. The same script lies in GlassKit; keep the two alike.

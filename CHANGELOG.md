@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.48.0] – 2026-12-23
+
+Versions stay aligned with GlassKit at 1.48.0, which this release is built against (peer dependency `>=1.48.0`).
+
+### Changed
+
+- **The glass of what rests on the page dims it, in the dark theme (GlassKit 1.48.0).** `<glk-card>`, `<glk-list>` with its tiles and cards, `<glk-accordion-item>`, the rows of a `<glk-table>` as cards, `<glk-status>`, the fields, the panes of a `<glk-split>`, a sidebar and a rail of the `<glk-tab-bar>` that do not float, a `<glk-sheet inline>`, and a tertiary `<glk-button>` and a neutral `<glk-badge>` right on the page were white over a blurred page, so brighter than the page, and where that is brightest the text on them fell far below 4.5:1. The glass dims what lies under it now, as the glass of what floats has done since 1.46.0. Text reads 4.5:1 or more over the whole of `.glass-bg`, and nothing dark lies under the glass, so the page's colours stay: 92 % of them come through a card and 82 % one with `glow`, where it was 90 and 73 %. ([GlassKit #54](https://github.com/JUNGHERZ/GlassKit/issues/54))
+- **Text in the dark theme is lighter:** muted text is white at 80 %, where it was 65; the accent as text, `<glk-list-item variant="accent">`, the value of a `<glk-range>`, a trigger, has 55 % white, on the page too; red as text, `<glk-list-item variant="danger">`, the error below a field, a counter past its limit, the red action of a `<glk-modal>`, is a light red, where it read 1.0 to 2.7:1.
+- **Glass on glass is a thinner pane in the dark theme:** a `<glk-list>` in a `<glk-card>`, a card in a card. Each laid its white over the page's colour once more; now it is as bright as the pane it lies on, at any depth, and more of the colour comes through. A `<glk-card glow>` shines less at its top. Modals and sheets keep their light.
+- **Two more labels read in the dark theme:** the chosen option of a `<glk-segmented>` right on the page, 4.3 → 4.7:1, and the active row of a sidebar in a card, 2.6 → 4.7:1.
+
+### Fixed
+
+- **Placeholders can be read (GlassKit 1.48.0).** In `<glk-input>`, `<glk-textarea>`, `<glk-search>`, `<glk-select placeholder>` and `<glk-chip-field>` they are the muted text, in both themes, 4.5:1 or more. They read 1.6 to 1.9:1. ([GlassKit #55](https://github.com/JUNGHERZ/GlassKit/issues/55))
+- **A field on a card is no longer the brightest spot of it in the dark theme.** It lies in a well, as the other controls on glass do since 1.42.0, with the focus too, which the ring and the edge show. ([GlassKit #55](https://github.com/JUNGHERZ/GlassKit/issues/55))
+
+### Added
+
+- **Tokens of GlassKit 1.48.0 that reach the elements by inheritance:** `--gl-pane-dim` and `-dim-deep`, what the glass at rest does to the page behind it, `--gl-nested-white`, `-shade` and `-dim` for glass on glass, `--gl-sheet-glow-top` and `--gl-segmented-raised` for a sheet and a chosen option right on the page, and `--gl-color-error-on-glass`, red as text.
+- **`npm run check:glass` covers what rests on the page as well,** the same script as in GlassKit: the contrast of text, accent, red, icons and placeholders on each pane over the whole of `.glass-bg`, and how much of the page's colour comes through.
+
+### Compatibility
+
+- **The dark theme looks different** wherever cards, lists, accordions, fields, status notes, tables as cards, split surfaces, fixed sidebars and sheets in the page stand: darker panes, the page's colours as strong as before, brighter muted text. No box moves, and no element behaves differently. In the light theme the placeholders are all that changes; the accent and red as text stay below 4.5:1 there, as they were.
+- **What a project did against pale text on cards can go:** a scrim or a ground under them, `--gl-split-scrim`, muted text, placeholders and error texts in tones of its own.
+- **A `backdrop-filter` of your own on `glk-card::part(card)`** takes the place of the dimming; `--gl-blur` sets the strength of the blur.
+- **A page that may be bright anywhere in the dark theme,** a photo of your own: `[data-theme="dark"] { --gl-pane-dim: var(--gl-float-dim-deep); --gl-pane-dim-deep: var(--gl-float-dim-deep); }` gives its cards the glass of what floats.
+- **The glass of 1.47:** `[data-theme="dark"] { --gl-pane-dim: initial; --gl-pane-dim-deep: initial; --gl-nested-white: initial; --gl-nested-shade: initial; --gl-nested-dim: initial; --gl-sheet-glow-top: initial; --gl-segmented-raised: initial; }`. GlassKit's changelog has the figures and the rest.
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151:
+- **Contrast:** every text of the showcase in the dark theme, by its pixels in Chromium, on the brightest part of `.glass-bg`. Of 120 kinds 42 fell below 4.5:1, seven do now, all of them as they were: white on the full accent, on the primary button, the chosen day, today and the current step, and the pale days of the month beside.
+- **On an iPhone 17 with iOS 26.3,** in the simulator, over a colourful page: the colours come through cards, lists, sheets and sidebars as strong as before, or stronger.
+- **Unchanged:** on the docs, the showcase and the landing pages in both languages, at 1440×900 and at 390×844, every element keeps its box, in all three engines. No code of an element changed, only the styles they take from GlassKit.
+
+---
+
 ## [1.47.0] – 2026-12-23
 
 Versions stay aligned with GlassKit at 1.47.0, which this release is built against (peer dependency `>=1.47.0`).
@@ -2182,6 +2218,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.48.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.48.0
 [1.47.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.47.0
 [1.46.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.46.1
 [1.46.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.46.0

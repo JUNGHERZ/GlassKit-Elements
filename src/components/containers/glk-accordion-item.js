@@ -1,7 +1,7 @@
 import { GlkElement } from '../../base.js';
 import { setText } from '../../patch.js';
 
-const CHEVRON_SVG = `<span class="glass-accordion__trigger-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></span>`;
+const CHEVRON_SVG = `<span class="glass-accordion__trigger-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></span>`;
 
 // Open, the content takes its own height (GlassKit 1.30.0: a grid row that
 // slides from 0fr to 1fr; until then it ended at 500 px). Parts since
@@ -30,8 +30,13 @@ class GlkAccordionItem extends GlkElement {
       part: 'trigger'
     });
     this.takeTitle();
+    // In a <span> without a class, as GlassKit writes it (since 1.49.0): a
+    // word that does not fit breaks, and in a cell or a row beside other
+    // things the item stays wide enough for the title's words.
+    const heading = document.createElement('span');
     this._triggerText = document.createTextNode(this._title || '');
-    this._trigger.appendChild(this._triggerText);
+    heading.appendChild(this._triggerText);
+    this._trigger.appendChild(heading);
     this._summary = this.createElement('span', ['glass-accordion__summary'], { part: 'summary', hidden: '' });
     const summarySlot = this.createElement('slot', [], { name: 'summary' });
     summarySlot.addEventListener('slotchange', () => {

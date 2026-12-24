@@ -1,4 +1,4 @@
-import { GlkFormElement } from '../../base.js';
+import { GlkFormElement, markBusy } from '../../base.js';
 
 // glk-input { value } on every step; glk-change { value } once a value is
 // set (since 1.36.0): when the pointer lets go of the thumb, and on every
@@ -23,10 +23,17 @@ import { GlkFormElement } from '../../base.js';
 //
 // The slider says the same text (aria-valuetext); before, a screen reader
 // heard the number alone.
+//
+// busy (since 1.49.0): a ring turns in the thumb while the page saves, the
+// slider keeps the focus and does not move — see base.js. A press still
+// brings the focus; the value it would set is taken back before anything is
+// drawn, on every way there is to move a slider.
+
+const KEYS = ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'];
 
 class GlkRange extends GlkFormElement {
   static get observedAttributes() {
-    return ['label', 'min', 'max', 'value', 'step', 'name', 'unit'];
+    return ['label', 'min', 'max', 'value', 'step', 'name', 'unit', 'busy'];
   }
 
   render() {
@@ -75,22 +82,31 @@ class GlkRange extends GlkFormElement {
 
   setupEvents() {
     this._onInput = (e) => {
+      if (this._held) {
+        this._input.value = this._shown;
+        e.stopPropagation();
+        return;
+      }
       this._updateValueDisplay();
       this._syncFormValue();
       this.emit('glk-input', { value: this._input.value });
       if (!e.composed) this.dispatchEvent(new Event('input', { bubbles: true }));
     };
     this._onChange = () => {
+      if (this._held) return;
       this.emit('glk-change', { value: this._input.value });
       this.dispatchEvent(new Event('change', { bubbles: true }));
     };
     this._input.addEventListener('input', this._onInput);
     this._input.addEventListener('change', this._onChange);
+    this._onHold = (e) => { if (this._held && KEYS.includes(e.key)) e.preventDefault(); };
+    this._input.addEventListener('keydown', this._onHold);
   }
 
   teardownEvents() {
     this._input?.removeEventListener('input', this._onInput);
     this._input?.removeEventListener('change', this._onChange);
+    this._input?.removeEventListener('keydown', this._onHold);
   }
 
   onAttributeChanged(name) {
@@ -124,13 +140,21 @@ class GlkRange extends GlkFormElement {
       case 'unit':
         this._updateValueDisplay();
         break;
+      case 'busy':
+        this._applyBusy();
+        break;
       case 'name':
         this._input.setAttribute('name', this.getAttribute('name') || '');
         break;
     }
   }
 
-  applyDisabled(disabled) { this._input.disabled = disabled; }
+  applyDisabled(disabled) {
+    this._input.disabled = disabled;
+    this._applyBusy();
+  }
+
+  _applyBusy() { markBusy(this._input, this._held); }
 
   get _focusField() { return this._input; }
 
@@ -149,7 +173,8 @@ class GlkRange extends GlkFormElement {
   }
 
   _syncFormValue() {
-    this.setFormValue(this._input.value);
+    this._shown = this._input.value;
+    this.setFormValue(this._shown);
   }
 
   resetValue() {
@@ -168,6 +193,10 @@ class GlkRange extends GlkFormElement {
     this._updateValueDisplay();
     this._syncFormValue();
   }
+
+  /** What the last change started is under way: the control rests and keeps its focus (since 1.49.0). */
+  get busy() { return this.getBoolAttr('busy'); }
+  set busy(v) { this.setBoolAttr('busy', v); }
 
   /** What stands after the number (since 1.45.0): "%" without the attribute. */
   get unit() { return this.getAttribute('unit') ?? '%'; }

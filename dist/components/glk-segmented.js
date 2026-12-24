@@ -1,4 +1,4 @@
-import { GlkFormElement } from './base.js';
+import { GlkFormElement, markBusy } from './base.js';
 import { a as place, p as patch, s as setText } from './shared/patch-DwCYIpay.js';
 import { r as revealCentered } from './shared/reveal-CjjzoxTa.js';
 import { t as tooltipBehaviour } from './shared/overlay-Cqo4TAXj.js';
@@ -43,7 +43,9 @@ import './words.js';
 //             default, or "dot": how the counts of folded options show on
 //             it), inherited (the value is not set here, a general rule's
 //             applies — GlassKit's .glass-segmented--inherited) and
-//             inherited-label (its description, default "inherited")
+//             inherited-label (its description, default "inherited"); since
+//             1.49.0 busy (the page saves: a ring turns on the chosen
+//             option, the row keeps the focus and nothing can be chosen)
 //
 // Tooltips (since 1.39.0): an option of an icon-only row shows its label in
 // a tooltip, as <glk-tooltip> does — on hover after a moment, at once on
@@ -54,7 +56,8 @@ import './words.js';
 // hint shows the hint alone.
 // Properties: value, options (array or JSON text), full, overflow, label,
 //             disabled, droplet, iconOnly, iconStyle, size; since 1.43.0
-//             moreLabel, moreBadge, inherited, inheritedLabel
+//             moreLabel, moreBadge, inherited, inheritedLabel; since 1.49.0
+//             busy
 // Slots:      icon-<value> (since 1.28.0) — the icon of the option with that
 //             value: an <svg>, a font icon, an <img>. It sits in GlassKit's
 //             .glass-segmented__icon before the label and takes the option's
@@ -102,6 +105,12 @@ import './words.js';
 // general rule, not one set here — a dashed frame and the option outlined.
 // The group is described as "inherited" (inherited-label). A choice emits
 // glk-change as ever; the page removes inherited when it sets the value.
+//
+// busy (since 1.49.0): the chosen option says aria-busy and shows the ring,
+// beside its label or in place of its icon or its dot, and the row stays as
+// wide as it is. Every option says aria-disabled, "more" too, whose menu
+// stays shut. aria-busy is not on the group: assistive technology may leave
+// out what such a region holds. See base.js.
 
 const TONES = ['success', 'warning', 'error'];
 const BADGE_TONES = ['primary', ...TONES];
@@ -150,7 +159,7 @@ function badgeText(badge) {
 }
 
 class GlkSegmented extends GlkFormElement {
-  static get observedAttributes() { return ['options', 'value', 'full', 'overflow', 'label', 'droplet', 'icon-only', 'icon-style', 'tooltip-placement', 'size', 'more-label', 'more-badge', 'inherited', 'inherited-label']; }
+  static get observedAttributes() { return ['options', 'value', 'full', 'overflow', 'label', 'droplet', 'icon-only', 'icon-style', 'tooltip-placement', 'size', 'more-label', 'more-badge', 'inherited', 'inherited-label', 'busy']; }
 
   static get hostStyles() { return sheet; }
 
@@ -287,6 +296,15 @@ class GlkSegmented extends GlkFormElement {
     });
     if (this._moreButton) this._moreButton.disabled = disabled;
     this._menuSignature = null;
+    this._applyBusy();
+  }
+
+  /** The chosen option says that it works, every one that a press does nothing. */
+  _applyBusy() {
+    const busy = this._held;
+    for (const button of this._buttons()) markBusy(button, busy && button.getAttribute('aria-pressed') === 'true', busy);
+    if (this._moreButton) markBusy(this._moreButton, false, busy);
+    if (busy && this._menu?.open) this._menu.close();
   }
 
   _syncValue() {
@@ -294,6 +312,7 @@ class GlkSegmented extends GlkFormElement {
     for (const button of this._buttons()) {
       button.setAttribute('aria-pressed', String(button.dataset.value === value));
     }
+    this._applyBusy();
     this.setFormValue(value);
     this._fit();
     this._reveal(this._revealedAt ? 'smooth' : 'instant');
@@ -385,6 +404,7 @@ class GlkSegmented extends GlkFormElement {
     this._moreButton.insertAdjacentHTML('beforeend', CHEVRON);
     this._menu.appendChild(this._moreButton);
     this._menu.hidden = true;
+    this._applyBusy();
   }
 
   /**
@@ -510,7 +530,7 @@ class GlkSegmented extends GlkFormElement {
       // has that icon as its target, in the light DOM, where closest() never
       // meets the button — until 1.28.1 such a tap chose nothing.
       const button = event.composedPath().find(node => node.parentNode === this._group && node.localName === 'button');
-      if (!button || button.disabled) return;
+      if (!button || button.disabled || this._held) return;
       const { value } = button.dataset;
       if (value === this.value) return;
       this.value = value;
@@ -532,7 +552,7 @@ class GlkSegmented extends GlkFormElement {
       event.stopPropagation();
       const value = String(event.detail?.value ?? '');
       const button = this._buttons().find(b => b.dataset.value === value);
-      if (!button || button.disabled) return;
+      if (!button || button.disabled || this._held) return;
       if (value !== this.value) {
         this.value = value;
         this.emit('glk-change', { value });
@@ -545,6 +565,16 @@ class GlkSegmented extends GlkFormElement {
         this._buttons().find(b => b.dataset.value === value)?.focus();
       });
     };
+    // While the row is busy, "more" does not open its menu: caught on the
+    // way down, before the menu hears of it.
+    this._onHold = (event) => {
+      if (!this._held || !this._moreButton || !event.composedPath().includes(this._moreButton)) return;
+      if (event.type === 'keydown' && event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    this._group.addEventListener('click', this._onHold, true);
+    this._group.addEventListener('keydown', this._onHold, true);
     this._group.addEventListener('click', this._onClick);
     this._group.addEventListener('slotchange', this._onSlotChange);
     this._group.addEventListener('scroll', this._onScroll, { passive: true });
@@ -566,6 +596,8 @@ class GlkSegmented extends GlkFormElement {
   }
 
   teardownEvents() {
+    this._group?.removeEventListener('click', this._onHold, true);
+    this._group?.removeEventListener('keydown', this._onHold, true);
     this._group?.removeEventListener('click', this._onClick);
     this._group?.removeEventListener('slotchange', this._onSlotChange);
     this._group?.removeEventListener('scroll', this._onScroll);
@@ -599,6 +631,7 @@ class GlkSegmented extends GlkFormElement {
       case 'more-badge': this._menuSignature = null; this._fit(); break;
       case 'inherited':
       case 'inherited-label': this._applyInherited(); break;
+      case 'busy': this._applyBusy(); break;
       case 'droplet': this._applyLayout(); this._applyDroplet(); break;
       case 'icon-only': this._build(); this._applyLayout(); break;
       case 'icon-style': this._build(); break;
@@ -644,6 +677,10 @@ class GlkSegmented extends GlkFormElement {
     if (PLACEMENTS.includes(v)) this.setAttribute('tooltip-placement', v);
     else this.removeAttribute('tooltip-placement');
   }
+
+  /** What the last change started is under way: the row rests and keeps its focus (since 1.49.0). */
+  get busy() { return this.getBoolAttr('busy'); }
+  set busy(v) { this.setBoolAttr('busy', v); }
 
   get droplet() { return this.getBoolAttr('droplet'); }
   set droplet(v) { this.setBoolAttr('droplet', v); }

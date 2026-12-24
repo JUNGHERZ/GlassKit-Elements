@@ -5,7 +5,7 @@
   <a href="#"><img src="https://img.shields.io/badge/vanilla_JS-no_dependencies-44cc11?style=flat-square" alt="Vanilla JS"></a>
   <a href="#"><img src="https://img.shields.io/badge/components-56-7ec8e3?style=flat-square" alt="56 Components"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.48.1-lightgrey?style=flat-square" alt="Changelog"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.49.0-lightgrey?style=flat-square" alt="Changelog"></a>
   <a href="https://www.npmjs.com/package/@jungherz-de/glasskit-elements"><img src="https://img.shields.io/badge/npm-%40jungherz--de%2Fglasskit--elements-cb3837?style=flat-square&logo=npm" alt="npm"></a>
 </p>
 
@@ -52,7 +52,7 @@ It is the **app layer** of the GlassKit family — three layers, one design lang
 |---|---|
 | 🔌 **Shadow DOM** | Style encapsulation via `adoptedStyleSheets` — no CSS leaking |
 | 🧩 **56 Components** | Buttons, cards, toggles, modals, accordions, lists, popovers, tab bars (incl. floating + accessory), tooltips, menus, trees, breadcrumbs, tables, and more |
-| 🪶 **Lightweight** | 629 KB minified / 127 KB gzipped (IIFE bundle, GlassKit's component rules included), no external dependencies |
+| 🪶 **Lightweight** | 645 KB minified / 129 KB gzipped (IIFE bundle, GlassKit's component rules included), no external dependencies |
 | 📦 **Three bundle formats** | IIFE for `<script>`, minified IIFE for production, ESM for bundlers & tree-shaking |
 | 🎛️ **Form Participation** | Input, toggle, checkbox, radio, select — all work natively with `<form>` via `ElementInternals`: value, reset and, since 1.20.0, validity; `<glk-button type="submit">` submits, and so does Enter in a field (since 1.45.0) |
 | 🌗 **Theme Sync** | Automatic dark/light mode sync via `data-theme` on `<html>`, compact controls via `data-density`, opaque surfaces via `data-surface`, and by themselves for a reader who asked the system for less transparency (since 1.45.0) |
@@ -70,7 +70,7 @@ It is the **app layer** of the GlassKit family — three layers, one design lang
 
 ```html
 <!-- 1. GlassKit CSS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.48/glasskit.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.49/glasskit.min.css">
 
 <!-- 2. GlassKit Elements -->
 <script src="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"></script>
@@ -111,7 +111,7 @@ The per-component files leave `@jungherz-de/glasskit/glasskit-styles.js` as an e
 <!DOCTYPE html>
 <html data-theme="dark">
 <head>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.48/glasskit.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.49/glasskit.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"></script>
 </head>
 <body>
@@ -171,17 +171,19 @@ All form components support `name`, `value`, `disabled` and participate in nativ
 
 Since 1.45.0 Enter in `<glk-input>`, `<glk-search>`, `<glk-checkbox>`, `<glk-radio>` and `<glk-toggle>` sends the form, as it does from a native field: it clicks the first submit button, a `<glk-button type="submit">` or a native one, and without a button a form with a single line of text is sent. `preventDefault()` on the `keydown` keeps a field that uses Enter for something else from sending; a `keydown` listener that called `requestSubmit()` can go.
 
+Since 1.49.0 `<glk-toggle>`, `<glk-checkbox>`, `<glk-radio>`, `<glk-select>`, `<glk-range>` and `<glk-segmented>` take `busy` while the page saves what they were set to, as `<glk-button>` does: a small ring turns in the part that shows the value, a press or a key changes nothing, there is no `glk-change`, and the control keeps the focus, which the browser takes from a `disabled` one for good.
+
 | Component | Description | Key Attributes |
 |---|---|---|
 | `<glk-input>` | Text input with label & hint; slots `prefix` / `suffix` for an icon, unit or button in the field, `label-end` for a link such as "Forgot password?" in the label row; `reveal`, `copy`, `mask="last4"` and `locked` for a secret (since 1.43.0) | `label`, `type`, `placeholder`, `hint`, `error`, `required`, `readonly`, `min`, `max`, `step`, `maxlength`, `pattern`, `autocomplete`, `inputmode`, `label-hidden` (since 1.36.0; `aria-label` / `aria-labelledby` name the field), `counter` (since 1.37.0), `reveal`, `copy`, `mask`, `locked` (since 1.43.0) |
 | `<glk-textarea>` | Multi-line text input; slot `label-end`; `glk-change` once a value is done (since 1.35.0); a character counter (since 1.37.0); slot `actions` inside the field, a send button, also a menu or a tooltip around one (since 1.45.0), and a `hint` below it (since 1.42.0); slot `reference` above the text, the message being replied to (since 1.43.0) | `label`, `rows`, `placeholder`, `required`, `readonly`, `label-hidden` (since 1.36.0), `minlength`, `maxlength`, `autocomplete`, `inputmode`, `counter` (since 1.37.0) |
-| `<glk-select>` | Dropdown select; slot `label-end`; a placeholder while nothing is chosen (since 1.37.0) | `label`, `required`, `label-hidden` (since 1.36.0), `placeholder` (since 1.37.0) (children: `<option>`) |
+| `<glk-select>` | Dropdown select; slot `label-end`; a placeholder while nothing is chosen (since 1.37.0) | `label`, `required`, `label-hidden` (since 1.36.0), `placeholder` (since 1.37.0), `busy` (since 1.49.0) (children: `<option>`) |
 | `<glk-search>` | Search input with icon | `placeholder`, `label` (accessible name) |
-| `<glk-toggle>` | Switch toggle (`role="switch"` on its native checkbox) | `label`, `checked`, `disabled`, `required`, `label-hidden`, `label-position` (since 1.33.1; `aria-label` / `aria-labelledby` name the switch), `full` (since 1.39.0: with `label-position="start"` the switch at the row's end, as on iOS) |
-| `<glk-checkbox>` | Checkbox; mixed, inherited, denied and on a picture (since 1.43.0) | `label`, `checked`, `disabled`, `required`, `label-hidden`, `label-position` (since 1.33.1), `full` (since 1.39.0), `indeterminate`, `inherited`, `state`, `on-media` (since 1.43.0) |
-| `<glk-radio>` | Radio button; on a picture (since 1.43.0) | `label`, `name`, `value`, `checked`, `required` (per group), `label-hidden`, `label-position` (since 1.33.1), `full` (since 1.39.0), `on-media` (since 1.43.0) |
-| `<glk-range>` | Range slider; `glk-change` once a value is set (since 1.36.0); its value with a unit of its own, or as the property `format` writes it, said by screen readers too (since 1.45.0) | `label`, `min`, `max`, `value`, `step`, `unit` (since 1.45.0; `%` unless set) |
-| `<glk-segmented>` | Small exclusive choice as one control, icons per option in `slot="icon-<value>"`, a count per option (`badge`, its own colour with `badgeTone`); form-associated; `icon-style="color"` keeps coloured logos (since 1.35.0); `overflow="menu"` folds what does not fit into a last option, a row that scrolls fades where more wait, `inherited` (since 1.43.0) | `options` (JSON), `value`, `full`, `overflow` (scroll, wrap), `droplet`, `icon-only`, `label`, `name`, `tooltip-placement` (since 1.39.0: tooltips per option, a `hint` as their second line), `size` (sm, about 32px, since 1.42.0), `more-label`, `more-badge`, `inherited` (since 1.43.0) |
+| `<glk-toggle>` | Switch toggle (`role="switch"` on its native checkbox) | `label`, `checked`, `disabled`, `required`, `label-hidden`, `label-position` (since 1.33.1; `aria-label` / `aria-labelledby` name the switch), `full` (since 1.39.0: with `label-position="start"` the switch at the row's end, as on iOS), `busy` (since 1.49.0) |
+| `<glk-checkbox>` | Checkbox; mixed, inherited, denied and on a picture (since 1.43.0) | `label`, `checked`, `disabled`, `required`, `label-hidden`, `label-position` (since 1.33.1), `full` (since 1.39.0), `indeterminate`, `inherited`, `state`, `on-media` (since 1.43.0), `busy` (since 1.49.0) |
+| `<glk-radio>` | Radio button; on a picture (since 1.43.0) | `label`, `name`, `value`, `checked`, `required` (per group), `label-hidden`, `label-position` (since 1.33.1), `full` (since 1.39.0), `on-media` (since 1.43.0), `busy` (rests its group; since 1.49.0) |
+| `<glk-range>` | Range slider; `glk-change` once a value is set (since 1.36.0); its value with a unit of its own, or as the property `format` writes it, said by screen readers too (since 1.45.0) | `label`, `min`, `max`, `value`, `step`, `unit` (since 1.45.0; `%` unless set), `busy` (since 1.49.0) |
+| `<glk-segmented>` | Small exclusive choice as one control, icons per option in `slot="icon-<value>"`, a count per option (`badge`, its own colour with `badgeTone`); form-associated; `icon-style="color"` keeps coloured logos (since 1.35.0); `overflow="menu"` folds what does not fit into a last option, a row that scrolls fades where more wait, `inherited` (since 1.43.0) | `options` (JSON), `value`, `full`, `overflow` (scroll, wrap), `droplet`, `icon-only`, `label`, `name`, `tooltip-placement` (since 1.39.0: tooltips per option, a `hint` as their second line), `size` (sm, about 32px, since 1.42.0), `more-label`, `more-badge`, `inherited` (since 1.43.0), `busy` (since 1.49.0) |
 | `<glk-calendar>` | One month with a day to pick; keyboard navigation, `Intl` names; form-associated; a span of days with preset chips (since 1.43.0) | `month`, `value`, `today`, `min`, `max`, `marks`, `locale`, `week-start`, `label`, `name`, `range`, `presets`, `preset-labels` (since 1.43.0) |
 | `<glk-image-picker>` | One image with preview, resized on the client, EXIF rotation applied; not form-associated; takes a dropped file and checks its kind (since 1.43.0) | `src`, `label`, `hint`, `round`, `max`, `type`, `quality`, `accept` |
 | `<glk-file-picker>` | A place to drop a file or to choose one, checked against `accept`; states for a wrong file, one being read and one taken; not form-associated (since 1.43.0); the size in the page's language (since 1.44.2); several files with `multiple`, and a word for those it does not take (since 1.47.0) | `label`, `hint`, `accept`, `multiple`, `state`, `message`, `progress`, `choose-label`, `retry-label`, `files-label`, `skipped-label` (since 1.47.0), `disabled`, `locale` |
@@ -574,9 +576,9 @@ glasskit-elements/
       feedback/           # glk-progress, glk-modal, glk-toast, glk-popover, glk-tooltip, glk-menu, ...
       containers/         # glk-accordion, glk-list, glk-tree, glk-table, ...
   dist/
-    glasskit-elements.js      # IIFE bundle (1043 KB raw / 237 KB gzipped)
-    glasskit-elements.min.js  # IIFE minified (629 KB raw / 127 KB gzipped)
-    glasskit-elements.esm.js  # ES module bundle (1011 KB raw / 235 KB gzipped)
+    glasskit-elements.js      # IIFE bundle (1067 KB raw / 242 KB gzipped)
+    glasskit-elements.min.js  # IIFE minified (645 KB raw / 129 KB gzipped)
+    glasskit-elements.esm.js  # ES module bundle (1034 KB raw / 240 KB gzipped)
     components/               # one ESM file per element + base.js (GlkElement, GlkFormElement) + words.js (setWords); shared/ holds the modules several of them import
   index.html                  # Landing page
   docs.html                   # Documentation

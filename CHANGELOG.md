@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.49.0] – 2026-12-24
+
+Versions stay aligned with GlassKit at 1.49.0, which this release is built against (peer dependency `>=1.49.0`).
+
+### Added
+
+- **`busy` on `<glk-toggle>`, `<glk-checkbox>`, `<glk-radio>`, `<glk-select>`, `<glk-range>` and `<glk-segmented>`,** as `<glk-button>` has it since 1.47.0, for a control that saves as soon as it is moved. A press, a key or `click()` changes nothing and there is no `glk-change`, so no second request goes out before the first one is through, and the control keeps the focus: from a `disabled` one the browser takes it for good. It keeps its colours too, and a small ring turns in the part that shows the value: in the thumb, around the tick, the dash or the dot, in place of a select's chevron, on the chosen option of a segmented row. It takes no room there, so nothing moves, and a box in a table shows it without a label. The native control says `aria-busy` and `aria-disabled`. The page may set the value in the meantime, back to what it was where saving failed; the form gets it as before, and Enter still sends the form. `disabled` wins where both are set. ([#127](https://github.com/JUNGHERZ/GlassKit-Elements/issues/127))
+- **What rests with it:** one busy `<glk-radio>` rests its whole group, which has one value, and in a `<glk-segmented overflow="menu">` the "more" button rests with the options. A `<glk-select>` does not open; a list that is open already cannot be closed by a script, so a choice in it is taken back.
+- **A token of GlassKit 1.49.0 that reaches the elements by inheritance:** `--gl-toggle-thumb-ring`, the colour of the ring in the thumb of a toggle.
+
+### Fixed
+
+- **A `<glk-modal>` whose actions change in the same step as `open` has the focus on the right one,** whether the page sets the actions first or `open`. It settled the focus among the actions of the question before: on "Delete" instead of the "Cancel" that was marked `autofocus`, or nowhere. One dialog can ask all the questions of a page now, without a frame to wait in between. Where the page has moved the focus itself by then it stays there, a disabled action marked `autofocus` is passed over, and a dialog that is opened again while it still fades out settles the focus as well. ([#126](https://github.com/JUNGHERZ/GlassKit-Elements/issues/126))
+- **A long word breaks in more places (GlassKit 1.49.0):** in a `<glk-status>`, in the title of a `<glk-accordion-item>`, in a `<glk-empty>`, and in the label of a `<glk-toggle>`, a `<glk-checkbox>` and a `<glk-radio>`. An address or the name of a host ran out of them, and in a `<glk-sheet>` it cut off the text around it and made the sheet scroll sideways. ([GlassKit #58](https://github.com/JUNGHERZ/GlassKit/issues/58))
+- **`overflow-wrap` on a `<glk-sheet>` or a `<glk-modal>` decides for its content again.** Since 1.47.0 the `break-word` of the panel stood in its way. ([GlassKit #58](https://github.com/JUNGHERZ/GlassKit/issues/58))
+- **A `<glk-input>` that has shown a hint is as high without it as before.** The empty hint stayed in the field, with 8px above it. ([#128](https://github.com/JUNGHERZ/GlassKit-Elements/issues/128))
+- **No more images without a name for a screen reader:** the magnifier of `<glk-search>`, the tick of `<glk-checkbox>` and the chevron of `<glk-accordion-item>` are `aria-hidden`, as the icons of the other elements are. ([#129](https://github.com/JUNGHERZ/GlassKit-Elements/issues/129))
+- **The dash of a mixed `<glk-checkbox>` and the cross of a denied one stand in the middle of the box (GlassKit 1.49.0).** They stood 6px beside it.
+- **Under forced colors a `<glk-toggle>` shows its thumb (GlassKit 1.49.0),** which had vanished there.
+
+### Compatibility
+
+- **What can go:** `disabled` on such a control for the time of a request, with the `focus()` after it, and a spinner of your own beside it; a frame waited between new actions and `modal.open = true`; `glk-status::part(message) { overflow-wrap: anywhere; }` and its siblings.
+- **No box moves where every word fits.** Where one did not, the text has a line more now instead of running out. In a grid column of `1fr` or `auto` a word still counts in full: `minmax(0, 1fr)` lets it break.
+- **The actions of a `<glk-modal>` are copied before it opens.** What the page has changed in them before it sets `open` is in the dialog when `glk-open` comes; it came a moment later.
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151:
+- **The focus of a dialog:** six changes from one question to the next, each with the actions set first and with `open` first, after the dialog had closed and while it was still fading out, and a dialog that is added open, 28 cases: with 1.48.1 the focus was on the wrong action or nowhere in every one, now it is on the right one in all.
+- **Busy controls:** the six controls and a mixed box, with the mouse on the control and on its label, with every key that moves one, by dragging the slider and by `click()`: no value changes, no event comes, and the focus is where it was. On an iPhone 17 with iOS 26.3, in the simulator, a tap on a busy select or on its label opens no list.
+- **Long words:** an address of 71 characters in a box of 320px ran up to 270px past its edge, in a card up to 295px; now it stays within it. A short text keeps to one line beside a long one, in a row and in a table.
+- **Unchanged:** the elements' own checks for structure and behaviour pass in each engine, and on the docs, the showcase and the landing pages in both languages, at 1440×900 and at 390×844, every element keeps its box, but for the tick and the dot in the new busy examples and the hidden tick of a mixed and a denied box.
+
+---
+
 ## [1.48.1] – 2026-12-24
 
 Versions stay aligned with GlassKit at 1.48.1, which this release is built against (peer dependency `>=1.48.1`).
@@ -2249,6 +2283,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.49.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.49.0
 [1.48.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.48.1
 [1.48.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.48.0
 [1.47.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.47.0

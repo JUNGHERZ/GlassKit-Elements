@@ -1,4 +1,4 @@
-import { GlkFormElement, CONTROL_NAME_ATTRS, checkControlSheet, applyControlName, forwardHostClicks, submitOnEnter } from './base.js';
+import { GlkFormElement, CONTROL_NAME_ATTRS, checkControlSheet, applyControlName, holdClicks, forwardHostClicks, submitOnEnter, markBusy } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
 
@@ -9,10 +9,12 @@ import './words.js';
 // before the control, and full (since 1.39.0) spreads the control over
 // its row — with label-position="start" the control at the row's end, as
 // in the settings of iOS. Parts: label, and the control's track.
+// busy (since 1.49.0): a ring turns in the thumb while the page saves, the
+// switch keeps the focus and a press changes nothing — see base.js.
 
 class GlkToggle extends GlkFormElement {
   static get observedAttributes() {
-    return ['checked', 'label', 'name', 'value', 'required', ...CONTROL_NAME_ATTRS];
+    return ['checked', 'label', 'name', 'value', 'required', 'busy', ...CONTROL_NAME_ATTRS];
   }
 
   static get hostStyles() { return checkControlSheet; }
@@ -65,12 +67,14 @@ class GlkToggle extends GlkFormElement {
       this.dispatchEvent(new Event('change', { bubbles: true }));
     };
     this._input.addEventListener('change', this._onChange);
+    this._unhold = holdClicks(this._input, () => this._held);
     this._unforwardClicks = forwardHostClicks(this, () => this._input);
     this._unsubmit = submitOnEnter(this, this._input);
   }
 
   teardownEvents() {
     this._input?.removeEventListener('change', this._onChange);
+    this._unhold?.();
     this._unforwardClicks?.();
     this._unsubmit?.();
   }
@@ -96,10 +100,18 @@ class GlkToggle extends GlkFormElement {
       case 'required':
         this._input.required = this.getBoolAttr('required');
         break;
+      case 'busy':
+        this._applyBusy();
+        break;
     }
   }
 
-  applyDisabled(disabled) { this._input.disabled = disabled; }
+  applyDisabled(disabled) {
+    this._input.disabled = disabled;
+    this._applyBusy();
+  }
+
+  _applyBusy() { markBusy(this._input, this._held); }
 
   get _validityField() { return this._input; }
 
@@ -128,6 +140,10 @@ class GlkToggle extends GlkFormElement {
     this.setBoolAttr('checked', v);
     if (this._input) this._syncFormValue();
   }
+
+  /** What the last change started is under way: the control rests and keeps its focus (since 1.49.0). */
+  get busy() { return this.getBoolAttr('busy'); }
+  set busy(v) { this.setBoolAttr('busy', v); }
 
   get name() { return this.getAttribute('name'); }
   set name(v) { this.setAttribute('name', v); }

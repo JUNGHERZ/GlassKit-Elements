@@ -1,4 +1,4 @@
-import { GlkFormElement, fieldLabelSheet, applyControlName, CONTROL_NAME_ATTRS } from '../../base.js';
+import { GlkFormElement, fieldLabelSheet, applyControlName, markBusy, CONTROL_NAME_ATTRS } from '../../base.js';
 
 // The wanted value. A select can show a value only once an option carries it,
 // and the options arrive late: they are copied in a frame after connecting,
@@ -22,13 +22,31 @@ import { GlkFormElement, fieldLabelSheet, applyControlName, CONTROL_NAME_ATTRS }
 // option showed the first real one as chosen, and picking it changed
 // nothing. With a placeholder the empty value means "nothing chosen",
 // unless an option of the page carries it.
+//
+// busy (since 1.49.0): a ring turns in place of the chevron while the page
+// saves, the select keeps the focus and does not open — see base.js. The
+// ring is drawn by GlassKit's .glass-input-wrap around the select, which
+// takes no pseudo-element itself, and that box takes the press meanwhile: an
+// iPhone opens the list of a select whenever a tap gives it the focus, on
+// its label too, whatever was prevented before. A list that is open already
+// cannot be closed by script: a choice in it is taken back.
+
+// What a select does something with, letters and digits aside, which jump to
+// an option. Tab, Escape and the browser's shortcuts go on.
+const KEYS = ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', 'Enter', 'F4'];
+
+const restingSheet = new CSSStyleSheet();
+restingSheet.replaceSync(`
+  .is-resting { cursor: progress; }
+  .is-resting > select { pointer-events: none; }
+`);
 
 class GlkSelect extends GlkFormElement {
   static get observedAttributes() {
-    return ['label', 'name', 'value', 'required', 'placeholder', ...CONTROL_NAME_ATTRS];
+    return ['label', 'name', 'value', 'required', 'placeholder', 'busy', ...CONTROL_NAME_ATTRS];
   }
 
-  static get hostStyles() { return fieldLabelSheet; }
+  static get hostStyles() { return [fieldLabelSheet, restingSheet]; }
 
   static get observesLightDom() { return true; }
 
@@ -49,7 +67,9 @@ class GlkSelect extends GlkFormElement {
     if (this.getBoolAttr('required')) this._select.required = true;
 
     group.appendChild(this._labelEl);
-    group.appendChild(this._select);
+    this._box = this.createElement('div', ['glass-input-wrap']);
+    this._box.appendChild(this._select);
+    group.appendChild(this._box);
     // A link at the end of the label row, slot="label-end" (since 1.33.0).
     group.appendChild(this._labelEndPlace(group));
 
@@ -129,16 +149,31 @@ class GlkSelect extends GlkFormElement {
     // aria-labelledby may name an element parsed after this one.
     requestAnimationFrame(() => applyControlName(this, this._select));
     this._onChange = () => {
+      if (this._held) return;
       this._wanted = null;            // the user's choice replaces it
       this._syncFormValue();
       this.emit('glk-change', { value: this._select.value });
       this.dispatchEvent(new Event('change', { bubbles: true }));
     };
     this._select.addEventListener('change', this._onChange);
+    // Held back: a key, a press (the focus stays where it is) and a choice
+    // in a list that was open.
+    this._onHold = (e) => {
+      if (!this._held) return;
+      if (e.type === 'input') {
+        this._select.selectedIndex = this._shown;
+        e.stopPropagation();
+      } else if (e.type !== 'keydown' || !(e.ctrlKey || e.metaKey) && (KEYS.includes(e.key) || e.key.length === 1)) {
+        e.preventDefault();
+      }
+    };
+    this._holds = [[this._select, 'keydown'], [this._select, 'input'], [this._box, 'mousedown'], [this._labelEl, 'mousedown'], [this._labelEl, 'click']];
+    for (const [target, type] of this._holds) target.addEventListener(type, this._onHold);
   }
 
   teardownEvents() {
     this._select?.removeEventListener('change', this._onChange);
+    for (const [target, type] of this._holds ?? []) target.removeEventListener(type, this._onHold);
   }
 
   onAttributeChanged(name) {
@@ -161,6 +196,9 @@ class GlkSelect extends GlkFormElement {
       case 'placeholder':
         this.projectLightDom();
         break;
+      case 'busy':
+        this._applyBusy();
+        break;
       case 'aria-label':
       case 'aria-labelledby':
         applyControlName(this, this._select);
@@ -168,13 +206,22 @@ class GlkSelect extends GlkFormElement {
     }
   }
 
-  applyDisabled(disabled) { this._select.disabled = disabled; }
+  applyDisabled(disabled) {
+    this._select.disabled = disabled;
+    this._applyBusy();
+  }
+
+  _applyBusy() {
+    markBusy(this._select, this._held);
+    this._box.classList.toggle('is-resting', this._held);
+  }
 
   get _validityField() { return this._select; }
 
   _syncFormValue() {
     // The placeholder is no value: a native select sends none for it.
     const placeholder = this._placeholderOption?.selected;
+    this._shown = this._select.selectedIndex;
     this.setFormValue(placeholder ? null : this._select.value);
   }
 
@@ -207,6 +254,10 @@ class GlkSelect extends GlkFormElement {
       this._placeholderOption.selected = true;
     }
   }
+
+  /** What the last change started is under way: the control rests and keeps its focus (since 1.49.0). */
+  get busy() { return this.getBoolAttr('busy'); }
+  set busy(v) { this.setBoolAttr('busy', v); }
 
   get labelHidden() { return this.getBoolAttr('label-hidden'); }
   set labelHidden(v) { this.setBoolAttr('label-hidden', v); }

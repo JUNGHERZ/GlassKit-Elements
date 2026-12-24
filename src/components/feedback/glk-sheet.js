@@ -94,7 +94,18 @@ function reducedMotion() {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+// A word that does not fit breaks, as GlassKit has it for the body. On the
+// host (since 1.49.0), so that a page may have it otherwise, as it could until
+// 1.46.1: glk-sheet { overflow-wrap: anywhere }.
+const wrapSheet = new CSSStyleSheet();
+wrapSheet.replaceSync(`
+  :host { overflow-wrap: break-word; }
+  .glass-sheet__body { overflow-wrap: inherit; }
+`);
+
 class GlkSheet extends GlkElement {
+  static get hostStyles() { return wrapSheet; }
+
   static get observedAttributes() {
     return ['open', 'inline', 'title', 'label', 'dismissible', 'close-label', 'placement', 'modeless', 'initial-focus', 'contained'];
   }

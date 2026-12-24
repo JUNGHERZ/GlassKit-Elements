@@ -1,4 +1,4 @@
-import { GlkFormElement, CONTROL_NAME_ATTRS, checkControlSheet, applyControlName, forwardHostClicks, submitOnEnter } from './base.js';
+import { GlkFormElement, CONTROL_NAME_ATTRS, checkControlSheet, applyControlName, holdClicks, forwardHostClicks, submitOnEnter, markBusy } from './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
 
@@ -26,8 +26,11 @@ import './words.js';
 //   sets the value here.
 // - on-media: the box on a picture, on an opaque plate with a white edge —
 //   GlassKit's .glass-checkbox--on-media.
+//
+// busy (since 1.49.0): a ring turns around the tick while the page saves,
+// the box keeps the focus and a press changes nothing — see base.js.
 
-const CHECKMARK_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+const CHECKMARK_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
 const STATES = ['denied'];
 
 const sheet = new CSSStyleSheet();
@@ -44,7 +47,7 @@ sheet.replaceSync(`
 
 class GlkCheckbox extends GlkFormElement {
   static get observedAttributes() {
-    return ['checked', 'label', 'name', 'value', 'required', 'indeterminate', 'inherited', 'state', 'on-media', 'inherited-label', 'denied-label', ...CONTROL_NAME_ATTRS];
+    return ['checked', 'label', 'name', 'value', 'required', 'busy', 'indeterminate', 'inherited', 'state', 'on-media', 'inherited-label', 'denied-label', ...CONTROL_NAME_ATTRS];
   }
 
   static get hostStyles() { return [checkControlSheet, sheet]; }
@@ -122,12 +125,14 @@ class GlkCheckbox extends GlkFormElement {
       this.dispatchEvent(new Event('change', { bubbles: true }));
     };
     this._input.addEventListener('change', this._onChange);
+    this._unhold = holdClicks(this._input, () => this._held);
     this._unforwardClicks = forwardHostClicks(this, () => this._input);
     this._unsubmit = submitOnEnter(this, this._input);
   }
 
   teardownEvents() {
     this._input?.removeEventListener('change', this._onChange);
+    this._unhold?.();
     this._unforwardClicks?.();
     this._unsubmit?.();
   }
@@ -153,6 +158,9 @@ class GlkCheckbox extends GlkFormElement {
       case 'required':
         this._input.required = this.getBoolAttr('required');
         break;
+      case 'busy':
+        this._applyBusy();
+        break;
       case 'indeterminate':
       case 'inherited':
       case 'state':
@@ -166,7 +174,12 @@ class GlkCheckbox extends GlkFormElement {
 
   _wordsChanged() { this._applyLook(); }
 
-  applyDisabled(disabled) { this._input.disabled = disabled; }
+  applyDisabled(disabled) {
+    this._input.disabled = disabled;
+    this._applyBusy();
+  }
+
+  _applyBusy() { markBusy(this._input, this._held); }
 
   get _validityField() { return this._input; }
 
@@ -210,6 +223,10 @@ class GlkCheckbox extends GlkFormElement {
   /** The box on a picture (since 1.43.0). */
   get onMedia() { return this.getBoolAttr('on-media'); }
   set onMedia(v) { this.setBoolAttr('on-media', v); }
+
+  /** What the last change started is under way: the control rests and keeps its focus (since 1.49.0). */
+  get busy() { return this.getBoolAttr('busy'); }
+  set busy(v) { this.setBoolAttr('busy', v); }
 
   get name() { return this.getAttribute('name'); }
   set name(v) { this.setAttribute('name', v); }

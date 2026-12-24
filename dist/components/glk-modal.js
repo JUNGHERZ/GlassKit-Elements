@@ -19,7 +19,10 @@ import './words.js';
 // Which element gets the focus on opening, the browsers decide differently:
 // Chrome takes the first field of the content, Safari the first action. An
 // element marked autofocus — in the content or among the actions — settles
-// it in both.
+// it in both. Actions that change in the same step as open, before it or
+// after it, count as if they had been there (since 1.49.0, #126): they are
+// copied before the dialog opens, and where they come after it, the focus is
+// settled once more unless the page has moved it.
 //
 // Since 1.30.0 it emits glk-open whenever it opens — attribute, property or
 // show() — and the page does not scroll while it is open (glk-close stays
@@ -44,6 +47,10 @@ const VARIANTS = ['media'];
 // What GlassKit's rules for the body's children cannot reach in a slot.
 const mediaSheet = new CSSStyleSheet();
 mediaSheet.replaceSync(`
+  /* A word that does not fit breaks. On the host (since 1.49.0), so that a
+     page may have it otherwise: glk-modal { overflow-wrap: anywhere }. */
+  :host { overflow-wrap: break-word; }
+  .glass-modal__body { overflow-wrap: inherit; }
   .glass-modal--media .glass-modal__body ::slotted(*) { margin: auto; }
   .glass-modal--media .glass-modal__body ::slotted(img),
   .glass-modal--media .glass-modal__body ::slotted(video),
@@ -195,6 +202,34 @@ class GlkModal extends GlkElement {
       this._originals.set(copy, btn);
       return copy;
     }));
+    // Changed right after opening: as if they had been there, unless somebody
+    // has moved the focus since.
+    if (this._opening && this._focused() === (this._focusedAt?.isConnected ? this._focusedAt : null)) this._settleFocus(true);
+  }
+
+  /** The element with the focus in the dialog, its content included; null without one. */
+  _focused() {
+    const inside = this._shadow.activeElement;
+    if (inside) return inside;
+    const active = this.getRootNode().activeElement;
+    return active && active !== this && this.contains(active) ? active : null;
+  }
+
+  /**
+   * The focus on opening: what is marked autofocus, among the actions (their
+   * originals are not shown) or in the content, else where the browser has
+   * put it. pick: the browser did not choose among the actions that are there
+   * now. On one of them, or lost with one that went, the focus takes the
+   * first that can be used; in the content it stays.
+   */
+  _settleFocus(pick) {
+    const now = this._focused();
+    const marked = this._footer.querySelector('[autofocus]:not(:disabled)') || this.querySelector('[autofocus]:not(:disabled)');
+    if (marked) marked.focus();
+    else if (pick && (!now || now === this._overlay || this._footer.contains(now))) {
+      [...this._footer.children].find(action => !action.disabled)?.focus();
+    }
+    this._focusedAt = this._focused();
   }
 
   setupEvents() {
@@ -284,17 +319,22 @@ class GlkModal extends GlkElement {
 
   _show() {
     const dialog = this._overlay;
+    if (dialog.open && dialog.classList.contains('is-active')) return;   // open already
     clearTimeout(this._closeTimer);
     dialog.removeEventListener('transitionend', this._onFaded);
-    if (!dialog.open) {
+    // The actions as they are now: the browser looks for the focus among them.
+    this.projectLightDom();
+    const fading = dialog.open;           // opened again while it still fades out
+    if (!fading) {
       dialog.showModal();
       this._scrollLock.hold();
-      // The actions are copies in the shadow root; the originals are not shown.
-      (this._footer.querySelector('[autofocus]') || this.querySelector('[autofocus]'))?.focus();
-      this.emit('glk-open', null, { bubbles: false });
     }
+    this._settleFocus(fading);
+    this._opening = true;
+    if (!fading) this.emit('glk-open', null, { bubbles: false });
     void dialog.offsetHeight; // reflow, so the fade starts from the closed state
     requestAnimationFrame(() => {
+      this._opening = false;
       if (this.open) dialog.classList.add('is-active');
     });
   }

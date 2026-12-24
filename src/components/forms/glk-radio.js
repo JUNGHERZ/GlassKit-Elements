@@ -1,4 +1,4 @@
-import { GlkFormElement, checkControlSheet, forwardHostClicks, applyControlName, submitOnEnter, CONTROL_NAME_ATTRS } from '../../base.js';
+import { GlkFormElement, checkControlSheet, forwardHostClicks, applyControlName, submitOnEnter, markBusy, holdClicks, CONTROL_NAME_ATTRS } from '../../base.js';
 
 // A name without a visible label (since 1.33.1), for a control at the end of
 // a row whose title stands on the left: aria-label or aria-labelledby on the
@@ -10,6 +10,10 @@ import { GlkFormElement, checkControlSheet, forwardHostClicks, applyControlName,
 // on-media (since 1.43.0) lays the circle on a picture: an opaque plate with
 // a white edge, GlassKit's .glass-radio--on-media — tiles of photos to pick
 // one of.
+// busy (since 1.49.0): a ring turns around the dot while the page saves, the
+// radio keeps the focus and a press changes nothing — see base.js. The group
+// has one value, so one busy radio rests all of it: the others say
+// aria-disabled, without a ring, and the arrow keys move nothing.
 
 // ── Grouping ──
 // Every <glk-radio> keeps its <input type="radio"> in its own shadow root, and
@@ -38,12 +42,29 @@ function syncGroupTabIndex(group) {
   }
 }
 
+// Also asked of a peer that has not been upgraded yet.
+const isBusy = el => el.hasAttribute('busy') && !el.matches(':disabled');
+
+/** A busy radio says so, and every one of its group that it rests. */
+function syncGroupBusy(group) {
+  const resting = group.some(isBusy);
+  for (const el of group) {
+    if (!el._input) continue;            // not rendered yet; syncs when it is
+    markBusy(el._input, isBusy(el), resting && !el._actuallyDisabled);
+    el._label.classList.toggle('is-resting', resting);
+    el._restsWith = resting ? group : null;
+  }
+}
+
+const restingSheet = new CSSStyleSheet();
+restingSheet.replaceSync('.glass-radio.is-resting { cursor: progress; }');
+
 class GlkRadio extends GlkFormElement {
   static get observedAttributes() {
-    return ['checked', 'label', 'name', 'value', 'required', 'on-media', ...CONTROL_NAME_ATTRS];
+    return ['checked', 'label', 'name', 'value', 'required', 'on-media', 'busy', ...CONTROL_NAME_ATTRS];
   }
 
-  static get hostStyles() { return checkControlSheet; }
+  static get hostStyles() { return [checkControlSheet, restingSheet]; }
 
   render() {
     const label = this.createElement('label', ['glass-radio']);
@@ -95,6 +116,7 @@ class GlkRadio extends GlkFormElement {
       const group = this._group().filter(el => !el._actuallyDisabled);
       if (group.length < 2) return;
       e.preventDefault();
+      if (group.some(isBusy)) return;
       const next = group[(group.indexOf(this) + dir + group.length) % group.length];
       next._input.focus();
       next._input.checked = true;
@@ -103,6 +125,8 @@ class GlkRadio extends GlkFormElement {
 
     this._input.addEventListener('change', this._onChange);
     this._input.addEventListener('keydown', this._onKeyDown);
+    this._unhold = holdClicks(this._input, () => this._group().some(isBusy));
+    syncGroupBusy(this._group());
     this._unforwardClicks = forwardHostClicks(this, () => this._input);
     this._unsubmit = submitOnEnter(this, this._input);
   }
@@ -110,8 +134,11 @@ class GlkRadio extends GlkFormElement {
   teardownEvents() {
     this._input?.removeEventListener('change', this._onChange);
     this._input?.removeEventListener('keydown', this._onKeyDown);
+    this._unhold?.();
     this._unforwardClicks?.();
     this._unsubmit?.();
+    // Taken out of the document, a busy radio rests its group no longer.
+    if (this._restsWith) syncGroupBusy(this._restsWith.filter(el => el !== this && el.isConnected));
   }
 
   /** Shared by user change and arrow-key selection, so both look identical. */
@@ -183,9 +210,16 @@ class GlkRadio extends GlkFormElement {
       case 'label':
         this._labelEl.textContent = this.getAttribute('label') || '';
         break;
-      case 'name':
+      case 'name': {
         this._input.setAttribute('name', this.getAttribute('name') || '');
         syncGroupTabIndex(this._group());
+        const before = this._restsWith?.filter(el => el !== this);
+        if (before) syncGroupBusy(before);
+        syncGroupBusy(this._group());
+        break;
+      }
+      case 'busy':
+        syncGroupBusy(this._group());
         break;
       case 'value':
         this._input.setAttribute('value', this.getAttribute('value') || '');
@@ -200,6 +234,7 @@ class GlkRadio extends GlkFormElement {
   applyDisabled(disabled) {
     this._input.disabled = disabled;
     syncGroupTabIndex(this._group());
+    syncGroupBusy(this._group());
   }
 
   _syncFormValue() {
@@ -226,6 +261,10 @@ class GlkRadio extends GlkFormElement {
     syncGroupTabIndex(this._group());
   }
 
+  /** What the last change started is under way: the group rests, the radio keeps its focus (since 1.49.0). */
+  get busy() { return this.getBoolAttr('busy'); }
+  set busy(v) { this.setBoolAttr('busy', v); }
+
   get name() { return this.getAttribute('name'); }
   set name(v) { this.setAttribute('name', v); }
 
@@ -235,11 +274,11 @@ class GlkRadio extends GlkFormElement {
   get labelHidden() { return this.getBoolAttr('label-hidden'); }
   set labelHidden(v) { this.setBoolAttr('label-hidden', v); }
 
-  /** The control over the whole row, text and control at its ends (since 1.39.0). */
   /** The circle on a picture (since 1.43.0). */
   get onMedia() { return this.getBoolAttr('on-media'); }
   set onMedia(v) { this.setBoolAttr('on-media', v); }
 
+  /** The control over the whole row, text and control at its ends (since 1.39.0). */
   get full() { return this.getBoolAttr('full'); }
   set full(v) { this.setBoolAttr('full', v); }
 

@@ -30,7 +30,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GlassKit Elements — Dokumentation">
   <meta name="twitter:description" content="Vollständige Dokumentation aller 56 GlassKit Elements Web Components mit Live-Beispielen.">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.48/glasskit.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.49/glasskit.min.css">
   <script src="/dist/glasskit-elements.min.js"></script>
   <script src="words.js"></script>
   <style>
@@ -266,7 +266,7 @@
     <aside class="docs-sidebar">
       <div class="docs-sidebar__title">&#129482; <a href="../de/">GlassKit Elements</a></div>
       <div class="docs-sidebar__subtitle">Web Components f&uuml;r GlassKit CSS.</div>
-      <div class="docs-sidebar__version">v1.48.1 &ndash; Jungherz GmbH</div>
+      <div class="docs-sidebar__version">v1.49.0 &ndash; Jungherz GmbH</div>
 
       <div class="docs-sidebar__group">
         <div class="docs-sidebar__group-title">Grundlagen</div>
@@ -369,7 +369,7 @@
         <h1>GlassKit Elements</h1>
         <p>Vollst&auml;ndige Referenz f&uuml;r alle 56 Web Components &ndash; entwickelt von Jungherz GmbH. Vanilla JS, Shadow DOM, native Formular-Teilnahme.</p>
         <div class="docs-hero__badges">
-          <span class="docs-hero__badge">v1.48.1</span>
+          <span class="docs-hero__badge">v1.49.0</span>
           <span class="docs-hero__badge">Shadow DOM</span>
           <span class="docs-hero__badge">56 Komponenten</span>
           <span class="docs-hero__badge">Vanilla JS</span>
@@ -382,7 +382,7 @@
 
         <h3>CDN (schnellste Variante)</h3>
         <div class="docs-code"><span class="cmt">&lt;!-- 1. GlassKit CSS --&gt;</span>
-<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.48/glasskit.min.css"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.49/glasskit.min.css"</span><span class="tag">&gt;</span>
 
 <span class="cmt">&lt;!-- 2. GlassKit Elements --&gt;</span>
 <span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="val">"https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"</span><span class="tag">&gt;&lt;/script&gt;</span></div>
@@ -748,6 +748,7 @@ setWords(<span class="val">'de'</span>, {
   Du hast noch keine Gruppe.
   <span class="tag">&lt;glk-button</span> <span class="attr">slot</span>=<span class="val">"action"</span> <span class="attr">size</span>=<span class="val">"sm auto"</span> <span class="attr">variant</span>=<span class="val">"tertiary"</span><span class="tag">&gt;</span>Gruppe anlegen<span class="tag">&lt;/glk-button</span><span class="tag">&gt;</span>
 <span class="tag">&lt;/glk-status</span><span class="tag">&gt;</span></div>
+          <p id="long-words"><strong>Lange Wörter</strong> (GlassKit 1.49.0): Eine Adresse oder ein Servername, der nicht passt, bricht um, hier wie im Titel eines <a href="#glk-accordion"><code>&lt;glk-accordion-item&gt;</code></a>, in einem <a href="#glk-empty"><code>&lt;glk-empty&gt;</code></a>, in der Beschriftung von Toggle, Checkbox und Radio und seit 1.47.0 in Modal und Sheet. In einer Grid-Spalte, die ihre Breite aus dem Inhalt nimmt, zählt ein solches Wort weiter ganz: Gib dieser Spalte <code>minmax(0, 1fr)</code>. <code>overflow-wrap</code> an <code>&lt;glk-modal&gt;</code> und <code>&lt;glk-sheet&gt;</code> entscheidet für deren Inhalt (seit 1.49.0).</p>
         </div>
         <div class="docs-component" id="glk-empty">
           <h3><code>&lt;glk-empty&gt;</code></h3>
@@ -1218,6 +1219,7 @@ field.querySelector(<span class="val">'glk-menu'</span>).addEventListener(<span 
   <span class="tag">&lt;option</span> <span class="attr">value</span>=<span class="val">"pro"</span><span class="tag">&gt;</span>Pro<span class="tag">&lt;/option&gt;</span>
 <span class="tag">&lt;/glk-select&gt;</span></div>
           <p>Kinder: native <code>&lt;option&gt;</code>-Elemente. Mit <code>required</code> und einer leeren ersten Option (<code>value=""</code>) sendet das Formular erst, wenn gew&auml;hlt wurde (seit 1.20.0). Das Label benennt das Feld. Ein <code>value</code> &mdash; als Attribut oder Property &mdash;, f&uuml;r den es noch keine Option gibt, bleibt erhalten und wird gew&auml;hlt, sobald seine Option kommt, bis der Nutzer etwas anderes w&auml;hlt (seit 1.22.0; vorher ging ein als Property gesetzter Wert verloren, wenn die Optionen noch nicht kopiert waren). Ein Formular-Reset kehrt zum <code>value</code>-Attribut zur&uuml;ck. <code>slot="label-end"</code> und die Parts <code>label</code> und <code>label-end</code> wie bei <a href="#glk-input-label-end"><code>&lt;glk-input&gt;</code></a> (seit 1.33.0). Seit 1.36.0 <code>label-hidden</code>, <code>aria-label</code> und <code>aria-labelledby</code> wie bei <a href="#glk-input-name"><code>&lt;glk-input&gt;</code></a>.</p>
+          <p><code>busy</code> dreht einen Ring an der Stelle des Pfeils, solange die Seite die Wahl speichert, und die Liste öffnet sich nicht (seit 1.49.0), wie bei <a href="#busy-controls"><code>&lt;glk-toggle&gt;</code></a>.</p>
           <p id="glk-select-placeholder"><strong>Ein Platzhalter</strong> (seit 1.37.0): <code>placeholder</code> setzt das native Muster vor die Optionen &mdash; eine Option mit leerem Wert, <code>disabled</code> und <code>hidden</code> &mdash; und zeigt es in GlassKits Platzhalterfarbe, solange kein Wert zu einer Option passt: ein Datensatz ohne Wahl, <code>value=""</code>, ein Wert, der keine Option nennt. Er lässt sich nicht wählen, mit <code>required</code> sendet das Formular nicht, solange er steht, und das Formular bekommt für ihn keinen Wert, wie bei einem nativen Select. Vorher stand die erste Option als gewählt da, und sie zu wählen änderte nichts, sodass die Seite &bdquo;nichts gewählt&ldquo; nicht von &bdquo;die erste&ldquo; unterscheiden konnte. Mit Platzhalter heißt der leere Wert &bdquo;nichts gewählt&ldquo;, außer eine Option der Seite trägt ihn.</p>
           <div class="docs-preview">
             <glk-select label="Art" placeholder="Art wählen…" value=""><option value="facebook">Facebook</option><option value="instagram">Instagram</option></glk-select>
@@ -1248,6 +1250,7 @@ field.querySelector(<span class="val">'glk-menu'</span>).addEventListener(<span 
             <tr><td><code>label</code></td><td>String</td><td>Toggle label</td></tr>
             <tr><td><code>checked</code></td><td>Boolean</td><td>Checked state</td></tr>
             <tr><td><code>disabled</code></td><td>Boolean</td><td>Disabled state</td></tr>
+            <tr><td><code>busy</code></td><td>Boolean</td><td>Was der letzte Druck angestoßen hat, wird gespeichert: Ein Ring dreht sich, ein Druck ändert nichts, und der Fokus bleibt (seit 1.49.0) &mdash; siehe <a href="#busy-controls">unten</a></td></tr>
             <tr><td><code>required</code></td><td>Boolean</td><td>Muss an sein, bevor das Formular sendet (seit 1.20.0)</td></tr>
             <tr><td><code>label-hidden</code></td><td>Boolean</td><td>Das Label bleibt der Name des Schalters, unsichtbar (seit 1.33.1)</td></tr>
             <tr><td><code>label-position</code></td><td>String</td><td><code>end</code> (Standard) oder <code>start</code>: das Label vor dem Schalter (seit 1.33.1)</td></tr>
@@ -1276,6 +1279,25 @@ field.querySelector(<span class="val">'glk-menu'</span>).addEventListener(<span 
             <glk-toggle label="Töne" label-position="start" full></glk-toggle>
           </div>
           <div class="docs-code"><span class="tag">&lt;glk-toggle</span> <span class="attr">label</span>=<span class="val">"Benachrichtigungen"</span> <span class="attr">label-position</span>=<span class="val">"start"</span> <span class="attr">full</span><span class="tag">&gt;&lt;/glk-toggle&gt;</span></div>
+          <p id="busy-controls"><strong>Beschäftigt (seit 1.49.0).</strong> Ein Schalter in den Einstellungen speichert, sobald man ihn umlegt, und bis die Antwort da ist, muss er ruhen. Dafür gibt es <code>busy</code>, wie an <a href="#glk-button-busy">einem Button</a>, und ebenso an <a href="#glk-checkbox"><code>&lt;glk-checkbox&gt;</code></a>, <a href="#glk-radio"><code>&lt;glk-radio&gt;</code></a>, <a href="#glk-select"><code>&lt;glk-select&gt;</code></a>, <a href="#glk-range"><code>&lt;glk-range&gt;</code></a> und <a href="#glk-segmented"><code>&lt;glk-segmented&gt;</code></a>. Ein Druck oder eine Taste ändert nichts, es gibt kein <code>glk-change</code>, und ein kleiner Ring dreht sich in dem Teil, der den Wert zeigt: im Knopf, um den Haken oder den Punkt, an der Stelle des Pfeils, auf der gewählten Option. Das Element behält Farben, Platz und Fokus; einem mit <code>disabled</code> nimmt der Browser den Fokus endgültig, und gedimmt sieht es aus, als ginge es nicht. Das native Element darin sagt <code>aria-busy</code> und <code>aria-disabled</code>. Probier das erste, es speichert anderthalb Sekunden lang:</p>
+          <div class="docs-preview" style="display:flex;flex-direction:column;gap:14px;max-width:420px;">
+            <glk-toggle id="docs-busy" label="Kopie senden"></glk-toggle>
+            <glk-checkbox label="Angemeldet bleiben" checked busy></glk-checkbox>
+            <div role="radiogroup" aria-label="Antwort per" style="display:flex;gap:20px;"><glk-radio name="docs-busy-reply" label="Mail" value="mail" checked busy></glk-radio><glk-radio name="docs-busy-reply" label="Telefon" value="phone"></glk-radio></div>
+            <glk-select label="Sprache" value="a" busy><option value="a">Deutsch</option><option value="b">Dänisch</option></glk-select>
+            <glk-range label="Lautstärke" value="40" busy></glk-range>
+            <glk-segmented full label="Zeitraum" value="w" busy options='[{"value":"d","label":"Tag"},{"value":"w","label":"Woche"},{"value":"m","label":"Monat"}]'></glk-segmented>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;glk-toggle</span> <span class="attr">id</span>=<span class="val">"copy"</span> <span class="attr">label</span>=<span class="val">"Kopie senden"</span><span class="tag">&gt;&lt;/glk-toggle&gt;</span>
+
+copy.addEventListener(<span class="val">'glk-change'</span>, <span class="tag">async</span> () =&gt; {
+  copy.busy = <span class="tag">true</span>;   <span class="cmt">// ein zweiter Druck bewirkt nichts, der Fokus bleibt</span>
+  <span class="tag">try</span> { <span class="tag">await</span> save(copy.checked); }
+  <span class="tag">catch</span> { copy.checked = !copy.checked; }
+  <span class="tag">finally</span> { copy.busy = <span class="tag">false</span>; }
+});</div>
+          <script>document.getElementById('docs-busy').addEventListener('glk-change', e => { const el = e.target; el.busy = true; setTimeout(() => { el.busy = false; }, 1500); });</script>
+          <p>Die Seite darf den Wert in dieser Zeit setzen, zurück auf den alten, wenn das Speichern scheitert. Das Formular bekommt den Wert wie immer, und Enter schickt es ab. Ein beschäftigtes <code>&lt;glk-radio&gt;</code> lässt seine ganze Gruppe ruhen, denn die Gruppe hat einen Wert. Ein <code>&lt;glk-select&gt;</code> öffnet sich nicht; eine Liste, die schon offen ist, kann ein Skript nicht schließen, also wird eine Wahl darin zurückgenommen. <code>disabled</code> gewinnt, wo beides gesetzt ist, auch über ein <code>&lt;fieldset disabled&gt;</code>, und unter <code>prefers-reduced-motion</code> steht der Ring still. <code>&lt;glk-input&gt;</code>, <code>&lt;glk-textarea&gt;</code> und <code>&lt;glk-chip-field&gt;</code> haben dafür <code>readonly</code>.</p>
         </div>
 
         <div class="docs-component" id="glk-checkbox">
@@ -1285,7 +1307,7 @@ field.querySelector(<span class="val">'glk-menu'</span>).addEventListener(<span 
             <glk-checkbox label="Subscribe"></glk-checkbox>
           </div>
           <div class="docs-code"><span class="tag">&lt;glk-checkbox</span> <span class="attr">label</span>=<span class="val">"I agree"</span> <span class="attr">name</span>=<span class="val">"terms"</span> <span class="attr">checked</span><span class="tag">&gt;&lt;/glk-checkbox&gt;</span></div>
-          <p><code>required</code> h&auml;lt das Formular vom Absenden ab, bis das K&auml;stchen angehakt ist (seit 1.20.0).</p>
+          <p><code>required</code> h&auml;lt das Formular vom Absenden ab, bis das K&auml;stchen angehakt ist (seit 1.20.0). <code>busy</code> dreht einen Ring im Kästchen, solange die Seite speichert, auch in einer Tabelle, wo es keine Beschriftung hat (seit 1.49.0), wie bei <a href="#busy-controls"><code>&lt;glk-toggle&gt;</code></a>.</p>
           <p>Seit 1.33.1 wirken <code>label-hidden</code>, <code>label-position</code> und <code>aria-label</code> / <code>aria-labelledby</code> am Element wie bei <a href="#glk-toggle-name"><code>&lt;glk-toggle&gt;</code></a>. <strong>Parts:</strong> <code>box</code>, <code>label</code>.</p>
         
           <p id="glk-checkbox-states"><strong>Gemischt, geerbt, verweigert</strong> (seit 1.43.0), für eine Matrix von Rechten, in der die meisten Zellen die Antwort einer allgemeinen Regel übernehmen. <code>indeterminate</code>, als Property und als Attribut, erreicht die innere Checkbox und wird als gemischt gelesen; ein Klick macht sie eindeutig und nimmt das Attribut weg. <code>inherited</code> zeigt <code>checked</code> als den Wert, der von anderswo gilt, nicht einen hier gesetzten: ein gestrichelter Rand, eine gedämpfte Füllung für &bdquo;ja&ldquo;, GlassKits 1.43.0 <code>.glass-checkbox--inherited</code>, beschrieben als &bdquo;inherited&ldquo; (<code>inherited-label</code>). <code>state="denied"</code>: ein Kreuz auf der Fehlerfarbe, nicht angehakt, beschrieben als &bdquo;denied&ldquo; (<code>denied-label</code>). Ein Klick auf beide sendet wie bisher <code>glk-change</code> <code>{ checked, inherited, state }</code>; die Seite entscheidet, was folgt, und nimmt das Attribut weg, wenn sie den Wert hier setzt.</p>
@@ -1312,7 +1334,7 @@ field.querySelector(<span class="val">'glk-menu'</span>).addEventListener(<span 
           </div>
           <div class="docs-code"><span class="tag">&lt;glk-radio</span> <span class="attr">name</span>=<span class="val">"plan"</span> <span class="attr">label</span>=<span class="val">"Free"</span> <span class="attr">value</span>=<span class="val">"free"</span> <span class="attr">checked</span><span class="tag">&gt;&lt;/glk-radio&gt;</span>
 <span class="tag">&lt;glk-radio</span> <span class="attr">name</span>=<span class="val">"plan"</span> <span class="attr">label</span>=<span class="val">"Pro"</span> <span class="attr">value</span>=<span class="val">"pro"</span><span class="tag">&gt;&lt;/glk-radio&gt;</span></div>
-          <p><code>required</code> an einem Radio der Gruppe macht die Gruppe zur Pflicht; jedes gew&auml;hlte Radio erf&uuml;llt sie, wie bei nativen Radios (seit 1.20.0).</p>
+          <p><code>required</code> an einem Radio der Gruppe macht die Gruppe zur Pflicht; jedes gew&auml;hlte Radio erf&uuml;llt sie, wie bei nativen Radios (seit 1.20.0). <code>busy</code> an dem Radio, das speichert, dreht einen Ring um seinen Punkt und lässt die ganze Gruppe ruhen (seit 1.49.0), wie bei <a href="#busy-controls"><code>&lt;glk-toggle&gt;</code></a>.</p>
           <p>Seit 1.33.1 wirken <code>label-hidden</code>, <code>label-position</code> und <code>aria-label</code> / <code>aria-labelledby</code> am Element wie bei <a href="#glk-toggle-name"><code>&lt;glk-toggle&gt;</code></a>. <strong>Parts:</strong> <code>circle</code>, <code>label</code>.</p>
         
           <p>Auf einem Bild (seit 1.43.0): <code>on-media</code> legt den Kreis auf eine deckende Platte mit weißem Rand, wie bei <a href="#glk-checkbox-media"><code>&lt;glk-checkbox&gt;</code></a>. <strong>Property:</strong> <code>onMedia</code>.</p>
@@ -1346,6 +1368,7 @@ temperature.format = (v) =&gt; <span class="val">`${new Intl.NumberFormat('de').
             <tr><td><code>value</code></td><td>Number</td><td>Current value</td></tr>
             <tr><td><code>step</code></td><td>Number</td><td>Step increment</td></tr>
             <tr><td><code>unit</code></td><td>String</td><td>Was hinter der Zahl steht (seit 1.45.0): ohne das Attribut <code>%</code>, mit <code>unit=""</code> nichts. Eine Einheit, die mit einem Buchstaben beginnt, hat ein Leerzeichen vor sich, ein Zeichen steht an der Zahl</td></tr>
+            <tr><td><code>busy</code></td><td>Boolean</td><td>Der Wert wird gespeichert: Ein Ring dreht sich im Knopf, der Regler bewegt sich nicht, und der Fokus bleibt (seit 1.49.0), wie bei <a href="#busy-controls"><code>&lt;glk-toggle&gt;</code></a></td></tr>
           </table>
           <p><strong>Property</strong> <code>format</code> (seit 1.45.0): eine Funktion, die die Zahl bekommt und den ganzen Text zurückgibt &mdash; Stunden und Minuten, ein Wort an einem Ende, das Dezimalkomma mit <code>Intl.NumberFormat</code>. Wo sie <code>null</code> oder <code>undefined</code> liefert, stehen Zahl und Einheit. Ein Screenreader hört denselben Text (<code>aria-valuetext</code>).</p>
           <p><strong>Events:</strong> <code>glk-input</code> <code>{ value }</code> bei jedem Schritt; seit 1.36.0 <code>glk-change</code> <code>{ value }</code>, sobald ein Wert gesetzt ist &mdash; wenn der Zeiger den Regler loslässt, und bei jeder Taste, wie das <code>change</code> des nativen Schiebereglers: eine Anfrage statt einer pro Schritt eines Zugs. Ein natives <code>change</code> geht mit.</p>
@@ -1376,6 +1399,7 @@ temperature.format = (v) =&gt; <span class="val">`${new Intl.NumberFormat('de').
             <tr><td><code>droplet</code></td><td>Boolean</td><td>Die gewählte Option sitzt auf einem Glastropfen, der zur nächsten gleitet und sich ziehen lässt (seit 1.27.0)</td></tr>
             <tr><td><code>icon-only</code></td><td>Boolean</td><td>Die Optionen zeigen nur ihre Icons, quadratisch; jedes Label wird <code>aria-label</code> und <code>title</code> des Knopfs (seit 1.28.0; Property <code>iconOnly</code>)</td></tr>
             <tr><td><code>size</code></td><td>String</td><td><code>sm</code>: eine Reihe von etwa 32&nbsp;px neben kleinen Buttons, Optionen nur mit Icon 26&nbsp;px im Quadrat &mdash; GlassKits <code>.glass-segmented--sm</code>; die kompakte Dichte gibt jeder Reihe diese Größe (seit 1.42.0)</td></tr>
+            <tr><td><code>busy</code></td><td>Boolean</td><td>Die Wahl wird gespeichert: Ein Ring dreht sich auf der gewählten Option, keine lässt sich wählen, und der Fokus bleibt (seit 1.49.0), wie bei <a href="#busy-controls"><code>&lt;glk-toggle&gt;</code></a>. Mit <code>overflow="menu"</code> ruht auch die letzte Option</td></tr>
           </table>
           <p><strong>Events:</strong> <code>glk-change</code> <code>{ value }</code> — nur bei einer Änderung durch den Nutzer. <strong>Slots:</strong> <code>icon-&lt;value&gt;</code> (seit 1.28.0). <strong>Parts:</strong> <code>group</code>, <code>item</code> (jede Option) und <code>badge</code> (ihr Zähler), die beiden letzten seit 1.31.0.</p>
           <p><strong>Droplet (seit 1.27.0).</strong> <code>droplet</code> gibt der gewählten Option den Tropfen der Tab-Leiste: Er läuft zur neuen Option, dehnt sich unterwegs und kommt zur Ruhe, die Schrift, über die er läuft, leuchtet auf, und ein Finger kann ihn ziehen. Endet ein Ziehen auf einer Option, wird sie gewählt wie per Tipp &mdash; <code>value</code>, <code>glk-change</code> und der Formularwert folgen; deaktivierte Optionen werden übersprungen. Mit <code>overflow="scroll"</code> scrollt ein Wischen weiterhin die Reihe: Gezogen wird nur der Tropfen selbst, und an den Rändern scrollt die Reihe mit. Empfohlen, wo immer eine Segmentwahl im Einsatz ist:</p>
@@ -2105,7 +2129,7 @@ document.getElementById(<span class="val">'my-modal'</span>).close();</div>
           <div class="docs-code">modal.addEventListener(<span class="val">'glk-closed'</span>, () =&gt; { state.dialog = null; render(); });
 
 <span class="tag">await</span> modal.close();   <span class="cmt">// erfüllt, wenn die Blende vorbei ist</span></div>
-          <p>Welches Element beim &Ouml;ffnen den Fokus bekommt, entscheiden die Browser verschieden &mdash; Chrome nimmt das erste Feld des Inhalts, Safari die erste Aktion. Ein <code>autofocus</code> im Inhalt oder an einer Aktion legt es fest. Escape und ein Klick auf die abgedunkelte Fl&auml;che schlie&szlig;en das Modal mit Blende und senden <code>glk-close</code>; <code>.close()</code> sendet nichts. Solange es offen ist, ist alles au&szlig;erhalb inert &mdash; ein <code>&lt;glk-toast&gt;</code>, der dann erscheint, ist weder anklickbar noch wird er vorgelesen. R&uuml;ckmeldungen geh&ouml;ren deshalb ins Modal, oder es schlie&szlig;t zuerst.</p>
+          <p>Welches Element beim &Ouml;ffnen den Fokus bekommt, entscheiden die Browser verschieden &mdash; Chrome nimmt das erste Feld des Inhalts, Safari die erste Aktion. Ein <code>autofocus</code> im Inhalt oder an einer Aktion legt es fest. Das gilt auch für Aktionen, die im selben Schritt wie <code>open</code> wechseln, davor oder danach (seit 1.49.0): Ein Dialog kann alle Fragen einer Seite stellen. Ohne Markierung liegt der Fokus dann auf einer der neuen Aktionen; vorher stand er auf der falschen oder nirgends. Eine gesperrte Aktion mit <code>autofocus</code> wird übergangen. Escape und ein Klick auf die abgedunkelte Fl&auml;che schlie&szlig;en das Modal mit Blende und senden <code>glk-close</code>; <code>.close()</code> sendet nichts. Solange es offen ist, ist alles au&szlig;erhalb inert &mdash; ein <code>&lt;glk-toast&gt;</code>, der dann erscheint, ist weder anklickbar noch wird er vorgelesen. R&uuml;ckmeldungen geh&ouml;ren deshalb ins Modal, oder es schlie&szlig;t zuerst.</p>
           <p>Die Aktionen sind Kopien der Buttons in <code>slot="actions"</code>, und ein Klick darauf geht an das Original. Seit 1.28.0 folgen die Kopien jeder &Auml;nderung der Originale, auch an den Attributen: Ein Best&auml;tigen-Button, der <code>disabled</code> beginnt, wird frei, sobald die Seite ihn freigibt &mdash; auch &uuml;ber ein Framework, das nur <code>disabled</code> bindet. Eine Kopie beh&auml;lt dabei ihren Fokus, seit 1.47.0 auch wenn eine Aktion dazukommt oder wegf&auml;llt, und ein Inline-<code>onclick</code> l&auml;uft pro Klick einmal, am Original &mdash; vorher lief es zweimal. Eine Beschriftung von drei Zeilen und mehr macht die Zeile h&ouml;her, und Aktionen, deren l&auml;ngste W&ouml;rter nicht nebeneinander passen, stehen untereinander (GlassKit 1.47.0). Eine Aktion, die gerade arbeitet, tr&auml;gt <code>aria-busy="true"</code> (seit 1.47.0): Ihre Kopie zeigt den Ring eines <a href="#glk-button-busy">besch&auml;ftigten Buttons</a>, beh&auml;lt den Fokus und gibt keinen Klick weiter.</p>
         
           <p id="glk-modal-media"><strong>Das ganze Fenster</strong> (seit 1.43.0): <code>variant="media"</code> zeigt ein Bild oder ein Dokument groß, GlassKits 1.43.0 <code>.glass-modal--media</code>: das Fenster ohne seine sicheren Bereiche, ein dunkler Scrim in beiden Themes, keine Karte. Eine Kopfleiste hält den Titel, <code>slot="meta"</code> &mdash; eine gedämpfte Zeile: wer es aufgenommen hat, wann &mdash;, <code>slot="head-actions"</code> &mdash; ein Download &mdash; und einen Schließen-Button, der immer da ist (<code>close-label</code>, &bdquo;Close&ldquo;) und schließt, wie der Nutzer es tut (<code>glk-close</code>). Der Inhalt zentriert, was er hält, und ein Bild passt ganz hinein. Escape schließt wie bisher; die Pfeiltasten bleiben der Seite, für eine Galerie. Darin nehmen Text und Flächen des Themes ihre dunklen Werte, sodass die Bedienelemente der Seite auch im hellen Theme auf dem Scrim lesbar sind. <code>slot="meta"</code> funktioniert auch auf der Karte. <strong>Parts</strong> seit 1.43.0: <code>heading</code>, <code>meta</code>, <code>head-actions</code>, <code>close</code>. <strong>Property:</strong> <code>variant</code>.</p>

@@ -30,7 +30,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GlassKit Elements — Documentation">
   <meta name="twitter:description" content="Complete documentation for all 56 GlassKit Elements web components with live examples.">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.48/glasskit.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.49/glasskit.min.css">
   <script src="/dist/glasskit-elements.min.js"></script>
   <style>
     html { scroll-behavior: smooth; }
@@ -263,7 +263,7 @@
     <aside class="docs-sidebar">
       <div class="docs-sidebar__title">&#129482; <a href="/">GlassKit Elements</a></div>
       <div class="docs-sidebar__subtitle">Web Components for GlassKit CSS.</div>
-      <div class="docs-sidebar__version">v1.48.1 &ndash; Jungherz GmbH</div>
+      <div class="docs-sidebar__version">v1.49.0 &ndash; Jungherz GmbH</div>
 
       <div class="docs-sidebar__group">
         <div class="docs-sidebar__group-title">Basics</div>
@@ -366,7 +366,7 @@
         <h1>GlassKit Elements</h1>
         <p>Complete reference for all 56 web components &ndash; built by Jungherz GmbH. Vanilla JS, Shadow DOM, native form participation.</p>
         <div class="docs-hero__badges">
-          <span class="docs-hero__badge">v1.48.1</span>
+          <span class="docs-hero__badge">v1.49.0</span>
           <span class="docs-hero__badge">Shadow DOM</span>
           <span class="docs-hero__badge">56 Components</span>
           <span class="docs-hero__badge">Vanilla JS</span>
@@ -379,7 +379,7 @@
 
         <h3>CDN (quickest)</h3>
         <div class="docs-code"><span class="cmt">&lt;!-- 1. GlassKit CSS --&gt;</span>
-<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.48/glasskit.min.css"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.49/glasskit.min.css"</span><span class="tag">&gt;</span>
 
 <span class="cmt">&lt;!-- 2. GlassKit Elements --&gt;</span>
 <span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="val">"https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"</span><span class="tag">&gt;&lt;/script&gt;</span></div>
@@ -750,6 +750,7 @@ setWords(<span class="val">'de'</span>, {
   You have no group yet.
   <span class="tag">&lt;glk-button</span> <span class="attr">slot</span>=<span class="val">"action"</span> <span class="attr">size</span>=<span class="val">"sm auto"</span> <span class="attr">variant</span>=<span class="val">"tertiary"</span><span class="tag">&gt;</span>Create group<span class="tag">&lt;/glk-button</span><span class="tag">&gt;</span>
 <span class="tag">&lt;/glk-status</span><span class="tag">&gt;</span></div>
+          <p id="long-words"><strong>Long words</strong> (GlassKit 1.49.0): an address or the name of a host breaks where it does not fit, here as in the title of a <a href="#glk-accordion"><code>&lt;glk-accordion-item&gt;</code></a>, in a <a href="#glk-empty"><code>&lt;glk-empty&gt;</code></a>, in the label of a toggle, a checkbox and a radio, and since 1.47.0 in a modal and a sheet. In a grid column that takes its width from its content it still counts in full: give that column <code>minmax(0, 1fr)</code>. <code>overflow-wrap</code> on <code>&lt;glk-modal&gt;</code> and <code>&lt;glk-sheet&gt;</code> decides for their content (since 1.49.0).</p>
         </div>
         <div class="docs-component" id="glk-empty">
           <h3><code>&lt;glk-empty&gt;</code></h3>
@@ -1220,6 +1221,7 @@ field.querySelector(<span class="val">'glk-menu'</span>).addEventListener(<span 
   <span class="tag">&lt;option</span> <span class="attr">value</span>=<span class="val">"pro"</span><span class="tag">&gt;</span>Pro<span class="tag">&lt;/option&gt;</span>
 <span class="tag">&lt;/glk-select&gt;</span></div>
           <p>Children: native <code>&lt;option&gt;</code> elements. With <code>required</code> and an empty first option (<code>value=""</code>) the form does not submit until a choice is made (since 1.20.0). The label names the field. A <code>value</code> &mdash; attribute or property &mdash; that names no option yet is kept and selected once its option arrives, until the user picks another (since 1.22.0; before, a value set as a property before the options were copied was lost). A form reset returns to the <code>value</code> attribute. <code>slot="label-end"</code> and the parts <code>label</code> and <code>label-end</code> as on <a href="#glk-input-label-end"><code>&lt;glk-input&gt;</code></a> (since 1.33.0). Since 1.36.0 <code>label-hidden</code>, <code>aria-label</code> and <code>aria-labelledby</code> as on <a href="#glk-input-name"><code>&lt;glk-input&gt;</code></a>.</p>
+          <p><code>busy</code> turns a ring in place of the chevron while the page saves the choice, and the list does not open (since 1.49.0), as on <a href="#busy-controls"><code>&lt;glk-toggle&gt;</code></a>.</p>
           <p id="glk-select-placeholder"><strong>A placeholder</strong> (since 1.37.0): <code>placeholder</code> puts the native pattern in front of the options &mdash; an option with an empty value, <code>disabled</code> and <code>hidden</code> &mdash; and shows it in GlassKit&rsquo;s placeholder colour while no value matches an option: a record without a choice yet, <code>value=""</code>, a value that names no option. It cannot be picked, <code>required</code> keeps the form from submitting while it shows, and the form gets no value for it, as from a native select. Before, the first option showed as chosen, and picking it changed nothing, so the page could not tell &ldquo;nothing chosen&rdquo; from &ldquo;the first one&rdquo;. With a placeholder the empty value means &ldquo;nothing chosen&rdquo;, unless an option of the page carries it.</p>
           <div class="docs-preview">
             <glk-select label="Kind" placeholder="Choose a kind…" value=""><option value="facebook">Facebook</option><option value="instagram">Instagram</option></glk-select>
@@ -1250,6 +1252,7 @@ field.querySelector(<span class="val">'glk-menu'</span>).addEventListener(<span 
             <tr><td><code>label</code></td><td>String</td><td>Toggle label</td></tr>
             <tr><td><code>checked</code></td><td>Boolean</td><td>Checked state</td></tr>
             <tr><td><code>disabled</code></td><td>Boolean</td><td>Disabled state</td></tr>
+            <tr><td><code>busy</code></td><td>Boolean</td><td>What the last press started is being saved: a ring turns, a press changes nothing, and the focus stays (since 1.49.0) &mdash; see <a href="#busy-controls">below</a></td></tr>
             <tr><td><code>required</code></td><td>Boolean</td><td>Must be on before the form submits (since 1.20.0)</td></tr>
             <tr><td><code>label-hidden</code></td><td>Boolean</td><td>The label stays the switch&rsquo;s name, out of sight (since 1.33.1)</td></tr>
             <tr><td><code>label-position</code></td><td>String</td><td><code>end</code> (default) or <code>start</code>: the label before the switch (since 1.33.1)</td></tr>
@@ -1278,6 +1281,25 @@ field.querySelector(<span class="val">'glk-menu'</span>).addEventListener(<span 
             <glk-toggle label="Sounds" label-position="start" full></glk-toggle>
           </div>
           <div class="docs-code"><span class="tag">&lt;glk-toggle</span> <span class="attr">label</span>=<span class="val">"Notifications"</span> <span class="attr">label-position</span>=<span class="val">"start"</span> <span class="attr">full</span><span class="tag">&gt;&lt;/glk-toggle&gt;</span></div>
+          <p id="busy-controls"><strong>Busy (since 1.49.0).</strong> A switch in the settings saves as soon as it is moved, and until the answer is there it has to rest. <code>busy</code> does that, as on <a href="#glk-button-busy">a button</a>, and it does the same on <a href="#glk-checkbox"><code>&lt;glk-checkbox&gt;</code></a>, <a href="#glk-radio"><code>&lt;glk-radio&gt;</code></a>, <a href="#glk-select"><code>&lt;glk-select&gt;</code></a>, <a href="#glk-range"><code>&lt;glk-range&gt;</code></a> and <a href="#glk-segmented"><code>&lt;glk-segmented&gt;</code></a>. A press or a key changes nothing, there is no <code>glk-change</code>, and a small ring turns in the part that shows the value: in the thumb, around the tick or the dot, in place of the chevron, on the chosen option. The control keeps its colours, its place and the focus; from a <code>disabled</code> one the browser takes it, for good, and dimmed it looks as if it could not be done. The native control inside says <code>aria-busy</code> and <code>aria-disabled</code>. Try the first one, it saves for a second and a half:</p>
+          <div class="docs-preview" style="display:flex;flex-direction:column;gap:14px;max-width:420px;">
+            <glk-toggle id="docs-busy" label="Send a copy"></glk-toggle>
+            <glk-checkbox label="Remember me" checked busy></glk-checkbox>
+            <div role="radiogroup" aria-label="Reply by" style="display:flex;gap:20px;"><glk-radio name="docs-busy-reply" label="Mail" value="mail" checked busy></glk-radio><glk-radio name="docs-busy-reply" label="Phone" value="phone"></glk-radio></div>
+            <glk-select label="Language" value="a" busy><option value="a">English</option><option value="b">Danish</option></glk-select>
+            <glk-range label="Volume" value="40" busy></glk-range>
+            <glk-segmented full label="Span" value="w" busy options='[{"value":"d","label":"Day"},{"value":"w","label":"Week"},{"value":"m","label":"Month"}]'></glk-segmented>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;glk-toggle</span> <span class="attr">id</span>=<span class="val">"copy"</span> <span class="attr">label</span>=<span class="val">"Send a copy"</span><span class="tag">&gt;&lt;/glk-toggle&gt;</span>
+
+copy.addEventListener(<span class="val">'glk-change'</span>, <span class="tag">async</span> () =&gt; {
+  copy.busy = <span class="tag">true</span>;   <span class="cmt">// a second press does nothing, the focus stays</span>
+  <span class="tag">try</span> { <span class="tag">await</span> save(copy.checked); }
+  <span class="tag">catch</span> { copy.checked = !copy.checked; }
+  <span class="tag">finally</span> { copy.busy = <span class="tag">false</span>; }
+});</div>
+          <script>document.getElementById('docs-busy').addEventListener('glk-change', e => { const el = e.target; el.busy = true; setTimeout(() => { el.busy = false; }, 1500); });</script>
+          <p>The page may set the value in the meantime, back to what it was where saving failed. The form gets the value as before, and Enter still sends it. One busy <code>&lt;glk-radio&gt;</code> rests its whole group, for the group has one value. A <code>&lt;glk-select&gt;</code> does not open; a list that is open already cannot be closed by a script, so a choice in it is taken back. <code>disabled</code> wins where both are set, also through a <code>&lt;fieldset disabled&gt;</code>, and under <code>prefers-reduced-motion</code> the ring stands still. <code>&lt;glk-input&gt;</code>, <code>&lt;glk-textarea&gt;</code> and <code>&lt;glk-chip-field&gt;</code> have <code>readonly</code> for that.</p>
         </div>
 
         <div class="docs-component" id="glk-checkbox">
@@ -1287,7 +1309,7 @@ field.querySelector(<span class="val">'glk-menu'</span>).addEventListener(<span 
             <glk-checkbox label="Subscribe"></glk-checkbox>
           </div>
           <div class="docs-code"><span class="tag">&lt;glk-checkbox</span> <span class="attr">label</span>=<span class="val">"I agree"</span> <span class="attr">name</span>=<span class="val">"terms"</span> <span class="attr">checked</span><span class="tag">&gt;&lt;/glk-checkbox&gt;</span></div>
-          <p><code>required</code> keeps the form from submitting until the box is ticked (since 1.20.0).</p>
+          <p><code>required</code> keeps the form from submitting until the box is ticked (since 1.20.0). <code>busy</code> turns a ring in the box while the page saves, also in a table where it has no label (since 1.49.0), as on <a href="#busy-controls"><code>&lt;glk-toggle&gt;</code></a>.</p>
           <p>Since 1.33.1 <code>label-hidden</code>, <code>label-position</code> and <code>aria-label</code> / <code>aria-labelledby</code> on the element work as on <a href="#glk-toggle-name"><code>&lt;glk-toggle&gt;</code></a>. <strong>Parts:</strong> <code>box</code>, <code>label</code>.</p>
         
           <p id="glk-checkbox-states"><strong>Mixed, inherited, denied</strong> (since 1.43.0), for a matrix of rights where most cells take a general rule&rsquo;s answer. <code>indeterminate</code>, as a property and an attribute, reaches the inner checkbox and is read as mixed; a click makes it whole and takes the attribute away. <code>inherited</code> shows <code>checked</code> as the value that applies from elsewhere, not one set here: a dashed edge, a muted fill for &ldquo;yes&rdquo;, GlassKit 1.43.0&rsquo;s <code>.glass-checkbox--inherited</code>, described as &ldquo;inherited&rdquo; (<code>inherited-label</code>). <code>state="denied"</code>: a cross on the error colour, unticked, described as &ldquo;denied&rdquo; (<code>denied-label</code>). A click on either emits <code>glk-change</code> <code>{ checked, inherited, state }</code> as ever; the page decides what follows and removes the attribute when it sets the value here.</p>
@@ -1314,7 +1336,7 @@ field.querySelector(<span class="val">'glk-menu'</span>).addEventListener(<span 
           </div>
           <div class="docs-code"><span class="tag">&lt;glk-radio</span> <span class="attr">name</span>=<span class="val">"plan"</span> <span class="attr">label</span>=<span class="val">"Free"</span> <span class="attr">value</span>=<span class="val">"free"</span> <span class="attr">checked</span><span class="tag">&gt;&lt;/glk-radio&gt;</span>
 <span class="tag">&lt;glk-radio</span> <span class="attr">name</span>=<span class="val">"plan"</span> <span class="attr">label</span>=<span class="val">"Pro"</span> <span class="attr">value</span>=<span class="val">"pro"</span><span class="tag">&gt;&lt;/glk-radio&gt;</span></div>
-          <p><code>required</code> on any radio of a group makes the group required; any checked radio satisfies it, as with native radios (since 1.20.0).</p>
+          <p><code>required</code> on any radio of a group makes the group required; any checked radio satisfies it, as with native radios (since 1.20.0). <code>busy</code> on the radio that saves turns a ring around its dot and rests the whole group (since 1.49.0), as on <a href="#busy-controls"><code>&lt;glk-toggle&gt;</code></a>.</p>
           <p>Since 1.33.1 <code>label-hidden</code>, <code>label-position</code> and <code>aria-label</code> / <code>aria-labelledby</code> on the element work as on <a href="#glk-toggle-name"><code>&lt;glk-toggle&gt;</code></a>. <strong>Parts:</strong> <code>circle</code>, <code>label</code>.</p>
         
           <p>On a picture (since 1.43.0): <code>on-media</code> lays the circle on an opaque plate with a white edge, as on <a href="#glk-checkbox-media"><code>&lt;glk-checkbox&gt;</code></a>. <strong>Property:</strong> <code>onMedia</code>.</p>
@@ -1344,6 +1366,7 @@ range.format = (v) =&gt; (v === <span class="val">0</span> ? <span class="val">'
             <tr><td><code>value</code></td><td>Number</td><td>Current value</td></tr>
             <tr><td><code>step</code></td><td>Number</td><td>Step increment</td></tr>
             <tr><td><code>unit</code></td><td>String</td><td>What stands after the number (since 1.45.0): <code>%</code> without the attribute, nothing with <code>unit=""</code>. A unit that begins with a letter keeps a space before it, a sign stands at the number</td></tr>
+            <tr><td><code>busy</code></td><td>Boolean</td><td>The value is being saved: a ring turns in the thumb, the slider does not move, and the focus stays (since 1.49.0), as on <a href="#busy-controls"><code>&lt;glk-toggle&gt;</code></a></td></tr>
           </table>
           <p><strong>Property</strong> <code>format</code> (since 1.45.0): a function that gets the number and returns the whole text &mdash; hours and minutes, a word at an end, a decimal comma with <code>Intl.NumberFormat</code>. Where it returns <code>null</code> or <code>undefined</code>, number and unit stand. A screen reader hears the same text (<code>aria-valuetext</code>).</p>
           <p><strong>Events:</strong> <code>glk-input</code> <code>{ value }</code> on every step; since 1.36.0 <code>glk-change</code> <code>{ value }</code> once a value is set &mdash; when the pointer lets go of the thumb, and on every key, as the native slider&rsquo;s <code>change</code>: one request instead of one per step of a drag. A native <code>change</code> goes out with it.</p>
@@ -1374,6 +1397,7 @@ range.format = (v) =&gt; (v === <span class="val">0</span> ? <span class="val">'
             <tr><td><code>droplet</code></td><td>Boolean</td><td>The chosen option sits on a drop of glass that glides to the next one and can be dragged (since 1.27.0)</td></tr>
             <tr><td><code>icon-only</code></td><td>Boolean</td><td>The options show their icons alone, square; each label becomes the button&rsquo;s <code>aria-label</code> and <code>title</code> (since 1.28.0; property <code>iconOnly</code>)</td></tr>
             <tr><td><code>size</code></td><td>String</td><td><code>sm</code>: a row of about 32&nbsp;px beside small buttons, icon-only options 26&nbsp;px square &mdash; GlassKit&rsquo;s <code>.glass-segmented--sm</code>; the compact density gives every row that size (since 1.42.0)</td></tr>
+            <tr><td><code>busy</code></td><td>Boolean</td><td>The choice is being saved: a ring turns on the chosen option, none can be chosen, and the focus stays (since 1.49.0), as on <a href="#busy-controls"><code>&lt;glk-toggle&gt;</code></a>. With <code>overflow="menu"</code> the last option rests as well</td></tr>
           </table>
           <p><strong>Events:</strong> <code>glk-change</code> <code>{ value }</code> — only on a change made by the user. <strong>Slots:</strong> <code>icon-&lt;value&gt;</code> (since 1.28.0). <strong>Parts:</strong> <code>group</code>, <code>item</code> (each option) and <code>badge</code> (its count), the last two since 1.31.0.</p>
           <p><strong>Droplet (since 1.27.0).</strong> <code>droplet</code> gives the chosen option the drop of the tab bar: it runs to a new option, stretches on the way and settles, the text it passes lights up, and a finger can drag it. A drag that ends on an option selects it like a tap &mdash; <code>value</code>, <code>glk-change</code> and the form value follow; disabled options are skipped. With <code>overflow="scroll"</code> a swipe still scrolls the row: only the drop itself is dragged, and the row scrolls along at its edges. Recommended wherever a segmented control is used:</p>
@@ -2096,7 +2120,7 @@ document.getElementById(<span class="val">'my-modal'</span>).close();</div>
           <div class="docs-code">modal.addEventListener(<span class="val">'glk-closed'</span>, () =&gt; { state.dialog = null; render(); });
 
 <span class="tag">await</span> modal.close();   <span class="cmt">// settles when the fade has ended</span></div>
-          <p>Which element gets the focus on opening, browsers decide differently &mdash; Chrome takes the first field of the content, Safari the first action. Mark one with <code>autofocus</code>, in the content or among the actions, to settle it. Escape and a click on the dimmed area close the modal with its fade and emit <code>glk-close</code>; <code>.close()</code> does not emit. While it is open, everything outside is inert &mdash; a <code>&lt;glk-toast&gt;</code> shown then is neither clickable nor announced, so give feedback inside the modal or close it first.</p>
+          <p>Which element gets the focus on opening, browsers decide differently &mdash; Chrome takes the first field of the content, Safari the first action. Mark one with <code>autofocus</code>, in the content or among the actions, to settle it. That holds for actions that change in the same step as <code>open</code> too, before it or after it (since 1.49.0): one dialog can ask all the questions of a page. Without a mark the focus is on one of the new actions then; before, it stood on the wrong one, or nowhere. A disabled action marked <code>autofocus</code> is passed over. Escape and a click on the dimmed area close the modal with its fade and emit <code>glk-close</code>; <code>.close()</code> does not emit. While it is open, everything outside is inert &mdash; a <code>&lt;glk-toast&gt;</code> shown then is neither clickable nor announced, so give feedback inside the modal or close it first.</p>
           <p>The actions are copies of the buttons in <code>slot="actions"</code>, and a click on one is handed to its original. Since 1.28.0 the copies follow every change of the originals, attributes included: a confirm button that starts <code>disabled</code> unlocks once the page enables it, also through a framework that binds only <code>disabled</code>. A copy keeps its focus while it changes, since 1.47.0 also while an action comes or goes, and an inline <code>onclick</code> runs once per click, on the original &mdash; before, it ran twice. A label of three lines and more makes the row higher, and actions whose longest words do not fit side by side stand below each other (GlassKit 1.47.0). An action that is under way takes <code>aria-busy="true"</code> (since 1.47.0): its copy turns the ring of a <a href="#glk-button-busy">busy button</a>, keeps the focus and hands no click on.</p>
         
           <p id="glk-modal-media"><strong>The whole window</strong> (since 1.43.0): <code>variant="media"</code> shows a picture or a document large, GlassKit 1.43.0&rsquo;s <code>.glass-modal--media</code>: the window less its safe areas, a dark scrim in both themes, no card. A head bar holds the title, <code>slot="meta"</code> &mdash; one muted line: who took it, when &mdash;, <code>slot="head-actions"</code> &mdash; a download &mdash; and a close button that is always there (<code>close-label</code>, &ldquo;Close&rdquo;), which closes it as the user does (<code>glk-close</code>). The body centres what it holds, and a picture fits whole. Escape closes as before; the arrow keys stay the page&rsquo;s, for a gallery. Inside it the theme&rsquo;s text and surfaces take their dark values, so the page&rsquo;s controls read on the scrim in the light theme too. <code>slot="meta"</code> works on the card as well. <strong>Parts</strong> since 1.43.0: <code>heading</code>, <code>meta</code>, <code>head-actions</code>, <code>close</code>. <strong>Property:</strong> <code>variant</code>.</p>

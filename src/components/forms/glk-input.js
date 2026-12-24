@@ -119,11 +119,11 @@ class GlkInput extends GlkFormElement {
 
     // Hint — read out with the field as its description
     this._hintEl = this.createElement('span', this._computeHintClasses(), { id: 'hint' });
-    this._hintEl.textContent = this.getAttribute('hint') || '';
+    this._applyHint();
 
     group.appendChild(this._labelEl);
     group.appendChild(this._box);
-    if (this.getAttribute('hint')) group.appendChild(this._hintEl);
+    group.appendChild(this._hintEl);
     // A link at the end of the label row, slot="label-end" (since 1.33.0).
     group.appendChild(this._labelEndPlace(group));
 
@@ -277,10 +277,7 @@ class GlkInput extends GlkFormElement {
         this._applyDescription();
         break;
       case 'hint':
-        this._hintEl.textContent = this.getAttribute('hint') || '';
-        if (this.getAttribute('hint') && !this._hintEl.parentNode) {
-          this._group.appendChild(this._hintEl);
-        }
+        this._applyHint();
         this._applyDescription();
         break;
       case 'readonly':
@@ -318,6 +315,17 @@ class GlkInput extends GlkFormElement {
   _wordsChanged() { this._applySecret(); }
 
   applyDisabled(disabled) { this._input.disabled = disabled; }
+
+  /**
+   * The line below the field, hidden while it is empty (since 1.49.0). Taken
+   * away again, a hint left its line there, empty, and with it the group's
+   * gap of 8px (#128).
+   */
+  _applyHint() {
+    const hint = this.getAttribute('hint') || '';
+    this._hintEl.textContent = hint;
+    this._hintEl.hidden = !hint;
+  }
 
   /** An affix shows, and makes room in the field, only while something is slotted. */
   _applyAffixes() {

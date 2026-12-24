@@ -344,6 +344,41 @@ export function forwardHostClicks(host, getField) {
   return () => host.removeEventListener('click', onClick);
 }
 
+// ── Busy Controls ──
+// busy (since 1.49.0, #127) on glk-toggle, glk-checkbox, glk-radio,
+// glk-segmented, glk-select and glk-range, as on glk-button since 1.47.0: a
+// control that saves by itself rests until the answer is there. From a
+// disabled one the browser takes the focus and gives it to the page, for
+// good, and dimmed it says "you cannot do this". A busy one keeps its focus
+// and its colours, a ring turns in the part that shows its value — GlassKit's
+// look for [aria-busy="true"] —, and what the user does to it changes nothing
+// and sends no event. The page still sets its value: back to what it was,
+// where saving failed. disabled wins where both are set.
+
+/** Says on a native control that it works, and that a press does nothing. */
+export function markBusy(control, busy, resting = busy) {
+  for (const [name, on] of [['aria-busy', busy], ['aria-disabled', resting]]) {
+    if (on) control.setAttribute(name, 'true');
+    else control.removeAttribute(name);
+  }
+}
+
+/**
+ * For the check controls: while held() says so, a press changes nothing.
+ * The input's click is what every way to it ends in, a pointer, the label,
+ * Space and click(); prevented, the browser takes the change back before any
+ * event tells of it. Returns the teardown.
+ */
+export function holdClicks(input, held) {
+  const onClick = (e) => {
+    if (!held()) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  input.addEventListener('click', onClick);
+  return () => input.removeEventListener('click', onClick);
+}
+
 // ── Enter in a Field ──
 // Enter in a native field sends its form. The fields of glk-input,
 // glk-search, glk-checkbox, glk-radio and glk-toggle lie in a shadow root
@@ -799,6 +834,9 @@ export class GlkFormElement extends GlkElement {
   // around the element disables it without changing this.
   get disabled() { return this.getBoolAttr('disabled'); }
   set disabled(v) { this.setBoolAttr('disabled', v); }
+
+  /** Whether the element, one of those that know busy, holds back what the user does. */
+  get _held() { return this.getBoolAttr('busy') && !this._actuallyDisabled; }
 
   _syncDisabled() {
     super._syncDisabled();

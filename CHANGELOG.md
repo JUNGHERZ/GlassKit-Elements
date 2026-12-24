@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.48.1] – 2026-12-24
+
+Versions stay aligned with GlassKit at 1.48.1, which this release is built against (peer dependency `>=1.48.1`).
+
+### Fixed
+
+- **What rests on the page stands out from it again in the dark theme (GlassKit 1.48.1).** With 1.48.0 a `<glk-card>`, a `<glk-list>`, a `<glk-accordion-item>`, a `<glk-status>`, the rows of a `<glk-table>` as cards and the fields were as bright as the page beside them, and little more than an outline was left of them. They are lighter than the page now wherever their text leaves room for that, and where the page is brightest the light along their edge shows them, with a shade around it. How far they stand out, on average over `.glass-bg`, in CIEDE2000: a card 8.6, where it was 2.8 (8.4 in 1.47), one with `glow` 11.1 (2.3, 13.9), a list 6.0 (1.0, 5.3), an item of an accordion and a field 7.1 (1.4, 6.4), a status 5.8 (0.9, 5.2). ([GlassKit #57](https://github.com/JUNGHERZ/GlassKit/issues/57))
+- **Text reads as in 1.48.0, 4.5:1 or more over the whole of `.glass-bg`, and the page's colours come through stronger than in 1.47:** 100 % of them under a `<glk-card>` and 97 % under one with `glow`, where 1.47 let 90 and 73 % through and 1.48.0 let 92 and 82.
+- **Glass on glass is a tray in the dark theme:** a `<glk-list>` in a `<glk-card>`, a card in a card, a modal or a sheet lies a little darker in the glass around it, where it was as bright as that glass and could not be told from it.
+- **A `<glk-card glow>` glows again in the dark theme,** by a light along its upper edge, which has faded where the text begins.
+- **Under forced colors no glass is grey.** 1.48.0 turned the system's white grey under a card, a list or a field of the dark theme.
+
+### Added
+
+- **Tokens of GlassKit 1.48.1 that reach the elements by inheritance:** `--gl-pane-edge`, the light along the edge of the glass at rest and the shade around it, `--gl-card-glow-edge`, the light along the upper edge of a `glow` card, and `--gl-nested-shadow`, the shadow of glass on glass, which has none.
+- **`npm run check:glass` has a third limit, how far a pane at rest stands out** from the page or from the glass it lies on, the same script as in GlassKit. With 1.48.0 it fails.
+
+### Compatibility
+
+- **All of it is the dark theme.** The light theme looks as it did, no box moves, and no element has a new attribute or behaves differently. The controls on glass lie in a slightly darker well, 13 % black instead of 10, on the solid and the tinted surfaces of the dark theme too.
+- **A pane of a page's own,** built from `--gl-surface-1` or `-2` and `var(--gl-pane-dim)`, comes along by itself. For the light at the edge its `box-shadow` takes one more layer: `var(--gl-pane-edge, 0 0 transparent)`.
+- **On a page darker than `.glass-bg` the panes are lighter than before,** on black 47 of 255 instead of 26. `[data-theme="dark"] { --gl-pane-dim: brightness(0.74) saturate(1.38); }` takes that back.
+- **Over strong colours of a page's own,** brighter than `.glass-bg` is anywhere, text on a card reads a little less than in 1.48.0 on red, blue and violet (white 4.2:1 on `#e8362d`, where it was 4.8), and a little more on yellow and white; on each of them more than in 1.47. Such a page gives its cards the glass of what floats, as before: `[data-theme="dark"] { --gl-pane-dim: var(--gl-float-dim-deep); --gl-pane-dim-deep: var(--gl-float-dim-deep); }`.
+- **The glass of 1.47:** the line for it has three tokens more than in the notes of 1.48.0. GlassKit's changelog has it, the figures and the rest.
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151:
+- **How far the panes stand out:** 18 kinds of them, twelve of each, by their pixels in Chromium at 1440×900 and at 390×844: on average within 0.5 of GlassKit's own figures.
+- **Unchanged:** the elements' own checks for structure and behaviour pass in each engine, and on the docs, the showcase and the landing pages in both languages, at 1440×900 and at 390×844, every element keeps its box.
+
+---
+
 ## [1.48.0] – 2026-12-23
 
 Versions stay aligned with GlassKit at 1.48.0, which this release is built against (peer dependency `>=1.48.0`).
@@ -2218,6 +2249,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.48.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.48.1
 [1.48.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.48.0
 [1.47.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.47.0
 [1.46.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.46.1

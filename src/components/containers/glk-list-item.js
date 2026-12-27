@@ -235,7 +235,7 @@ class GlkListItem extends GlkElement {
     // stack-below width (both since 1.43.0).
     this._item.classList.toggle('glass-list__item--card', !grid && Boolean(list?.hasAttribute('cards')));
     this._item.classList.toggle('glass-list__item--stacked', !grid && Boolean(list?._stacked));
-    this._item.classList.toggle('glass-list__item--pill', !grid && Boolean(list?._someSelected) && !list.hasAttribute('cards'));
+    this._item.classList.toggle('glass-list__item--pill', !grid && Boolean(list?._someSelected || list?.hasAttribute('pill')) && !list.hasAttribute('cards'));
   }
 
   /**

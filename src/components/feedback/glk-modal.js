@@ -1,6 +1,7 @@
 import { GlkElement } from '../../base.js';
 import { place, setText } from '../../patch.js';
 import { scrollLock } from '../../scroll-lock.js';
+import { dialogOpened, dialogClosed } from '../../top-dialog.js';
 
 // Since 1.20.0 the overlay is a native <dialog>, opened with showModal(). The
 // browser then does what a modal needs: the dialog lies in the top layer, the
@@ -250,6 +251,7 @@ class GlkModal extends GlkElement {
     // second Escape without user activation in between, skipping cancel.
     this._onClose = () => {
       if (this._overlay.open) return;       // a late event from an earlier close
+      dialogClosed(this._overlay);
       this._overlay.classList.remove('is-active');
       this._scrollLock.release();
       if (this.open) this._dismiss();
@@ -271,9 +273,15 @@ class GlkModal extends GlkElement {
     clearTimeout(this._closeTimer);
     this._overlay?.removeEventListener('transitionend', this._onFaded);
     this._overlay?.classList.remove('is-active');
-    if (this._overlay?.open) this._overlay.close();
+    if (this._overlay) this._shut();
     this._scrollLock?.release();
     this._settleClosing();
+  }
+
+  /** Closes the dialog; a toast in it goes home in the same turn (since 1.50.0). */
+  _shut() {
+    if (this._overlay.open) this._overlay.close();
+    dialogClosed(this._overlay);
   }
 
   /** The dialog has closed: glk-closed, and the promises of close() settle. */
@@ -326,6 +334,7 @@ class GlkModal extends GlkElement {
     if (!fading) {
       dialog.showModal();
       this._scrollLock.hold();
+      dialogOpened(dialog);
     }
     this._settleFocus(fading);
     this._opening = true;
@@ -344,7 +353,7 @@ class GlkModal extends GlkElement {
       if (event && event.target !== dialog) return;   // the panel's own transition
       clearTimeout(this._closeTimer);
       dialog.removeEventListener('transitionend', this._onFaded);
-      if (!this.open && dialog.open) dialog.close();
+      if (!this.open) this._shut();
     };
     if (!dialog.open || reducedMotion()) {
       this._onFaded();

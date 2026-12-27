@@ -1,4 +1,5 @@
 import { GlkElement } from './base.js';
+import { t as topDialog, i as insideOf, f as followDialogs } from './shared/top-dialog-D-LcvBZN.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
 
@@ -33,9 +34,21 @@ import './words.js';
 // not be read. The toast is a popover="manual" now, open while it is in the
 // document — hidden it stays invisible and lets the pointer through, and as
 // a live region it keeps being read — and every show() puts it in again,
-// last and so above a dialog opened since. Beside a modal it can be seen
-// but, as everything outside the dialog, not used or announced. A browser
-// without the popover API keeps it in the page, as before.
+// last and so above a dialog opened since. A browser without the popover API
+// keeps it in the page, as before.
+//
+// In the dialog (since 1.50.0, #130): whatever lies outside an open modal
+// dialog is inert, in the top layer too. Its action was dead beside a sheet,
+// no screen reader heard it, and a click on it went through to the overlay
+// and closed the sheet. So its panel moves into the modal dialog on top — a
+// <glk-sheet>, a <glk-modal> or a <dialog> of the page's own — while one is
+// open, and back when it closes. The element itself stays where the page put
+// it, its events and methods with it: a framework finds its node in place.
+// In the dialog the panel stands in an outlet with a shadow root and the
+// styles of this one; what a page set on the element for it, and an icon in
+// its slot, go along as copies. An icon that needs the page's own styles or
+// ids, a font's or a sprite's, cannot: the built-in one shows there. A toast
+// that lies in the dialog already stays at home.
 
 const VARIANTS = ['success', 'error', 'warning'];
 const DEFAULT_DURATION = 3000;
@@ -47,6 +60,16 @@ const ICONS = {
   error: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
   warning: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
 };
+// What a page may set on the element, or on an ancestor of it, for the toast.
+const TOKENS = ['--gl-toast-top', '--gl-toast-bg', '--gl-toast-ground', '--gl-float-ground'];
+// What its text inherits from the page, so that a dialog with centred or
+// small text of its own does not change it.
+const TEXT = ['color', 'font-family', 'font-size', 'font-style', 'font-weight', 'line-height', 'letter-spacing', 'word-spacing', 'text-align', 'text-indent', 'text-transform', 'white-space'];
+
+/** Whether an icon draws the same outside of the page's reach. */
+const isPortable = (icon) => (icon.matches('svg, img, picture') || icon.localName.includes('-'))
+  && ![...icon.querySelectorAll('use')].some(use => (use.getAttribute('href') ?? use.getAttribute('xlink:href') ?? '').startsWith('#'));
+
 const CLOSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
 class GlkToast extends GlkElement {
@@ -55,6 +78,8 @@ class GlkToast extends GlkElement {
   }
 
   render() {
+    // Whether the pointer and the focus are on it, each for itself.
+    this._on = { pointer: false, focus: false };
     this._toast = this.createElement('div', this._computeClasses(), { role: 'status', 'aria-live': 'polite' });
 
     this._iconEl = this.createElement('span', ['glass-toast__icon']);
@@ -74,8 +99,66 @@ class GlkToast extends GlkElement {
     if (this.getBoolAttr('visible')) this._show();
   }
 
+  /**
+   * Puts the panel where it can be used: into the modal dialog on top, home
+   * without one, or where the element lies in it (since 1.50.0). Returns
+   * whether it moved.
+   */
+  _place(closing) {
+    const dialog = this.isConnected ? topDialog(closing) : null;
+    const root = dialog && !insideOf(this, dialog) ? this._openOutlet(dialog) : this._shadow;
+    if (this._wrapper.parentNode === root) return false;
+    root.appendChild(this._wrapper);
+    if (root === this._shadow) {
+      this._outlet.remove();
+      this._iconObserver.disconnect();
+    }
+    // The pointer and the focus are lost on the way, and no event says so.
+    this._on.pointer = false;
+    this._on.focus = false;
+    return true;
+  }
+
+  /** The outlet in a dialog, with what the element hands on. Without a box of its own it takes no room there. */
+  _openOutlet(dialog) {
+    if (!this._outlet) {
+      this._outlet = document.createElement('div');
+      this._outlet.style.all = 'initial';
+      this._outlet.style.display = 'contents';
+      this._outlet.attachShadow({ mode: 'open' }).adoptedStyleSheets = this._shadow.adoptedStyleSheets;
+      this._iconObserver = new MutationObserver(() => this._copyIcon());
+    }
+    if (this._outlet.parentNode !== dialog) {
+      dialog.appendChild(this._outlet);
+      this._iconObserver.observe(this, { childList: true, subtree: true, characterData: true });
+    }
+    const own = getComputedStyle(this);
+    this._outlet.dir = own.direction;
+    for (const name of [...TOKENS, ...TEXT]) {
+      const value = own.getPropertyValue(name);
+      if (value) this._outlet.style.setProperty(name, value);
+      else this._outlet.style.removeProperty(name);
+    }
+    this._copyIcon();
+    return this._outlet.shadowRoot;
+  }
+
+  _copyIcon() {
+    const icons = [...this.children].filter(child => child.slot === 'icon');
+    this._outlet.replaceChildren(...(icons.every(isPortable) ? icons.map(icon => icon.cloneNode(true)) : []));
+  }
+
+  /** Another dialog is on top, or none: the panel goes along, a shown one above it. */
+  _follow(closing) {
+    const moved = this._place(closing);
+    if (!moved && !this.getBoolAttr('visible')) return;
+    this._raise(closing);
+    this._arm();
+  }
+
   /** Into the top layer, last and so on top; open already, in again. */
-  _raise() {
+  _raise(closing) {
+    this._place(closing);
     if (typeof this._toast.showPopover !== 'function' || !this.isConnected) return;
     this._toast.popover = 'manual';
     if (this._toast.matches(':popover-open')) this._toast.hidePopover();
@@ -89,38 +172,43 @@ class GlkToast extends GlkElement {
       if (path.includes(this._closeBtn)) this._close();
       else if (path.includes(this._actionBtn)) this._takeAction();
     };
+    // Handled, so that a dialog around it does not close on the same key.
     this._onKeydown = (event) => {
-      if (event.key === 'Escape' && this._hasButtons()) { event.stopPropagation(); this._close(); }
+      if (event.key !== 'Escape' || !this._hasButtons()) return;
+      event.stopPropagation();
+      event.preventDefault();
+      this._close();
     };
-    // While the pointer or the focus is on a toast with buttons, it waits.
-    this._onHold = (event) => {
-      if (event.type === 'focusin' && !this._toast.contains(event.relatedTarget)) this._returnFocus = event.relatedTarget;
-      if (!this._hasButtons()) return;
-      this._held = true;
-      clearTimeout(this._timer);
-    };
-    this._onRelease = (event) => {
-      if (event.type === 'focusout' && this._toast.contains(event.relatedTarget)) return;
-      this._held = this._toast.matches(':hover') || this._toast.contains(this._shadow.activeElement);
-      if (!this._held) this._arm();
+    // While the pointer or the focus is on a toast with buttons, it waits. The
+    // events say so, not :hover: that is still true in Safari when the pointer
+    // leaves a toast that has just been hidden, and turns false without a word.
+    // The toast waited for good then, and no later message went away (#132).
+    this._onPointer = (event) => this._hold('pointer', event.type === 'pointerenter');
+    this._onFocus = (event) => {
+      if (this._toast.contains(event.relatedTarget)) return;   // from one of its buttons to the other
+      if (event.type === 'focusin') this._returnFocus = event.relatedTarget;
+      this._hold('focus', event.type === 'focusin');
     };
     this._toast.addEventListener('click', this._onClick);
     this._toast.addEventListener('keydown', this._onKeydown);
-    this._toast.addEventListener('pointerenter', this._onHold);
-    this._toast.addEventListener('focusin', this._onHold);
-    this._toast.addEventListener('pointerleave', this._onRelease);
-    this._toast.addEventListener('focusout', this._onRelease);
+    this._toast.addEventListener('pointerenter', this._onPointer);
+    this._toast.addEventListener('focusin', this._onFocus);
+    this._toast.addEventListener('pointerleave', this._onPointer);
+    this._toast.addEventListener('focusout', this._onFocus);
+    this._unfollow = followDialogs((closing) => this._follow(closing));
   }
 
   teardownEvents() {
     clearTimeout(this._timer);
+    this._unfollow?.();
     if (!this._toast) return;
+    this._place();   // out of the document: home, and out of a dialog that stays
     this._toast.removeEventListener('click', this._onClick);
     this._toast.removeEventListener('keydown', this._onKeydown);
-    this._toast.removeEventListener('pointerenter', this._onHold);
-    this._toast.removeEventListener('focusin', this._onHold);
-    this._toast.removeEventListener('pointerleave', this._onRelease);
-    this._toast.removeEventListener('focusout', this._onRelease);
+    this._toast.removeEventListener('pointerenter', this._onPointer);
+    this._toast.removeEventListener('focusin', this._onFocus);
+    this._toast.removeEventListener('pointerleave', this._onPointer);
+    this._toast.removeEventListener('focusout', this._onFocus);
   }
 
   onAttributeChanged(name) {
@@ -196,10 +284,22 @@ class GlkToast extends GlkElement {
     return this.getAttribute('action-label') ? 0 : DEFAULT_DURATION;
   }
 
+  _hold(by, on) {
+    this._on[by] = on;
+    if (this._hasButtons()) this._arm();
+  }
+
+  /** A button that went with the focus on it takes the focus along, without an event: asked again. */
+  _held() {
+    return this._hasButtons() && (this._on.pointer || (this._on.focus && this._hasFocus()));
+  }
+
+  _hasFocus() { return this._toast.contains(this._toast.getRootNode().activeElement); }
+
   _arm() {
     clearTimeout(this._timer);
     const duration = this._duration();
-    if (duration > 0 && !this._held && this.getBoolAttr('visible')) {
+    if (duration > 0 && !this._held() && this.getBoolAttr('visible')) {
       this._timer = setTimeout(() => {
         this.removeAttribute('visible');
         this.emit('glk-dismiss');
@@ -217,12 +317,13 @@ class GlkToast extends GlkElement {
   _hide() {
     this._toast.classList.remove('is-visible');
     clearTimeout(this._timer);
-    this._held = false;
+    this._on.pointer = false;
+    this._on.focus = false;
     // A hidden toast must not keep the focus: hand it back, else let it go.
-    if (this._toast.contains(this._shadow.activeElement)) {
+    if (this._hasFocus()) {
       const back = this._returnFocus;
       if (back?.isConnected) back.focus({ preventScroll: true });
-      if (this._toast.contains(this._shadow.activeElement)) this._shadow.activeElement.blur();
+      if (this._hasFocus()) this._toast.getRootNode().activeElement.blur();
     }
     this._returnFocus = null;
     this._syncInert();

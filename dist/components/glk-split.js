@@ -5,6 +5,7 @@ import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
 import './shared/overlay-Cqo4TAXj.js';
 import './shared/scroll-lock-CPPPbHHK.js';
+import './shared/top-dialog-D-LcvBZN.js';
 
 // A surface for wide tools (since 1.44.0), GlassKit's .glass-split: three
 // panes of glass side by side — a rail of navigation at the start, the work

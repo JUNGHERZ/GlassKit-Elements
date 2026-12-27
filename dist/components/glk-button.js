@@ -2,7 +2,11 @@ import { GlkElement, CONTROL_NAME_ATTRS, applyControlName, applyControlDescripti
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
 
-const VARIANTS = ['primary', 'secondary', 'tertiary'];
+// danger since 1.50.0 (#131): what deletes, GlassKit's .glass-btn--danger. A
+// variant the button does not know leaves it plain, and since then the
+// console says so, once for each: a typo, or one that a newer release has.
+const VARIANTS = ['primary', 'secondary', 'tertiary', 'danger'];
+const unknown = new Set();
 // size takes a height, auto, or since 1.31.0 both: "sm auto" for a small
 // button as wide as its text. Until then it took one word, and "sm auto"
 // gave no size at all. Of two heights the first counts. icon (since 1.42.0)
@@ -30,18 +34,25 @@ const DESCRIBED = 'aria-describedby';
 // an svg, and a press does nothing. The look is GlassKit's, for
 // .glass-btn[aria-busy="true"]; a slotted svg is out of its reach but for
 // the box: the ring is the box's edge, and its padding leaves the drawing
-// no room. !important, or a page's reset, padding and borders at 0, wins.
+// no room. An animation puts it there (since 1.50.0, #66): it can wait for
+// --gl-busy-delay as GlassKit's rings do, so that a quick answer changes
+// nothing, and it goes before a page's reset, padding and borders at 0, as
+// !important did.
 const busySheet = new CSSStyleSheet();
 busySheet.replaceSync(`
   .glass-btn.has-icon::before, .glass-btn.has-icon::after { content: none; }
   .glass-btn.has-icon ::slotted(svg:first-of-type) {
-    box-sizing: border-box !important; padding: calc(var(--glk-icon, 20px) / 2 - 2px) !important;
-    border: 2px solid !important; border-radius: 50% !important;
-    border-color: currentColor color-mix(in srgb, currentColor 30%, transparent) color-mix(in srgb, currentColor 30%, transparent) !important;
-    animation: glass-spin .8s linear infinite !important;
+    animation: glass-spin .8s linear var(--gl-busy-delay, .15s) infinite, glk-busy-icon 1s step-start var(--gl-busy-delay, .15s) infinite !important;
+  }
+  @keyframes glk-busy-icon {
+    from, to {
+      box-sizing: border-box; padding: calc(var(--glk-icon, 20px) / 2 - 2px);
+      border: 2px solid; border-radius: 50%;
+      border-color: currentColor color-mix(in srgb, currentColor 30%, transparent) color-mix(in srgb, currentColor 30%, transparent);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
-    .glass-btn.has-icon ::slotted(svg:first-of-type) { animation: none !important; }
+    .glass-btn.has-icon ::slotted(svg:first-of-type) { animation: glk-busy-icon 1s step-start var(--gl-busy-delay, .15s) infinite !important; }
   }
 `);
 
@@ -201,8 +212,11 @@ class GlkButton extends GlkElement {
   _computeClasses() {
     const classes = ['glass-btn'];
     const variant = this.getAttribute('variant');
-    if (variant && VARIANTS.includes(variant)) {
+    if (VARIANTS.includes(variant)) {
       classes.push(`glass-btn--${variant}`);
+    } else if (variant && !unknown.has(variant)) {
+      unknown.add(variant);
+      console.warn(`<glk-button variant="${variant}">: no such variant, the button stays plain. It knows ${VARIANTS.join(', ')}.`, this);
     }
     const words = (this.getAttribute('size') || '').split(/\s+/);
     const height = words.find(word => HEIGHTS.includes(word));

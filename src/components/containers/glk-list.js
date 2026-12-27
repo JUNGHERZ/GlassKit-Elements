@@ -71,11 +71,12 @@ import { setText } from '../../patch.js';
 // of its pill for hover, press and the keyboard's ring: the list looks for
 // one and marks its rows, .glass-list__item--pill, as no rule reaches from
 // the chosen row to the others across their shadow roots. Not in cards and
-// tiles.
+// tiles. pill (since 1.50.0, #133) does it without one: a navigation in
+// groups is a list each, and only one of them holds the chosen row.
 //
 // Attributes: flush, bare, header, sortable, group, handle, grid,
 //             collapsible, collapsed, count; since 1.43.0 cards,
-//             stack-below, drop, drop-label
+//             stack-below, drop, drop-label; since 1.50.0 pill
 // Parts:      header, list, fold (the header's button), count, drop-label
 // Events:     glk-toggle { collapsed } (since 1.42.0); glk-sort-start,
 //             glk-sort-over, glk-sort, glk-sort-cancel (see sortable.js)
@@ -90,7 +91,7 @@ const within = (node, host) => {
 
 class GlkList extends GlkElement {
   static get observedAttributes() {
-    return ['flush', 'bare', 'header', 'sortable', 'group', 'handle', 'grid', 'collapsible', 'collapsed', 'count', 'cards', 'stack-below', 'drop', 'drop-label'];
+    return ['flush', 'bare', 'header', 'sortable', 'group', 'handle', 'grid', 'collapsible', 'collapsed', 'count', 'cards', 'stack-below', 'drop', 'drop-label', 'pill'];
   }
 
   render() {
@@ -103,6 +104,7 @@ class GlkList extends GlkElement {
     if (this.getBoolAttr('bare')) this._ul.classList.add('glass-list--bare');
     if (this.getBoolAttr('grid')) this._ul.classList.add('glass-list--grid');
     this._ul.classList.toggle('glass-list--cards', this._cards());
+    this._ul.classList.toggle('glass-list--pill', this.pill);
     this._ul.appendChild(document.createElement('slot'));
     this._wrapper.appendChild(this._ul);
     this._applyHeader();
@@ -339,6 +341,10 @@ class GlkList extends GlkElement {
         this._ul.classList.toggle('glass-list--cards', this._cards());
         for (const item of this.querySelectorAll(':scope > glk-list-item')) item._applyTile?.();
         break;
+      case 'pill':
+        this._ul.classList.toggle('glass-list--pill', this.pill);
+        for (const item of this.querySelectorAll(':scope > glk-list-item')) item._applyTile?.();
+        break;
       case 'stack-below':
         this._applyStackObserver();
         break;
@@ -374,6 +380,10 @@ class GlkList extends GlkElement {
   /** Every row a pane of glass of its own (since 1.43.0). */
   get cards() { return this.getBoolAttr('cards'); }
   set cards(v) { this.setBoolAttr('cards', v); }
+
+  /** Hover, press and the keyboard's ring have the shape of the chosen pill, without a chosen row too (since 1.50.0). */
+  get pill() { return this.getBoolAttr('pill'); }
+  set pill(v) { this.setBoolAttr('pill', v); }
 
   /** The width below which the rows stack their trailing content (since 1.43.0), or null. */
   get stackBelow() { return this.getAttribute('stack-below'); }

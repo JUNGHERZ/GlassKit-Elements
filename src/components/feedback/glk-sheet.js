@@ -1,6 +1,7 @@
 import { GlkElement } from '../../base.js';
 import { scrollLock } from '../../scroll-lock.js';
 import { panelOpenWithin } from '../../overlay.js';
+import { dialogOpened, dialogClosed } from '../../top-dialog.js';
 
 // Bottom sheet — the mobile sibling of <glk-modal>. Came back from
 // EhrenPfoten in 1.15.0.
@@ -211,7 +212,7 @@ class GlkSheet extends GlkElement {
     if (inline) {
       this._settle();
       this._overlay.classList.remove('is-active');
-      if (this._overlay.open) this._overlay.close();
+      this._shut();
       this._scrollLock.release();
       this._panel.setAttribute('role', 'dialog');
       this._wrapper.appendChild(this._panel);
@@ -220,6 +221,12 @@ class GlkSheet extends GlkElement {
       this._overlay.appendChild(this._panel);
     }
     this._applyTitle();
+  }
+
+  /** Closes the dialog; a toast in it goes home in the same turn (since 1.50.0). */
+  _shut() {
+    if (this._overlay.open) this._overlay.close();
+    dialogClosed(this._overlay);
   }
 
   /** Drops a pending close. */
@@ -245,6 +252,7 @@ class GlkSheet extends GlkElement {
       } else {
         dialog.showModal();
         this._scrollLock.hold();
+        dialogOpened(dialog);
       }
       // Modal, the dialog puts the focus on what it holds first; modeless, the
       // browsers differ, so the panel takes it — or what asks with autofocus.
@@ -280,7 +288,7 @@ class GlkSheet extends GlkElement {
     this._onHidden = (event) => {
       if (event && event.target !== this._panel) return;   // a transition inside the panel
       this._settle();
-      if (!this.open && dialog.open) dialog.close();
+      if (!this.open) this._shut();
     };
     if (!dialog.open || reducedMotion()) {
       this._onHidden();
@@ -322,6 +330,7 @@ class GlkSheet extends GlkElement {
     // itself — Chrome does on a second Escape without user activation.
     this._onClose = () => {
       if (this._overlay.open) return;       // a late event from an earlier close
+      dialogClosed(this._overlay);
       this._overlay.classList.remove('is-active');
       this._scrollLock.release();
       // Modeless, the browser leaves the focus where it was: on the panel
@@ -350,7 +359,7 @@ class GlkSheet extends GlkElement {
     // open. Closed now, it opens as a modal again when the element comes back.
     this._settle();
     this._overlay?.classList.remove('is-active');
-    if (this._overlay?.open) this._overlay.close();
+    if (this._overlay) this._shut();
     this._scrollLock?.release();
     this._settleClosing();
   }
@@ -389,7 +398,7 @@ class GlkSheet extends GlkElement {
         // Open, it reopens in the other mode.
         if (this.open && !this.inline && this.isConnected && this._overlay.open) {
           this._settle();
-          this._overlay.close();
+          this._shut();
           // The page's lock follows the mode (since 1.40.0). The dialog's close
           // event comes late and finds it open again, so _onClose leaves the
           // lock alone: a sheet turned modeless held the page until it closed.

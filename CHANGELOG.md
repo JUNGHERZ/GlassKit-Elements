@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.50.0] – 2026-12-27
+
+Versions stay aligned with GlassKit at 1.50.0, which this release is built against (peer dependency `>=1.50.0`).
+
+### Added
+
+- **`<glk-button variant="danger">`** for what deletes, GlassKit 1.50.0's `.glass-btn--danger`: glass tinted in the error colour. A `<glk-list-item>` and a `<glk-menu-item>` had it, a button did not. ([#131](https://github.com/JUNGHERZ/GlassKit-Elements/issues/131))
+- **`pill` on `<glk-list>`** gives hover, press and the keyboard's ring the shape of the chosen row also in a list without one. A navigation with headings is a list per group, and only the group that held the chosen row had that shape. ([#133](https://github.com/JUNGHERZ/GlassKit-Elements/issues/133))
+- **Tokens of GlassKit 1.50.0 that reach the elements by inheritance:** `--gl-btn-danger-*`, `--gl-busy-delay`, `--gl-placeholder-on-glass`, `--gl-nested-placeholder`, `--gl-gloss-segmented` and `--gl-table-selected-border`, `-inset`, `-radius`.
+
+### Changed
+
+- **A `<glk-button>` with a `variant` it does not know says so in the console,** once for each name. It stays plain, as before. ([#131](https://github.com/JUNGHERZ/GlassKit-Elements/issues/131))
+- **The chosen row of a `<glk-table>` is glass (GlassKit 1.50.0),** `selected` and `current` alike: smoked in the dark theme, raised in the light one, as in a `<glk-list>` and a `<glk-tree>`. It was tinted in the accent from edge to edge. ([GlassKit #62](https://github.com/JUNGHERZ/GlassKit/issues/62))
+- **In the dark theme an empty field on a card no longer looks filled in (GlassKit 1.50.0):** its placeholder is a step paler there. ([GlassKit #67](https://github.com/JUNGHERZ/GlassKit/issues/67))
+- **The ring of a busy `<glk-button>` waits 150ms,** the one of an icon in it too, and so do those of a `<glk-modal>`'s actions and of a `<glk-segmented>`: an answer that comes sooner moves no label. ([GlassKit #66](https://github.com/JUNGHERZ/GlassKit/issues/66))
+
+### Fixed
+
+- **A `<glk-toast>` works above an open `<glk-sheet>` or `<glk-modal>`.** All that lies outside a modal dialog is inert, in the top layer too: no screen reader heard "That name is taken", the action and the × took neither a click nor Tab, and the click went through to the overlay, which closed the sheet and took what had been typed along. The toast shows in the dialog now, in the one on top, a `<dialog>` of the page's own included, and goes back when it closes, without being gone for a frame. The element itself stays where the page put it, so a framework finds its node in place. Escape on the toast closes the toast and not the dialog. ([#130](https://github.com/JUNGHERZ/GlassKit-Elements/issues/130))
+- **A `<glk-toast>` with an action and a `duration` goes away in Safari as well** once its action was clicked. It asked for `:hover`, which is still true there when the pointer leaves a toast that has just been hidden, and waited for good; no later message went away either, and `glk-dismiss` never came. The pointer and the focus are two marks now, set by their events. ([#132](https://github.com/JUNGHERZ/GlassKit-Elements/issues/132))
+- **Labels that fell below 4.5:1 in the dark theme (GlassKit 1.50.0):** the chosen option of a `<glk-segmented droplet>`, the initials of a `<glk-avatar>` and the weekday of a `<glk-date-strip>` on a `<glk-card>`, the red item of a `<glk-menu>` with `data-surface="solid"`. ([GlassKit #59](https://github.com/JUNGHERZ/GlassKit/issues/59), [#60](https://github.com/JUNGHERZ/GlassKit/issues/60), [#61](https://github.com/JUNGHERZ/GlassKit/issues/61), [#63](https://github.com/JUNGHERZ/GlassKit/issues/63))
+- **The wheel and the finger move the page over a `<glk-split>`, a `<glk-table sticky-header>`, a sidebar and a `<glk-chip-field>` with nothing to scroll (GlassKit 1.50.0).** Since Chrome 144 they stopped there. ([GlassKit #65](https://github.com/JUNGHERZ/GlassKit/issues/65))
+- **A `<glk-modal>` taller than the window begins at its top (GlassKit 1.50.0).** Centred all the same, its title stood above the edge on a phone held sideways, where nothing scrolls. ([GlassKit #68](https://github.com/JUNGHERZ/GlassKit/issues/68))
+- **A long option of a `<glk-select>` ends in an ellipsis (GlassKit 1.50.0),** but in Safari. ([GlassKit #64](https://github.com/JUNGHERZ/GlassKit/issues/64))
+
+### Compatibility
+
+- **What can go:** moving the toast into a sheet and back by hand, a timer of your own for a toast with an action; `variant="tertiary"` with `--gl-ctx-btn-tertiary-bg` and `--gl-ctx-control-text` in the error colour; `glk-table::part(wrap) { overscroll-behavior-y: auto; }`; `glk-modal::part(overlay) { align-items: safe center; }`; a tint and round corners of your own for the chosen row of a table.
+- **While a dialog is open, the panel of a toast outside of it is not in the toast's shadow root.** A script that reaches in for `.glass-toast` keeps the node it got before. An icon in `slot="icon"` goes along as a copy where it needs no styles or ids of the page; a font's glyph or a sprite's `<use>` gives way to the built-in icon there.
+- **The `::after` of the cells is GlassKit's in a table with a chosen row.**
+
+Measured in Chromium 153, WebKit 26.6 and Firefox 151:
+- **The toast:** above a sheet, a modal and a native dialog, by mouse and by keyboard, shown before the dialog and in it, in a modal above a sheet, with the dialog removed and with the toast removed, 82 checks, all pass in each engine. With 1.49.0 32 of them failed in Chromium, 31 in WebKit.
+
+---
+
 ## [1.49.0] – 2026-12-24
 
 Versions stay aligned with GlassKit at 1.49.0, which this release is built against (peer dependency `>=1.49.0`).
@@ -2283,6 +2320,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.50.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.50.0
 [1.49.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.49.0
 [1.48.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.48.1
 [1.48.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.48.0

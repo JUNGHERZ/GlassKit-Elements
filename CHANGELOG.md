@@ -40,7 +40,7 @@ Versions stay aligned with GlassKit at 1.50.0, which this release is built again
 - **The `::after` of the cells is GlassKit's in a table with a chosen row.**
 
 Measured in Chromium 153, WebKit 26.6 and Firefox 151:
-- **The toast:** above a sheet, a modal and a native dialog, by mouse and by keyboard, shown before the dialog and in it, in a modal above a sheet, with the dialog removed and with the toast removed, 82 checks, all pass in each engine. With 1.49.0 32 of them failed in Chromium, 31 in WebKit.
+- **The toast:** above a sheet, a modal and a native dialog, by mouse and by keyboard, shown before the dialog and in it, in a modal above a sheet, with the dialog removed and with the toast removed, 82 checks, all pass in each engine. With 1.49.0 31 of them failed in Chromium and in WebKit, 33 in Firefox.
 
 ---
 

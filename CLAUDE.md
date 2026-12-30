@@ -20,9 +20,16 @@ The look itself lives in [GlassKit](https://github.com/JUNGHERZ/GlassKit): a sur
 npm run build && npm run check:versions && npm run check:package && npm run check:glass
 ```
 
+A change to the swiped rows, the lists, the menus or `src/overlay.js` also runs the tests in Chromium, WebKit and Firefox, half a minute. The browsers come with `npx playwright install`, once.
+
+```bash
+npm test
+```
+
 ## Where things are
 
 - `src/` is the source. `dist/` is built from it and committed; the release fails when the two differ.
+- `test/` holds the tests in the browser, a page and its specs: so far for the swiped rows. They are not in the package and not on the website.
 - Every change of behaviour goes into `README.md`, `SKILL.md` (the reference for AI assistants), `docs.html` and `CHANGELOG.md`; a new element also into `showcase.html`. The German pages in `de/` follow the English ones.
 - Markdown has no fixed line width.
 - A release is a tag, `vX.Y.Z`, pushed with its commit; the workflow publishes to npm. GlassKit is released first, with the same minor version, and its package has to be on npm before the elements are built against it.

@@ -589,6 +589,7 @@ glasskit-elements/
   docs.html                   # Documentation
   showcase.html               # Interactive showcase
   de/                         # German translations
+  test/                       # Tests in the browser, for the swiped rows: npm test
 ```
 
 ---

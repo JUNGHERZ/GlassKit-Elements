@@ -38,6 +38,7 @@
     "check:versions": "node check-versions.mjs",
     "check:package": "node check-package.mjs",
     "check:glass": "node check-glass.mjs",
+    "test": "playwright test",
     "prepublishOnly": "npm run build",
     "dev": "rollup -c --watch",
     "serve": "npx serve ."
@@ -55,6 +56,7 @@
   },
   "devDependencies": {
     "@jungherz-de/glasskit": "^1.51.0",
+    "@playwright/test": "~1.61.1",
     "@rollup/plugin-node-resolve": "^15.0.0",
     "@rollup/plugin-terser": "^0.4.0",
     "rollup": "^4.0.0"

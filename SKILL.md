@@ -1,6 +1,6 @@
 ---
 name: glasskit-elements
-description: GlassKit Elements is a vanilla-JS Web Components library (v1.50.0) wrapping GlassKit CSS v1.50.0. It provides 56 custom elements with the `glk-` prefix, Dark/Light mode with automatic theme sync, Shadow DOM encapsulation, and form-associated custom elements. Use this reference whenever generating HTML that uses `<glk-*>` tags to ensure correct attributes, slots, events, and composition.
+description: GlassKit Elements is a vanilla-JS Web Components library (v1.51.0) wrapping GlassKit CSS v1.51.0. It provides 58 custom elements with the `glk-` prefix, Dark/Light mode with automatic theme sync, Shadow DOM encapsulation, and form-associated custom elements. Use this reference whenever generating HTML that uses `<glk-*>` tags to ensure correct attributes, slots, events, and composition.
 ---
 
 # GlassKit Elements – AI Component Reference
@@ -13,6 +13,8 @@ description: GlassKit Elements is a vanilla-JS Web Components library (v1.50.0) 
 > **New in 1.28.0 — icons of any kind, and a tab that keeps the current one.** `<glk-tab-item>` takes an icon that is not inline SVG in `slot="icon"` — Material Icons, an `<img>`, a custom element — and it follows every state; `<glk-segmented>` takes one per option in `slot="icon-<value>"` and shows them alone with `icon-only`. `glk-tab-select` is cancelable, for an item that opens a drawer or a link. **Where a project styles tab icons through `hostStyles`, or puts `active` back after `glk-tab-select`, replace that** (3.3, 3.25).
 
 > **New in 1.32.0 — one tab bar for every edge, ten elements, panels in the top layer.** `<glk-tab-bar>` leaves the bottom edge: `orientation="vertical"` makes it a sidebar, `dock="start"` or `"end"` fixes it to that side of the viewport — where the thumb rests on a phone held open, or a foldable that moved its system controls to a side — `rail` shows the icons alone with the labels as tooltips, `placement="top"` lays it out for the top of a page, and `<glk-tab-dock orientation="vertical">` stands the floating bar upright. One set of items serves every layout, and the drop runs along y in a column. New: `<glk-tooltip>`, `<glk-menu>` with `<glk-menu-item>`, `-separator` and `-group`, `<glk-tree>` with `<glk-tree-item>` (children that load on opening, with errors and a retry), `<glk-breadcrumbs>` with `<glk-breadcrumb>`, `<glk-table>` around a native table, and `sortable` on `<glk-list>` and `<glk-tree>` — drag and drop by mouse, touch and keyboard, onto breadcrumbs too. Lists and trees change single items in place, keeping the focus, and `highlight()` points a changed item out. `<glk-popover>` opens in the top layer, `<glk-modal>` and `<glk-sheet>` emit `glk-closed` once they are gone, interactive list items take the keyboard. **Where a project builds its own sidebar, tooltip, menu, tree, breadcrumbs or table wrapper, or waits for a sheet's slide-out with a timer, replace that** (3.3, 3.19, 3.24, 3.27, 3.32–3.37).
+
+> **New in 1.51.0 — a row that uncovers an action when it is swiped, and what opens at the window's edge keeps clear of the safe areas.** `<glk-swipe-action slot="start">` and `slot="end"` in a `<glk-list-item>`, or in a `<glk-swipe>` around any row (3.46): one way archives, the other deletes. `glk-swiped` `{ side, value }` comes once the row has left; the page takes it out. **Where a project has a swipe of its own on list rows, replace it.** `actions="menu"` puts the same actions under the right mouse button, the context menu key and a resting finger, for a gesture must not be the only way. A side sheet, a tall modal, a toast, a menu, a popover and a tooltip begin below the status bar of a web app on the home screen (GlassKit 1.51.0); insets of your own that worked around it can go.
 
 > **New in 1.50.0 — a toast that works above a sheet, a button that deletes, one shape for a grouped navigation.** While a `<glk-sheet>`, a `<glk-modal>` or a `<dialog>` of the page is open, `<glk-toast>` shows in it: its action, its × and Escape work, a screen reader hears it, and a click on it closes nothing (3.22). **Where a project moves the toast into the dialog by hand, that can go.** A toast with an action and a `duration` goes away in Safari too. `<glk-button variant="danger">` (3.10), `<glk-list pill>` on each list of a navigation with headings (3.24). Through GlassKit 1.50.0 the chosen row of a `<glk-table>` is glass as in a list, an empty field on a card no longer looks filled in, and the page scrolls on over a pane that has nothing to scroll.
 
@@ -68,12 +70,12 @@ description: GlassKit Elements is a vanilla-JS Web Components library (v1.50.0) 
 npm install @jungherz-de/glasskit-elements @jungherz-de/glasskit
 ```
 
-Peer dependency `@jungherz-de/glasskit >=1.50.0` is required: each release of the elements is built against the GlassKit release of the same number, and its additions need that release's classes. Of the older ones, 1.32.0 brings the tab bar's sidebar, rail, top and side-dock layouts, the droplet's y axis and timing tokens, the top-layer popover and the classes behind the tooltip, menu, tree, breadcrumbs, table and sorting, 1.26.0 brings `--gl-color-primary-text` and `--gl-tab-bar-active-color` for primary-coloured text, 1.25.0 the tint surface preset and the toggle, radio and field tokens, 1.24.0 the solid surface preset behind `data-surface`, 1.23.0 lets list text wrap app-wide through tokens, 1.22.2 hands a click on a disabled control in an input affix to the field, 1.22.1 lets date and time fields shrink in narrow columns, 1.22.0 brings the input affixes behind the `prefix` / `suffix` slots, 1.21.2 gives disabled controls their look, 1.21.1 keeps the controls' state on paper, 1.21.0 brings the density tokens behind `data-density`, 1.20.0 the rules the elements build on since then (the dialog overlay, hidden list slots, empty control labels, control inputs on top); 1.9.0 is the release that made the stylesheet splittable, which is what lets document-level branding reach the elements at all.
+Peer dependency `@jungherz-de/glasskit >=1.51.0` is required: each release of the elements is built against the GlassKit release of the same number, and its additions need that release's classes. Of the older ones, 1.32.0 brings the tab bar's sidebar, rail, top and side-dock layouts, the droplet's y axis and timing tokens, the top-layer popover and the classes behind the tooltip, menu, tree, breadcrumbs, table and sorting, 1.26.0 brings `--gl-color-primary-text` and `--gl-tab-bar-active-color` for primary-coloured text, 1.25.0 the tint surface preset and the toggle, radio and field tokens, 1.24.0 the solid surface preset behind `data-surface`, 1.23.0 lets list text wrap app-wide through tokens, 1.22.2 hands a click on a disabled control in an input affix to the field, 1.22.1 lets date and time fields shrink in narrow columns, 1.22.0 brings the input affixes behind the `prefix` / `suffix` slots, 1.21.2 gives disabled controls their look, 1.21.1 keeps the controls' state on paper, 1.21.0 brings the density tokens behind `data-density`, 1.20.0 the rules the elements build on since then (the dialog overlay, hidden list slots, empty control labels, control inputs on top); 1.9.0 is the release that made the stylesheet splittable, which is what lets document-level branding reach the elements at all.
 
 ### Import (ES modules)
 
 ```js
-// Full bundle — registers all 56 elements
+// Full bundle — registers all 58 elements
 import '@jungherz-de/glasskit-elements';
 
 // Named imports (for direct references to constructor classes)
@@ -89,7 +91,7 @@ import { GlkButton } from '@jungherz-de/glasskit-elements/components/glk-button.
 import { setWords } from '@jungherz-de/glasskit-elements/words.js';
 ```
 
-Every element has its own entry at `components/glk-{name}.js`; they import `./base.js` and leave `@jungherz-de/glasskit/glasskit-styles.js` external (bundler or import map resolves it). Importing one pulls that file plus `base.js` and `words.js` (~46 KB, shared by all of them) and GlassKit's `glasskit-styles.js` (~274 KB, resolved once by your project) rather than the 656 KB full bundle; several imports share both. Since 1.32.0 the elements with panels in the top layer and the sortable ones also share a module of their own in `components/shared/` (the placement of panels, drag and drop), which their files import, and since 1.47.0 those that draw rows share the one that keeps their nodes. Each module registers its custom element as a side effect, so a bare `import '…'` is enough.
+Every element has its own entry at `components/glk-{name}.js`; they import `./base.js` and leave `@jungherz-de/glasskit/glasskit-styles.js` external (bundler or import map resolves it). Importing one pulls that file plus `base.js` and `words.js` (~46 KB, shared by all of them) and GlassKit's `glasskit-styles.js` (~282 KB, resolved once by your project) rather than the 679 KB full bundle; several imports share both. Since 1.32.0 the elements with panels in the top layer and the sortable ones also share a module of their own in `components/shared/` (the placement of panels, drag and drop), which their files import, and since 1.47.0 those that draw rows share the one that keeps their nodes. Each module registers its custom element as a side effect, so a bare `import '…'` is enough.
 
 ### CDN
 
@@ -277,7 +279,7 @@ Every word, with its English text — translate the values, keep the keys:
 
 ```js
 setWords('…', {
-  close: 'Close', copy: 'Copy', copied: 'Copied', reveal: 'Show password', current: 'current',
+  actions: 'Actions', close: 'Close', copy: 'Copy', copied: 'Copied', reveal: 'Show password', current: 'current',
   done: 'done', other: 'Other', denied: 'denied', inherited: 'inherited', more: '{count} more',
   breadcrumbs: { label: 'Breadcrumb', more: '{count} more levels', moreOne: '{count} more level' },
   calendar: { prev: 'Previous month', next: 'Next month' },
@@ -419,6 +421,7 @@ container components are exposed as parts:
 | `<glk-theme-toggle>` | `button` (since 1.41.0) |
 | `<glk-list>` | `header`, `list`; `fold` (the button of a collapsible header), `count` (since 1.42.0) |
 | `<glk-list-item>` | `item` (the row), `handle` (since 1.34.0); `title`, `subtitle`, `title-trailing`, `extra` (since 1.35.0); `leading`, `trailing` (since 1.36.0) |
+| `<glk-swipe>`, and `<glk-list-item>` with a `<glk-swipe-action>` | `swipe-action` (the field), `swipe-icon`, `swipe-label`; `row` on `<glk-swipe>` (since 1.51.0) |
 | `<glk-modal>` | `overlay`, `modal`, `header`, `body`, `footer` |
 | `<glk-sheet>` | `overlay`, `sheet`, `title`, `body`, `actions`; `grip`, `head`, `eyebrow`, `leading`, `trailing`, `close` (since 1.35.0); `subtitle`, `close-icon` (since 1.36.0) |
 | `<glk-accordion-item>` | `item`, `trigger`, `content`, `body` (since 1.30.0), `summary` (since 1.39.0) |
@@ -452,7 +455,7 @@ to resolve against. A host stretched by a grid keeps `height: auto`, which is wh
 
 ---
 
-## 3. Element Catalog (56 elements)
+## 3. Element Catalog (58 elements)
 
 ### 3.1 `<glk-nav>`
 
@@ -1770,6 +1773,7 @@ Properties: `messages`, the sorting announcements in the page's language (3.37);
 | `interactive` | Boolean | Enables hover / focus / active states and `glk-click` event. Since 1.32.0 the row is a button for the keyboard and assistive technology: in the Tab order, Enter and Space click it, a focus ring shows where it is (before, only a pointer reached it). Put no other control inside an interactive item — a button inside a button is lost to assistive technology |
 | `container` | Boolean | In a sortable list: the item takes a dropped item inside it — a submenu, a folder. That level is not in this list, so the page moves the item (since 1.32.0) |
 | `no-drag` | Boolean | In a sortable list: the item stays where it is (since 1.32.0) |
+| `mouse`, `actions="menu"` | Boolean, String | With a `<glk-swipe-action>` in the row (since 1.51.0, 3.46): swiped with a mouse too; the same actions in a menu as well. On `<glk-list>` for all its items |
 | `selected` | Boolean | The entry a list beside its detail shows: a pill of glass (GlassKit's `.is-selected`), raised in the light theme, smoked in the dark one (GlassKit 1.45.0), and `aria-current="true"` on the row; the page sets it, a click does not (since 1.34.0) |
 | `handle` | `start` \| `end` | The handle before the icon, or after the trailing content; unset, the list's `handle` (since 1.34.0). The property reads where it stands |
 | `center` | Boolean | Centered single-text variant (for action rows like "Reset to defaults") |
@@ -2897,6 +2901,59 @@ Chosen values as chips inside a field (since 1.44.0) — GlassKit 1.44.0's `.gla
 Keyboard: Down and Up move through the list, Alt+Down opens it, Enter adds (with `multiple`, a chosen one again removes it), Escape closes the list, then clears the text. Left at the start of the input moves onto the last chip (Right from right to left), Left and Right between chips, Backspace or Delete removes the focused chip, Backspace in the empty input the last one; a link chip takes the focus on its link, the others on their ×. Events: `glk-input { query }`, `glk-change { value, added, removed }` (and `change`), `glk-chip { value, option }` (cancelable). Properties: `value`, `options`, `selected`, `query`, `loading`, `kind`, `multiple`, `free`, `fold`, `maxRows`, `filter`, `placeholder`, `label`, `readOnly`, `required`, `name`, `labelHidden`. Method: `focus()`. Slots: `icon`, `empty`, `footer` (rows under the suggestions, reached by Tab), `label-end`. Parts: `label`, `field`, `chips`, `chip`, `chip-remove`, `more`, `input`, `icon`, `hint`, `menu`, `listbox`, `option`, `empty`, `footer`, `label-end`.
 ---
 
+### 3.46 `<glk-swipe>` + `<glk-swipe-action>`
+
+A row that uncovers an action when it is swiped, as in mail and task lists (since 1.51.0, needs GlassKit 1.51.0). In a `<glk-list>` the **items take the actions themselves**; `<glk-swipe>` wraps any other row. Beside the row a field of tinted glass comes out, first with the icon, then with the word; from the point on where letting go does it, it takes its full colour.
+
+```html
+<!-- in a list: right in the item, no <glk-swipe> around it -->
+<glk-list actions="menu">
+  <glk-list-item title="Anna Berg" subtitle="Lunch on Friday?" interactive data-id="17">
+    <glk-swipe-action slot="start" value="archive" label="Archive" tone="success"><svg>…</svg></glk-swipe-action>
+    <glk-swipe-action slot="end" value="delete" label="Delete" tone="error"><svg>…</svg></glk-swipe-action>
+  </glk-list-item>
+</glk-list>
+
+<!-- around a row of your own -->
+<glk-swipe>
+  <glk-swipe-action slot="start" value="done" label="Done" tone="success" stays><svg>…</svg></glk-swipe-action>
+  <a class="task" href="/tasks/7">Water the plants</a>
+</glk-swipe>
+
+<script>
+  list.addEventListener('glk-swiped', (event) => {      // the row has left: draw the list without it
+    store.move(event.target.dataset.id, event.detail.value);
+    render();
+  });
+</script>
+```
+
+| Attribute | On | Description |
+|---|---|---|
+| `slot` | `<glk-swipe-action>` | `start` or `end`, the edge the action lies at. A swipe away from that edge uncovers it; mirrored right to left |
+| `value`, `label` | `<glk-swipe-action>` | What the events say (without it the label); the word in the field and in the menu, one or two words |
+| `tone` | `<glk-swipe-action>` | `primary` (default), `success`, `warning`, `error`, `info` |
+| `stays` | `<glk-swipe-action>` | The row springs back instead of leaving: marking as read, or a question that is asked first |
+| `disabled` | `<glk-swipe-action>`, `<glk-swipe>` | That side gives way a little and does nothing; on `<glk-swipe>` nothing is swiped |
+| `mouse` | `<glk-swipe>`, `<glk-list-item>`, `<glk-list>` | With a mouse too. By default touch and pen only. In a `sortable` list the mouse sorts |
+| `actions="menu"` | `<glk-swipe>`, `<glk-list-item>`, `<glk-list>` | The same actions in a menu as well: on a right click, on the context menu key and under a resting finger (not in a `sortable` list, where that lifts the row). `setWords()` names it, `actions` |
+
+Default slot of `<glk-swipe-action>`: the icon, an `<svg>`, a font icon or an element of your own; it is shown, not copied. Label, icon, tone and value may change with every render and count from the next swipe on.
+
+| Event, on the row | Detail | When |
+|---|---|---|
+| `glk-swipe` | `{ side, value }` | Letting go past the point where it counts, before anything leaves. Cancelable: cancelled, the row springs back |
+| `glk-swiped` | `{ side, value }` | The row is out of sight and its place has closed; with `stays` at once. **Change the state here** |
+
+- **The element removes nothing.** Take the row out in `glk-swiped`, in the same turn or within 150ms; one that is still there comes back into view. Where the answer takes longer, set `hidden` on the row until it is there. **Key the rows by their record:** an element used again for the next record opens its place once more.
+- **`swipe(side)`** on the row does what a swipe does, for a button of your own or after a question: the same events, the same way out. `false` without an action on that side, or where the page cancelled it.
+- **A gesture must not be the only way** (WCAG 2.5.1, 2.5.7): put the same action into the opened entry or on a button, or set `actions="menu"`.
+- **The gesture:** settled in the first 10px, more sideways than along; it counts from 30 % of the row's width on, 84px at least and 132px at most, by distance and not by speed. The first 24px at the screen's edge are the browser's; zoomed in nothing is swiped; a slider and a text field in the row keep the finger, and so does a part of your own that prevents `pointerdown`. Letting go clicks nothing.
+- **Where the row disappears** is up to what clips around it, else the edge of the screen; it gives nothing a scroll range. An item with `content-visibility: auto` clips at its own box: give it a negative margin and the same padding. The gap to the next row closes with it in a block and in a flex column, not in a grid.
+- **Look and motion:** GlassKit's `--gl-swipe-gap`, `-radius`, `-inset-block`, `-inset-inline`, `-icon-size`, `-label-width`, the full colours `--gl-swipe-primary` … `-info`; `--gl-swipe-duration` (220ms) and `--gl-swipe-easing`. Parts `swipe-action`, `swipe-icon`, `swipe-label`, and `row` on `<glk-swipe>`. With `prefers-reduced-motion` the row follows the finger and leaves at once.
+
+---
+
 ## 4. Composition Patterns
 
 ### Login Screen
@@ -3136,6 +3193,7 @@ Key points:
 | `<glk-tooltip>` | — | — | — (`show()`, `hide()`) | — |
 | `<glk-accordion-item>` | `.open` | `open` | `glk-toggle` | `{ open }` |
 | `<glk-list-item>` | — | `interactive` | `glk-click` (only when interactive) | — |
+| `<glk-swipe>`, `<glk-list-item>` with a `<glk-swipe-action>` | `.swipe(side)` | `mouse`, `actions` | `glk-swipe` (cancelable), `glk-swiped` (the row has left; since 1.51.0) | `{ side, value }` |
 | `<glk-list>` (collapsible) | `.collapsed` | `collapsible`, `collapsed` | `glk-toggle` (header press or a drag that opens it; not when the page sets it; since 1.42.0) | `{ collapsed }` |
 | `<glk-list>` / `<glk-tree>` (sortable) | — | `sortable`, `group` | `glk-sort-start`, `glk-sort-over` (cancelable), `glk-sort` (cancelable), `glk-sort-cancel` | `{ item, from, via }`, `{ item, target, position, container, via }` (`container` since 1.42.0), `{ item, from, to, target, position, via }`, `{ item, via }` |
 | `<glk-tree>` | `.value`, `.items` | `selected`, `expanded`, `has-children`, `load-error` on items | `glk-tree-toggle`, `glk-tree-select`, `glk-tree-load` (all cancelable) | `{ item, expanded }`, `{ item, value }`, `{ item, retry }` |
@@ -3256,6 +3314,10 @@ All `glk-*` events bubble and are `composed: true`, so they pierce shadow bounda
 | A scrim or a darker ground of your own under or around `<glk-card>`, `<glk-list>` or a field so that its text reads in the dark theme; muted text, placeholders or error texts in lighter tones of your own | Take them out: the glass dims the page (GlassKit 1.48.0) and keeps its colours. Over a photo `--gl-pane-dim: var(--gl-float-dim-deep)` (3.6, The glass at rest). |
 | A tab bar or a modeless sheet without glass, its white text on a white page | Something around it has an opacity below 1, a filter, a mask or a `backdrop-filter`: move that off it (3.3, Over any content). |
 | A light capsule behind the active tab, its accent label hard to read | `--gl-tab-bar-active-bg: var(--gl-tab-bar-selected-bg)` (GlassKit 1.46.0). |
+| A swipe of your own on list rows, with `touch-action`, thresholds and timers | `<glk-swipe-action>` in the `<glk-list-item>`, or `<glk-swipe>` around the row (since 1.51.0, 3.46). |
+| `<glk-swipe>` between a `<glk-list>` and its `<glk-list-item>` | The list no longer finds its items. Put the actions into the item (3.46). |
+| `row.remove()` on `glk-swipe`, and the row is gone before it has left | On `glk-swiped`; `glk-swipe` is there to say no (3.46). |
+| `--gl-sheet-side-inset-block-start: max(16px, env(safe-area-inset-top))`, or a margin of your own that keeps a menu below the status bar | Not needed since 1.51.0. |
 
 ---
 
@@ -3312,8 +3374,10 @@ All `glk-*` events bubble and are `composed: true`, so they pierce shadow bounda
 | `<glk-toast>` | Feedback | `message`, `variant`, `duration`, `visible`, `action-label`, `action-value`, `dismissible`, `close-label` | `icon` | `glk-action`, `glk-close`, `glk-dismiss` |
 | `<glk-accordion>` | Containers | — | default | — |
 | `<glk-accordion-item>` | Containers | `title`, `open` | default | `glk-toggle` |
-| `<glk-list>` | Containers | `header`, `flush`, `bare`, `pill`, `grid`, `cards`, `stack-below`, `sortable`, `group`, `handle`, `drop`, `drop-label`, `collapsible`, `collapsed`, `count` | default | `glk-sort-start`, `glk-sort-over`, `glk-sort`, `glk-sort-cancel` (when sortable), `glk-toggle` (when collapsible) |
-| `<glk-list-item>` | Containers | `title`, `subtitle`, `interactive`, `selected`, `center`, `leading-lg`, `wrap`, `detail`, `variant`, `container`, `no-drag`, `handle` | `leading`, `trailing`, `handle`, `title-trailing`, `extra` | `glk-click` (when interactive) |
+| `<glk-list>` | Containers | `header`, `flush`, `bare`, `pill`, `grid`, `cards`, `stack-below`, `sortable`, `group`, `handle`, `drop`, `drop-label`, `collapsible`, `collapsed`, `count`, `mouse`, `actions` | default | `glk-sort-start`, `glk-sort-over`, `glk-sort`, `glk-sort-cancel` (when sortable), `glk-toggle` (when collapsible) |
+| `<glk-list-item>` | Containers | `title`, `subtitle`, `interactive`, `selected`, `center`, `leading-lg`, `wrap`, `detail`, `variant`, `container`, `no-drag`, `handle`, `mouse`, `actions` | `leading`, `trailing`, `handle`, `title-trailing`, `extra`, `start`, `end` (`<glk-swipe-action>`) | `glk-click` (when interactive), `glk-swipe` (cancelable), `glk-swiped` (with an action) |
+| `<glk-swipe>` | Containers | `mouse`, `actions`, `disabled` | default (the row), `start`, `end` (`<glk-swipe-action>`) | `glk-swipe` (cancelable), `glk-swiped` |
+| `<glk-swipe-action>` | Containers | `slot`, `value`, `label`, `tone`, `stays`, `disabled` | default (icon) | — |
 | `<glk-tree>` | Containers | `label`, `selection`, `sortable`, `group` | default (`<glk-tree-item>`) | `glk-tree-toggle`, `glk-tree-select`, `glk-tree-load`, `glk-sort-*` |
 | `<glk-tree-item>` | Containers | `label`, `value`, `expanded`, `selected`, `disabled`, `has-children`, `load-error`, `container`, `no-drag` | default (child items), `icon`, `trailing`, `handle` | — |
 | `<glk-table>` | Containers | `sort` (a list since 1.43.0), `direction`, `sticky-header`, `sticky-footer`, `list-below`, `sticky-first`, `selectable`, `select-label`, `select-all-label`, `rank-label`, `current` | default (`<table>`), `empty` | `glk-table-sort` (cancelable), `glk-table-select` |
@@ -3456,9 +3520,9 @@ GlassKit 1.50.0 adds, by inheritance as well: `--gl-placeholder-on-glass` and `-
 | Theme sync | Single module-level `MutationObserver` in `base.js` |
 | Adopted stylesheets | `componentsSheet` (from `@jungherz-de/glasskit/glasskit-styles.js`) + module-level `hostSheet` / `inlineHostSheet` (they also set `color-scheme` per theme) + an element's own `hostStyles` |
 | Per-component structure | One `.js` file per element in `src/components/{category}/glk-{name}.js` |
-| Barrel | `src/index.js` — exports and registers all 56 elements, and exports `GlkElement` / `GlkFormElement` (since 1.14.0) and `setWords` (since 1.45.0) |
+| Barrel | `src/index.js` — exports and registers all 58 elements, and exports `GlkElement` / `GlkFormElement` (since 1.14.0) and `setWords` (since 1.45.0) |
 | Words and language | `src/words.js` — the English words, `setWords()` and the language of an element (since 1.45.0); an entry of its own, `@jungherz-de/glasskit-elements/words.js` |
-| Shared behaviour | `src/overlay.js` — panels in the top layer, their placement and the tooltip's behaviour (`<glk-popover>`, `<glk-tooltip>`, `<glk-menu>`, the rail's labels, the "…" crumb); `src/top-dialog.js` — which modal dialog is on top, for what has to work above it (`<glk-toast>`, since 1.50.0); `src/sortable.js` — drag and drop for `<glk-list>`, `<glk-tree>` and `<glk-breadcrumbs>` (since 1.32.0) |
+| Shared behaviour | `src/overlay.js` — panels in the top layer, their placement and the tooltip's behaviour (`<glk-popover>`, `<glk-tooltip>`, `<glk-menu>`, the rail's labels, the "…" crumb); `src/top-dialog.js` — which modal dialog is on top, for what has to work above it (`<glk-toast>`, since 1.50.0); `src/sortable.js` — drag and drop for `<glk-list>`, `<glk-tree>` and `<glk-breadcrumbs>` (since 1.32.0); `src/swipe.js` — the gesture of a swiped row (`<glk-swipe>`, `<glk-list-item>`; since 1.51.0) |
 | Build | Rollup → IIFE (`glasskit-elements.js`), minified IIFE, ESM (`glasskit-elements.esm.js`), and per-element ESM in `dist/components/` with `base.js` and `words.js` as stable entries and the shared modules in `dist/components/shared/` |
 
 Each element is a subclass of `GlkElement` (or `GlkFormElement` for form controls) and follows a consistent lifecycle:

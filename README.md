@@ -3,15 +3,15 @@
 <p align="center">
   <a href="https://www.npmjs.com/package/@jungherz-de/glasskit-elements"><img src="https://img.shields.io/npm/v/@jungherz-de/glasskit-elements?style=flat-square&color=f5a623&label=version" alt="Version"></a>
   <a href="#"><img src="https://img.shields.io/badge/vanilla_JS-no_dependencies-44cc11?style=flat-square" alt="Vanilla JS"></a>
-  <a href="#"><img src="https://img.shields.io/badge/components-56-7ec8e3?style=flat-square" alt="56 Components"></a>
+  <a href="#"><img src="https://img.shields.io/badge/components-58-7ec8e3?style=flat-square" alt="58 Components"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.50.0-lightgrey?style=flat-square" alt="Changelog"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.51.0-lightgrey?style=flat-square" alt="Changelog"></a>
   <a href="https://www.npmjs.com/package/@jungherz-de/glasskit-elements"><img src="https://img.shields.io/badge/npm-%40jungherz--de%2Fglasskit--elements-cb3837?style=flat-square&logo=npm" alt="npm"></a>
 </p>
 
 <p align="center">
   <strong>Drop-in Web Components for <a href="https://github.com/JUNGHERZ/GlassKit">GlassKit CSS</a></strong><br>
-  56 vanilla JavaScript custom elements wrapping GlassKit's glassmorphism components.<br>
+  58 vanilla JavaScript custom elements wrapping GlassKit's glassmorphism components.<br>
   Shadow DOM &middot; Native form participation &middot; Zero dependencies.
 </p>
 
@@ -26,7 +26,7 @@
 
 ## ✨ What is GlassKit Elements?
 
-GlassKit Elements is a companion library to [GlassKit CSS](https://github.com/JUNGHERZ/GlassKit). It provides **56 Web Components** (incl. the iOS 26-style floating Tab-Bar + Accessory) that encapsulate the verbose HTML markup required by GlassKit into simple, declarative custom elements.
+GlassKit Elements is a companion library to [GlassKit CSS](https://github.com/JUNGHERZ/GlassKit). It provides **58 Web Components** (incl. the iOS 26-style floating Tab-Bar + Accessory) that encapsulate the verbose HTML markup required by GlassKit into simple, declarative custom elements.
 
 It is the **app layer** of the GlassKit family — three layers, one design language: [GlassKit](https://glasskit.jungherz.com) is the pure-CSS foundation, GlassKit Elements wraps it into web components for application UIs, and [GlassKit Web](https://glasskit-web.jungherz.com) is the official Astro template for complete websites on top of the same foundation.
 
@@ -51,8 +51,8 @@ It is the **app layer** of the GlassKit family — three layers, one design lang
 | Feature | Details |
 |---|---|
 | 🔌 **Shadow DOM** | Style encapsulation via `adoptedStyleSheets` — no CSS leaking |
-| 🧩 **56 Components** | Buttons, cards, toggles, modals, accordions, lists, popovers, tab bars (incl. floating + accessory), tooltips, menus, trees, breadcrumbs, tables, and more |
-| 🪶 **Lightweight** | 656 KB minified / 131 KB gzipped (IIFE bundle, GlassKit's component rules included), no external dependencies |
+| 🧩 **58 Components** | Buttons, cards, toggles, modals, accordions, lists, popovers, tab bars (incl. floating + accessory), tooltips, menus, trees, breadcrumbs, tables, and more |
+| 🪶 **Lightweight** | 679 KB minified / 137 KB gzipped (IIFE bundle, GlassKit's component rules included), no external dependencies |
 | 📦 **Three bundle formats** | IIFE for `<script>`, minified IIFE for production, ESM for bundlers & tree-shaking |
 | 🎛️ **Form Participation** | Input, toggle, checkbox, radio, select — all work natively with `<form>` via `ElementInternals`: value, reset and, since 1.20.0, validity; `<glk-button type="submit">` submits, and so does Enter in a field (since 1.45.0) |
 | 🌗 **Theme Sync** | Automatic dark/light mode sync via `data-theme` on `<html>`, compact controls via `data-density`, opaque surfaces via `data-surface`, and by themselves for a reader who asked the system for less transparency (since 1.45.0) |
@@ -60,6 +60,7 @@ It is the **app layer** of the GlassKit family — three layers, one design lang
 | 💧 **Fluid selection** | `droplet` on `<glk-tab-bar>` and `<glk-segmented>`: the chosen item rides a drop of glass that glides to the next one and can be dragged (since 1.27.0) |
 | 🧭 **Navigation at every edge** | One `<glk-tab-bar>` as bottom bar, top bar, sidebar or icon rail, or docked at a side where the thumb rests on a phone held open (since 1.32.0); a rail that names its items, with a mark, the accessory and the account (since 1.33.0) |
 | ↕️ **Drag and drop** | `sortable` lists and trees, by mouse, touch and keyboard, with breadcrumbs as drop targets (since 1.32.0) |
+| 👆 **Swipe actions** | A list row uncovers what a swipe does, archive or delete, as in mail apps; the same actions in a menu for whoever cannot swipe (since 1.51.0) |
 | 📱 **Mobile-first** | Inherits GlassKit's mobile-optimized design with `safe-area-inset` support |
 
 ---
@@ -70,7 +71,7 @@ It is the **app layer** of the GlassKit family — three layers, one design lang
 
 ```html
 <!-- 1. GlassKit CSS -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.50/glasskit.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.51/glasskit.min.css">
 
 <!-- 2. GlassKit Elements -->
 <script src="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"></script>
@@ -111,7 +112,7 @@ The per-component files leave `@jungherz-de/glasskit/glasskit-styles.js` as an e
 <!DOCTYPE html>
 <html data-theme="dark">
 <head>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.50/glasskit.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.51/glasskit.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"></script>
 </head>
 <body>
@@ -208,8 +209,10 @@ Since 1.49.0 `<glk-toggle>`, `<glk-checkbox>`, `<glk-radio>`, `<glk-select>`, `<
 |---|---|---|
 | `<glk-accordion>` | Accordion container | — |
 | `<glk-accordion-item>` | Collapsible section; `slot="summary"` beside the title (since 1.39.0) | `title`, `open` |
-| `<glk-list>` | iOS-style grouped list, or glass tiles side by side (`grid`, since 1.34.0); `sortable` by mouse, touch and keyboard, in a shadow root too; a header that folds and counts, and empty or folded lists that take items (since 1.42.0); `cards`, `stack-below`, `drop="list"` (since 1.43.0) | `flush`, `bare`, `pill` (since 1.50.0: one shape for the lists of a grouped navigation), `grid`, `sortable`, `group`, `handle`, `collapsible`, `collapsed`, `count`, `cards`, `stack-below`, `drop`, `drop-label` (since 1.43.0) |
-| `<glk-list-item>` | List row (icon + title + subtitle + trailing); an `interactive` row is a button for the keyboard; `selected` for the entry beside its detail; slots `title-trailing` and `extra` (since 1.35.0); parts `leading` and `trailing` (since 1.36.0) | `title`, `subtitle`, `interactive`, `selected`, `center`, `container`, `no-drag`, `handle` |
+| `<glk-list>` | iOS-style grouped list, or glass tiles side by side (`grid`, since 1.34.0); `sortable` by mouse, touch and keyboard, in a shadow root too; a header that folds and counts, and empty or folded lists that take items (since 1.42.0); `cards`, `stack-below`, `drop="list"` (since 1.43.0) | `flush`, `bare`, `pill` (since 1.50.0: one shape for the lists of a grouped navigation), `grid`, `sortable`, `group`, `handle`, `collapsible`, `collapsed`, `count`, `cards`, `stack-below`, `drop`, `drop-label` (since 1.43.0), `mouse`, `actions` (since 1.51.0: for all its rows that can be swiped) |
+| `<glk-list-item>` | List row (icon + title + subtitle + trailing); an `interactive` row is a button for the keyboard; `selected` for the entry beside its detail; slots `title-trailing` and `extra` (since 1.35.0); parts `leading` and `trailing` (since 1.36.0); slots `start` and `end` for what a swipe uncovers (since 1.51.0) | `title`, `subtitle`, `interactive`, `selected`, `center`, `container`, `no-drag`, `handle`, `mouse`, `actions` (since 1.51.0) |
+| `<glk-swipe>` | A row that uncovers an action when it is swiped, as in mail and task lists; around any row, while a `<glk-list-item>` takes the actions itself (since 1.51.0) | `mouse`, `actions`, `disabled` |
+| `<glk-swipe-action>` | What a swipe uncovers at one edge of a row: an icon, a word and a tone; `stays` lets the row spring back | `slot`, `value`, `label`, `tone`, `stays`, `disabled` |
 | `<glk-tree>` | Levels that open and close, the WAI-ARIA tree view; children that load on opening, with an error state and a retry; `sortable` | `label`, `selection`, `sortable`, `group` |
 | `<glk-tree-item>` | One level of a tree, with its children nested | `label`, `value`, `expanded`, `selected`, `disabled`, `has-children` |
 | `<glk-table>` | Around a native `<table>`: sortable headers, a sticky header, row actions, an empty state, cards below a width; a fixed first column and rows to choose (since 1.42.0); several sort keys, an action beside a header, `sticky-footer` (since 1.43.0); the row whose detail is open (`current`, since 1.47.0) | `sort`, `direction`, `sticky-header`, `list-below`, `sticky-first`, `selectable`, `select-label`, `select-all-label`, `sticky-footer`, `rank-label` (since 1.43.0), `current` (since 1.47.0) |
@@ -569,6 +572,7 @@ glasskit-elements/
     overlay.js            # Panels in the top layer: placement, the tooltip's behaviour
     top-dialog.js         # The modal dialog on top, for a toast above it
     sortable.js           # Drag and drop for lists, trees and breadcrumbs
+    swipe.js              # The gesture of a swiped row, for glk-swipe and glk-list-item
     components/
       navigation/         # glk-nav, glk-pill, glk-tab-bar, glk-tab-item, glk-tab-dock, glk-tab-accessory, glk-breadcrumbs, ...
       content/            # glk-card, glk-badge, glk-avatar, glk-title, ...
@@ -577,9 +581,9 @@ glasskit-elements/
       feedback/           # glk-progress, glk-modal, glk-toast, glk-popover, glk-tooltip, glk-menu, ...
       containers/         # glk-accordion, glk-list, glk-tree, glk-table, ...
   dist/
-    glasskit-elements.js      # IIFE bundle (1085 KB raw / 246 KB gzipped)
-    glasskit-elements.min.js  # IIFE minified (656 KB raw / 131 KB gzipped)
-    glasskit-elements.esm.js  # ES module bundle (1052 KB raw / 244 KB gzipped)
+    glasskit-elements.js      # IIFE bundle (1130 KB raw / 259 KB gzipped)
+    glasskit-elements.min.js  # IIFE minified (679 KB raw / 137 KB gzipped)
+    glasskit-elements.esm.js  # ES module bundle (1095 KB raw / 256 KB gzipped)
     components/               # one ESM file per element + base.js (GlkElement, GlkFormElement) + words.js (setWords); shared/ holds the modules several of them import
   index.html                  # Landing page
   docs.html                   # Documentation
@@ -600,7 +604,7 @@ glasskit-elements/
 
 The floor is GlassKit's: its tokens are derived with `color-mix()`. The elements also need constructable stylesheets, `ElementInternals`, `delegatesFocus`, `<dialog>` and `inert` — all inside that floor. A few refinements come later and fall back quietly: first-line alignment of toggle, checkbox and radio (`lh`, Firefox 120), the divider of list rows without icon (`:has()`, Firefox 121), right-to-left mirroring of select chevron, toggle thumb and progress fill (`:dir()`, Chrome 120).
 
-Since 1.32.0 the panels that open over the page — `<glk-popover>`, `<glk-tooltip>`, `<glk-menu>`, the "…" of `<glk-breadcrumbs>`, the labels of a rail and the dragged copy of a sortable item — open with the popover API, so these need Chrome and Edge 114, Safari 17 and Firefox 125. A side bar and the upright `<glk-tab-dock>` find their edge everywhere; only the padding for the safe area of the physical side waits for `:dir()` (Chrome 120). Since 1.39.0 `<glk-toast>` goes into the top layer the same way, above an open sheet or modal; without the popover API it stays in the page, as before, and since 1.50.0 in the dialog while one is open. A `<dialog>` of the page's own says that it opens and closes by `toggle` and `beforetoggle` (Chrome 132, Firefox 133, Safari 26); in an older browser a toast notices it with its next `show()`.
+Since 1.32.0 the panels that open over the page — `<glk-popover>`, `<glk-tooltip>`, `<glk-menu>`, the "…" of `<glk-breadcrumbs>`, the labels of a rail and the dragged copy of a sortable item — open with the popover API, so these need Chrome and Edge 114, Safari 17 and Firefox 125. A side bar and the upright `<glk-tab-dock>` find their edge everywhere; only the padding for the safe area of the physical side waits for `:dir()` (Chrome 120). Since 1.39.0 `<glk-toast>` goes into the top layer the same way, above an open sheet or modal; without the popover API it stays in the page, as before, and since 1.50.0 in the dialog while one is open. A `<dialog>` of the page's own says that it opens and closes by `toggle` and `beforetoggle` (Chrome 132, Firefox 133, Safari 26); in an older browser a toast notices it with its next `show()`. Since 1.51.0 they keep clear of the safe areas, and a panel that fits on neither side of its button stays in the window.
 
 One refinement does not fall back quietly: GlassKit's `--gl-label-hidden` (since 1.38.0) needs style queries on custom properties (Chrome 111, Safari 18, Firefox 151). Without them the labels of `<glk-input>`, `<glk-select>` and `<glk-textarea>` stay above their fields. For older browsers set `label-hidden` from a script, or put the rules of a visually hidden label on `::part(label)` in the same container query.
 
@@ -608,7 +612,7 @@ One refinement does not fall back quietly: GlassKit's `--gl-label-hidden` (since
 
 ## 🤖 AI / LLM Reference
 
-[`SKILL.md`](SKILL.md) is a tag-based, machine-readable reference for LLMs and AI copilots. It contains copy-paste-ready HTML for all 56 elements, attribute / slot / event tables, composition patterns, and a common-mistakes section. It is the companion to the class-based `SKILL.md` in [GlassKit CSS](https://github.com/JUNGHERZ/GlassKit) — use both together for complete coverage of the glass stack.
+[`SKILL.md`](SKILL.md) is a tag-based, machine-readable reference for LLMs and AI copilots. It contains copy-paste-ready HTML for all 58 elements, attribute / slot / event tables, composition patterns, and a common-mistakes section. It is the companion to the class-based `SKILL.md` in [GlassKit CSS](https://github.com/JUNGHERZ/GlassKit) — use both together for complete coverage of the glass stack.
 
 ---
 

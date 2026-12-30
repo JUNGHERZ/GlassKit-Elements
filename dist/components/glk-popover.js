@@ -1,5 +1,5 @@
 import { GlkElement } from './base.js';
-import { o as openPanel, f as focusTarget } from './shared/overlay-Cqo4TAXj.js';
+import { o as openPanel, f as focusTarget } from './shared/overlay-CzbVsm1O.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
 

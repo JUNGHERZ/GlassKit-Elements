@@ -1,6 +1,6 @@
 import { GlkElement } from './base.js';
 import { s as scrollLock } from './shared/scroll-lock-CPPPbHHK.js';
-import { p as panelOpenWithin } from './shared/overlay-Cqo4TAXj.js';
+import { p as panelOpenWithin } from './shared/overlay-CzbVsm1O.js';
 import { d as dialogClosed, a as dialogOpened } from './shared/top-dialog-D-LcvBZN.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';

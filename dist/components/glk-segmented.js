@@ -1,7 +1,7 @@
 import { GlkFormElement, markBusy } from './base.js';
 import { a as place, p as patch, s as setText } from './shared/patch-DwCYIpay.js';
 import { r as revealCentered } from './shared/reveal-CjjzoxTa.js';
-import { t as tooltipBehaviour } from './shared/overlay-Cqo4TAXj.js';
+import { t as tooltipBehaviour } from './shared/overlay-CzbVsm1O.js';
 import { a as attachDroplet } from './shared/glasskit-droplet-Dt4YZHNN.js';
 import './glk-menu.js';
 import './glk-menu-item.js';

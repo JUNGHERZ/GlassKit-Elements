@@ -14,7 +14,7 @@
     } catch {}
   </script>
   <title>GlassKit Elements — Showcase</title>
-  <meta name="description" content="Interactive showcase of all 56 GlassKit Elements web components. Buttons, toggles, cards, modals, and more with glassmorphism styling.">
+  <meta name="description" content="Interactive showcase of all 58 GlassKit Elements web components. Buttons, toggles, cards, modals, and more with glassmorphism styling.">
   <meta name="author" content="Jungherz GmbH">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://glasskit-elements.jungherz.com/showcase.html">
@@ -22,13 +22,13 @@
   <link rel="alternate" hreflang="de" href="https://glasskit-elements.jungherz.com/de/showcase.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="GlassKit Elements — Showcase">
-  <meta property="og:description" content="Interactive showcase of all 56 GlassKit Elements web components with glassmorphism styling.">
+  <meta property="og:description" content="Interactive showcase of all 58 GlassKit Elements web components with glassmorphism styling.">
   <meta property="og:url" content="https://glasskit-elements.jungherz.com/showcase.html">
   <meta property="og:site_name" content="GlassKit Elements">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GlassKit Elements — Showcase">
-  <meta name="twitter:description" content="Interactive showcase of all 56 GlassKit Elements web components with glassmorphism styling.">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.50/glasskit.min.css">
+  <meta name="twitter:description" content="Interactive showcase of all 58 GlassKit Elements web components with glassmorphism styling.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.51/glasskit.min.css">
   <script src="/dist/glasskit-elements.min.js"></script>
   <style>
     body {
@@ -99,7 +99,7 @@
       <glk-theme-toggle></glk-theme-toggle>
     </glk-nav>
 
-    <glk-title>Component Showcase v1.50.0</glk-title>
+    <glk-title>Component Showcase v1.51.0</glk-title>
   </div>
 
   <div class="demo-section">
@@ -438,6 +438,33 @@
       </glk-list-item>
     </glk-list>
     <p style="color:var(--gl-color-text-muted);margin:10px 0 12px">Drag a row, hold it on touch, or focus it and press Space.</p>
+
+    <glk-divider></glk-divider>
+
+    <!-- Swipe: glk-swipe-action in a list item, and glk-swipe around a row of its own -->
+    <h2>Swipe</h2>
+    <glk-list id="demo-swipe" header="Inbox" mouse actions="menu">
+      <glk-list-item title="Anna Berg" subtitle="Lunch on Friday?" detail="09:24" interactive>
+        <glk-swipe-action slot="start" value="archive" label="Archive" tone="success"><svg viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg></glk-swipe-action>
+        <glk-swipe-action slot="end" value="delete" label="Delete" tone="error"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></glk-swipe-action>
+      </glk-list-item>
+      <glk-list-item title="Invoice 2024-12" subtitle="Due next week" detail="08:51" interactive>
+        <glk-swipe-action slot="start" value="archive" label="Archive" tone="success"><svg viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg></glk-swipe-action>
+        <glk-swipe-action slot="end" value="delete" label="Delete" tone="error"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></glk-swipe-action>
+      </glk-list-item>
+      <glk-list-item title="Build report" subtitle="All checks are green" detail="Yesterday" interactive>
+        <glk-swipe-action slot="start" value="archive" label="Archive" tone="success"><svg viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg></glk-swipe-action>
+        <glk-swipe-action slot="end" value="delete" label="Delete" tone="error"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></glk-swipe-action>
+      </glk-list-item>
+    </glk-list>
+    <glk-swipe mouse style="margin-top:12px">
+      <glk-swipe-action slot="start" value="done" label="Done" tone="success" stays><svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg></glk-swipe-action>
+      <div style="padding:14px 16px;border:1px solid var(--gl-border-subtle);border-radius:var(--gl-radius-btn)">Water the plants</div>
+    </glk-swipe>
+    <p style="color:var(--gl-color-text-muted);margin:10px 0 12px">Swipe a row with a finger, or drag it with the mouse. A right click has the same actions.</p>
+    <script>
+      document.getElementById('demo-swipe').addEventListener('glk-swiped', (e) => e.target.remove());
+    </script>
 
     <glk-divider></glk-divider>
 

@@ -1,5 +1,6 @@
 import { GlkElement } from './base.js';
 import { s as setText } from './shared/patch-DwCYIpay.js';
+import { a as actionOf, b as attachSwipe } from './shared/swipe-DeVU1o5n.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
 
@@ -37,6 +38,14 @@ const VARIANTS = ['danger', 'accent'];
 // row's ends, and GlassKit's --gl-list-leading-width widens the leading
 // one — a time and a chip before the text. The title of a selected row
 // takes the row's colour, so --gl-list-item-selected-color reaches it.
+//
+// Since 1.51.0 the row uncovers an action when it is swiped, as in mail and
+// task lists: one or two <glk-swipe-action> children, slot="start" and
+// slot="end". The events, mouse, actions="menu" and swipe(side) are those of
+// <glk-swipe> (swipe.js tells the rest); mouse and actions on the <glk-list>
+// hold for all its items. In a sortable list a finger that rests lifts the
+// row, so the menu comes with the mouse and the keyboard only. Tiles are not
+// swiped.
 
 class GlkListItem extends GlkElement {
   static get observedAttributes() {
@@ -52,8 +61,9 @@ class GlkListItem extends GlkElement {
   }
 
   render() {
-    // display:contents wrapper — transparent to layout.
-    const wrap = this.createElement('div');
+    // display:contents wrapper — transparent to layout, until the row can be
+    // swiped: then it is the row's place, GlassKit's .glass-swipe.
+    const wrap = this._place = this.createElement('div');
     wrap.style.display = 'contents';
 
     this._item = this.createElement('li', ['glass-list__item'], { part: 'item' });
@@ -185,6 +195,8 @@ class GlkListItem extends GlkElement {
   }
 
   teardownEvents() {
+    this._swipe?.destroy();
+    this._swipe = null;
     this._leadingSlot?.removeEventListener('slotchange', this._onLeadingSlotChange);
     this._trailingSlot?.removeEventListener('slotchange', this._onTrailingSlotChange);
     this._item?.removeEventListener('click', this._onClick);
@@ -238,7 +250,58 @@ class GlkListItem extends GlkElement {
     this._item.classList.toggle('glass-list__item--card', !grid && Boolean(list?.hasAttribute('cards')));
     this._item.classList.toggle('glass-list__item--stacked', !grid && Boolean(list?._stacked));
     this._item.classList.toggle('glass-list__item--pill', !grid && Boolean(list?._someSelected || list?.hasAttribute('pill')) && !list.hasAttribute('cards'));
+    this._applySwipe();
   }
+
+  /** The <glk-list> around it, or null. */
+  get _list() { return this.parentElement?.localName === 'glk-list' ? this.parentElement : null; }
+
+  /**
+   * Called by its <glk-swipe-action>s as they come, go and change (since
+   * 1.51.0). Asked once the page's turn is over: a render may take one out
+   * and put another in while a finger is on the row.
+   */
+  _applySwipe() {
+    if (this._swipeCheck || !this._item) return;
+    this._swipeCheck = true;
+    queueMicrotask(() => {
+      this._swipeCheck = false;
+      this._swipes();
+    });
+  }
+
+  /** Whether the row can be swiped: with an action, but not as a tile. */
+  _swipes() {
+    if (!this.isConnected) return;
+    const list = this._list;
+    const on = Boolean(actionOf(this, 'start') || actionOf(this, 'end')) && !list?.hasAttribute('grid');
+    if (!on && !this._swipe) return;
+    // Beside a card the action is as high as the card; in a pane it has the
+    // place of the chosen row's pill.
+    this._place.classList.toggle('glass-swipe', on);
+    this._place.classList.toggle('glass-swipe--inset', on && !this._item.classList.contains('glass-list__item--card'));
+    if (on && !this._swipe) {
+      const has = name => this.hasAttribute(name) || Boolean(list?.hasAttribute(name));
+      this._place.style.display = 'block';
+      this._item.classList.add('glass-swipe__row');
+      this._swipe = attachSwipe(this, {
+        place: this._place,
+        row: this._item,
+        mouse: () => has('mouse') && !list?.hasAttribute('sortable'),
+        menu: () => (this.getAttribute('actions') ?? list?.getAttribute('actions')) === 'menu',
+        taken: () => Boolean(this._list?._sort?.dragging),
+        sorts: () => Boolean(this._sortable),
+      });
+    } else if (!on) {
+      this._place.style.display = 'contents';
+      this._item.classList.remove('glass-swipe__row');
+      this._swipe.destroy();
+      this._swipe = null;
+    }
+  }
+
+  /** Does what a swipe does, without a finger (since 1.51.0): see <glk-swipe>. */
+  swipe(side) { return this._swipe?.swipe(side) ?? false; }
 
   /**
    * Called by a sortable list: the row takes the focus and says what it is
@@ -339,6 +402,14 @@ class GlkListItem extends GlkElement {
     if (v) this.setAttribute('detail', v);
     else this.removeAttribute('detail');
   }
+
+  /** Whether the row is swiped with a mouse too (since 1.51.0); on the <glk-list> for all of them. */
+  get mouse() { return this.getBoolAttr('mouse'); }
+  set mouse(v) { this.setBoolAttr('mouse', v); }
+
+  /** "menu" (since 1.51.0): the actions lie in a menu as well; on the <glk-list> for all of them. */
+  get actions() { return this.getAttribute('actions') === 'menu' ? 'menu' : null; }
+  set actions(v) { if (v === 'menu') this.setAttribute('actions', 'menu'); else this.removeAttribute('actions'); }
 
   get selected() { return this.getBoolAttr('selected'); }
   set selected(v) { this.setBoolAttr('selected', v); }

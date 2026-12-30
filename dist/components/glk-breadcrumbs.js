@@ -1,6 +1,6 @@
 import { GlkElement } from './base.js';
 import { k as keyed, p as patch, a as place } from './shared/patch-DwCYIpay.js';
-import { t as tooltipBehaviour } from './shared/overlay-Cqo4TAXj.js';
+import { t as tooltipBehaviour } from './shared/overlay-CzbVsm1O.js';
 import { j as joinGroup } from './shared/sortable-SV7O3Jbm.js';
 import './glk-menu.js';
 import './glk-menu-item.js';

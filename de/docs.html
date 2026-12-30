@@ -14,7 +14,7 @@
     } catch {}
   </script>
   <title>GlassKit Elements — Dokumentation</title>
-  <meta name="description" content="Vollständige Dokumentation aller 56 GlassKit Elements Web Components. Installation, API-Referenz, Attribute, Events und Live-Beispiele.">
+  <meta name="description" content="Vollständige Dokumentation aller 58 GlassKit Elements Web Components. Installation, API-Referenz, Attribute, Events und Live-Beispiele.">
   <meta name="keywords" content="glasskit elements, dokumentation, web components, api referenz, glassmorphism, custom elements">
   <meta name="author" content="Jungherz GmbH">
   <meta name="robots" content="index, follow">
@@ -23,14 +23,14 @@
   <link rel="alternate" hreflang="en" href="https://glasskit-elements.jungherz.com/docs.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="GlassKit Elements — Dokumentation">
-  <meta property="og:description" content="Vollständige Dokumentation aller 56 GlassKit Elements Web Components mit Live-Beispielen.">
+  <meta property="og:description" content="Vollständige Dokumentation aller 58 GlassKit Elements Web Components mit Live-Beispielen.">
   <meta property="og:url" content="https://glasskit-elements.jungherz.com/de/docs.html">
   <meta property="og:site_name" content="GlassKit Elements">
   <meta property="og:locale" content="de_DE">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GlassKit Elements — Dokumentation">
-  <meta name="twitter:description" content="Vollständige Dokumentation aller 56 GlassKit Elements Web Components mit Live-Beispielen.">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.50/glasskit.min.css">
+  <meta name="twitter:description" content="Vollständige Dokumentation aller 58 GlassKit Elements Web Components mit Live-Beispielen.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.51/glasskit.min.css">
   <script src="/dist/glasskit-elements.min.js"></script>
   <script src="words.js"></script>
   <style>
@@ -266,7 +266,7 @@
     <aside class="docs-sidebar">
       <div class="docs-sidebar__title">&#129482; <a href="../de/">GlassKit Elements</a></div>
       <div class="docs-sidebar__subtitle">Web Components f&uuml;r GlassKit CSS.</div>
-      <div class="docs-sidebar__version">v1.50.0 &ndash; Jungherz GmbH</div>
+      <div class="docs-sidebar__version">v1.51.0 &ndash; Jungherz GmbH</div>
 
       <div class="docs-sidebar__group">
         <div class="docs-sidebar__group-title">Grundlagen</div>
@@ -341,6 +341,7 @@
         <div class="docs-sidebar__group-title">Container</div>
         <a class="docs-sidebar__link" href="#glk-accordion">glk-accordion</a>
         <a class="docs-sidebar__link" href="#glk-list">glk-list</a>
+        <a class="docs-sidebar__link" href="#glk-swipe">glk-swipe</a>
         <a class="docs-sidebar__link" href="#glk-tree">glk-tree</a>
         <a class="docs-sidebar__link" href="#glk-table">glk-table</a>
         <a class="docs-sidebar__link" href="#glk-month">glk-month</a>
@@ -367,11 +368,11 @@
       <!-- Hero -->
       <div class="docs-hero">
         <h1>GlassKit Elements</h1>
-        <p>Vollst&auml;ndige Referenz f&uuml;r alle 56 Web Components &ndash; entwickelt von Jungherz GmbH. Vanilla JS, Shadow DOM, native Formular-Teilnahme.</p>
+        <p>Vollst&auml;ndige Referenz f&uuml;r alle 58 Web Components &ndash; entwickelt von Jungherz GmbH. Vanilla JS, Shadow DOM, native Formular-Teilnahme.</p>
         <div class="docs-hero__badges">
-          <span class="docs-hero__badge">v1.50.0</span>
+          <span class="docs-hero__badge">v1.51.0</span>
           <span class="docs-hero__badge">Shadow DOM</span>
-          <span class="docs-hero__badge">56 Komponenten</span>
+          <span class="docs-hero__badge">58 Komponenten</span>
           <span class="docs-hero__badge">Vanilla JS</span>
         </div>
       </div>
@@ -382,7 +383,7 @@
 
         <h3>CDN (schnellste Variante)</h3>
         <div class="docs-code"><span class="cmt">&lt;!-- 1. GlassKit CSS --&gt;</span>
-<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.50/glasskit.min.css"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.51/glasskit.min.css"</span><span class="tag">&gt;</span>
 
 <span class="cmt">&lt;!-- 2. GlassKit Elements --&gt;</span>
 <span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="val">"https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"</span><span class="tag">&gt;&lt;/script&gt;</span></div>
@@ -564,7 +565,7 @@ setWords(<span class="val">'de'</span>, {
         <p><strong>Was die Seite selbst sagt,</strong> bleibt ihre Sache: Labels, Titel, Hinweise, Optionen, die <code>unit</code> eines <a href="#glk-range"><code>&lt;glk-range&gt;</code></a>.</p>
         <p>Alle Wörter auf Deutsch, zum Kopieren. Es ist die Liste, die diese Seite setzt; die englischen Texte stehen in der <a href="../docs.html#words">englischen Doku</a>.</p>
         <div class="docs-code">setWords(<span class="val">'de'</span>, {
-  close: <span class="val">'Schließen'</span>, copy: <span class="val">'Kopieren'</span>, copied: <span class="val">'Kopiert'</span>, reveal: <span class="val">'Passwort anzeigen'</span>, current: <span class="val">'aktuell'</span>,
+  actions: <span class="val">'Aktionen'</span>, close: <span class="val">'Schließen'</span>, copy: <span class="val">'Kopieren'</span>, copied: <span class="val">'Kopiert'</span>, reveal: <span class="val">'Passwort anzeigen'</span>, current: <span class="val">'aktuell'</span>,
   done: <span class="val">'erledigt'</span>, other: <span class="val">'Andere'</span>, denied: <span class="val">'verweigert'</span>, inherited: <span class="val">'geerbt'</span>, more: <span class="val">'{count} weitere'</span>,
   breadcrumbs: { label: <span class="val">'Pfad'</span>, more: <span class="val">'{count} weitere Ebenen'</span>, moreOne: <span class="val">'{count} weitere Ebene'</span> },
   calendar: { prev: <span class="val">'Voriger Monat'</span>, next: <span class="val">'Nächster Monat'</span> },
@@ -2415,6 +2416,7 @@ menu.addEventListener(<span class="val">'glk-select'</span>, (event) =&gt; {
 <span class="cls">glk-sheet::part(close)</span> { <span class="attr">background</span>: <span class="val">transparent</span>; <span class="attr">border-color</span>: <span class="val">transparent</span>; <span class="attr">box-shadow</span>: <span class="val">none</span>; }
 <span class="cls">glk-sheet::part(close):focus-visible</span> { <span class="attr">box-shadow</span>: <span class="val">var(--gl-shadow-focus)</span>; }</div>
           <p id="glk-sheet-side"><strong>An einer Seite, nicht-modal</strong> (seit 1.35.0): <code>placement="end"</code> oder <code>"start"</code> setzt das Panel an diese Seite des Fensters, so hoch wie das Fenster weniger 16&nbsp;px an beiden Enden, 440&nbsp;px breit (GlassKits <code>--gl-sheet-side-inset</code> und <code>--gl-sheet-side-width</code>), es gleitet von dieser Seite herein, von rechts nach links gespiegelt, ohne Griff und mit nebeneinanderstehenden Aktionen &mdash; ein Seitenpanel auf dem Desktop. <code>modeless</code> öffnet es mit <code>show()</code> statt <code>showModal()</code>: kein Scrim, die Seite bleibt bedienbar und ihre gewählte Zeile sichtbar, ein später geöffnetes Modal liegt darüber, Escape darin schließt es und ein Klick daneben nicht, und der Fokus geht beim Öffnen ins Panel &mdash; oder zu dem, was <code>autofocus</code> trägt &mdash; und beim Schließen dorthin zurück, wo er herkam. Seit 1.36.0 schließt ein Popover oder Menü, das in einem nicht-modalen Sheet offen ist, bei Escape zuerst &mdash; vorher schloss das Sheet und ließ es offen in der obersten Ebene &mdash;, und GlassKits <code>--gl-sheet-side-inset-block-start</code> und <code>-block-end</code> setzen oben und unten für sich, unter einer festen Leiste der Seite.</p>
+          <p>Seit 1.51.0 hält sich ein Sheet an der Seite aus den Safe Areas heraus (GlassKit 1.51.0): In einer Web-App auf dem Home-Bildschirm, mit <code>viewport-fit=cover</code>, lag sein Kopf unter der Statusleiste. Ebenso ein <code>&lt;glk-modal&gt;</code>, das höher ist als das Fenster, ein <code>&lt;glk-toast&gt;</code> und was sich neben seinem Knopf öffnet: <code>&lt;glk-menu&gt;</code>, <code>&lt;glk-popover&gt;</code> und <code>&lt;glk-tooltip&gt;</code>. Eigene Abstände, die das umgingen, können weg.</p>
           <div class="docs-preview" style="display:flex;gap:12px;flex-wrap:wrap;">
             <glk-button size="sm auto" variant="secondary" id="docs-side-open">An der Seite öffnen</glk-button>
             <glk-button size="sm auto" variant="secondary" id="docs-modeless-open">Nicht-modal öffnen</glk-button>
@@ -2546,6 +2548,8 @@ menu.addEventListener(<span class="val">'glk-select'</span>, (event) =&gt; {
             <tr><td><code>subtitle</code></td><td>glk-list-item</td><td>Sekundärtext (muted, optional)</td></tr>
             <tr><td><code>interactive</code></td><td>glk-list-item</td><td>Hover- / Focus- / Active-States + feuert <code>glk-click</code>; seit 1.32.0 ein Button für Tastatur und assistive Technologien: in der Tab-Reihenfolge, Enter und Leertaste klicken ihn &mdash; in einer sortierbaren Liste nimmt die Leertaste das Item auf &mdash;, ein Fokusring erscheint</td></tr>
             <tr><td><code>container</code></td><td>glk-list-item</td><td>In einer sortierbaren Liste: nimmt ein abgelegtes Item in sich auf, ein Untermenü (seit 1.32.0)</td></tr>
+            <tr><td><code>mouse</code></td><td>glk-list, glk-list-item</td><td>Zeilen mit einer Wisch-Aktion lassen sich auch mit der Maus wischen (seit 1.51.0) &mdash; siehe <a href="#glk-swipe"><code>&lt;glk-swipe&gt;</code></a></td></tr>
+            <tr><td><code>actions</code></td><td>glk-list, glk-list-item</td><td><code>menu</code>: Ihre Wisch-Aktionen liegen auch in einem Menü (seit 1.51.0)</td></tr>
             <tr><td><code>no-drag</code></td><td>glk-list-item</td><td>In einer sortierbaren Liste: bleibt, wo es ist (seit 1.32.0)</td></tr>
             <tr><td><code>selected</code></td><td>glk-list-item</td><td>Der Eintrag, den eine Liste neben ihrem Detail zeigt: eine Pille aus Glas, <code>aria-current="true"</code> an der Zeile; die Seite setzt es (seit 1.34.0)</td></tr>
             <tr><td><code>center</code></td><td>glk-list-item</td><td>Zentrierte Single-Text-Variante (z.B. für Aktionszeilen)</td></tr>
@@ -2561,8 +2565,9 @@ menu.addEventListener(<span class="val">'glk-select'</span>, (event) =&gt; {
             <tr><td><code>title-trailing</code></td><td>glk-list-item</td><td>Neben dem Titel &mdash; ein Badge wie &bdquo;KI&ldquo;, eine Marke &mdash;; rückt unter den Titel, wo die Zeile zu schmal ist (seit 1.35.0)</td></tr>
             <tr><td><code>extra</code></td><td>glk-list-item</td><td>Unter dem Untertitel: ein Link (&bdquo;Rückgängig&ldquo;), eine Reihe Chips (seit 1.35.0)</td></tr>
             <tr><td><code>handle</code></td><td>glk-list-item</td><td>Ein Griff am Zeilenende, mit <code>handle="start"</code> an ihrem Anfang (seit 1.34.0): In einer sortierbaren Liste startet ein Zeiger das Ziehen nur dort, ein Finger sofort; die Tastatur nimmt das Item weiter auf seiner Zeile auf (seit 1.32.0)</td></tr>
+            <tr><td><code>start</code>, <code>end</code></td><td>glk-list-item</td><td>Je ein <code>&lt;glk-swipe-action&gt;</code>: was ein Wisch freilegt (seit 1.51.0) &mdash; siehe <a href="#glk-swipe"><code>&lt;glk-swipe&gt;</code></a></td></tr>
           </table>
-          <p><strong>Events:</strong> <code>glk-click</code> auf <code>&lt;glk-list-item&gt;</code>, sobald <code>interactive</code> gesetzt ist. Eine sortierbare Liste sendet die <code>glk-sort</code>-Ereignisse und nimmt <code>messages</code>, die Texte, die sie ansagt &mdash; siehe <a href="#sorting">Sortieren</a>. Seit 1.42.0 sendet eine einklappbare Liste <code>glk-toggle</code> <code>{ collapsed }</code>, wenn ihr Kopf sie einklappt oder öffnet und wenn ein Ziehen sie öffnet.</p>
+          <p><strong>Events:</strong> <code>glk-click</code> auf <code>&lt;glk-list-item&gt;</code>, sobald <code>interactive</code> gesetzt ist. Eine sortierbare Liste sendet die <code>glk-sort</code>-Ereignisse und nimmt <code>messages</code>, die Texte, die sie ansagt &mdash; siehe <a href="#sorting">Sortieren</a>. Seit 1.42.0 sendet eine einklappbare Liste <code>glk-toggle</code> <code>{ collapsed }</code>, wenn ihr Kopf sie einklappt oder öffnet und wenn ein Ziehen sie öffnet. Seit 1.51.0 sendet eine Zeile mit einer Wisch-Aktion <code>glk-swipe</code> und <code>glk-swiped</code> und hat die Methode <code>swipe(side)</code>.</p>
           <p><strong>Parts</strong> (seit 1.34.0): <code>item</code>, die Zeile, und <code>handle</code> an <code>&lt;glk-list-item&gt;</code>; seit 1.35.0 auch <code>title</code>, <code>subtitle</code>, <code>title-trailing</code> und <code>extra</code>, seit 1.36.0 <code>leading</code> und <code>trailing</code>; <code>header</code> und <code>list</code> an <code>&lt;glk-list&gt;</code>, seit 1.42.0 auch <code>fold</code>, der Button eines einklappbaren Kopfs, und <code>count</code>, seit 1.47.0 <code>drop-label</code>. GlassKits <code>--gl-list-title-size</code>, <code>--gl-list-title-weight</code> und <code>--gl-list-subtitle-size</code> setzen die Schrift einer Zeile (seit 1.35.0), und <code>--gl-list-item-selected-inset</code>, <code>-radius</code>, <code>-shadow</code>, <code>-color</code> und <code>-weight</code> formen die <a href="#glk-list-selected">gewählte Zeile</a> &mdash; <code>0</code>, <code>0</code>, <code>none</code> ergeben eine flache Tönung über die ganze Zeile; an der Liste gesetzt, formen Abstand und Radius auch Hover, Druck und Ring der Zeilen daneben (GlassKit 1.47.0). Seit 1.36.0 nimmt der Titel der gewählten Zeile die Farbe der Zeile an, sodass <code>-color</code> ihn erreicht, und <code>--gl-list-leading-width</code> verbreitert die Leading-Box &mdash; eine Uhrzeit und ein Chip vor dem Text &mdash;, die Trennlinien folgen ihr.</p>
           <div class="docs-preview">
             <glk-list aria-label="Verlauf" style="--gl-list-item-min-height: 64px">
@@ -2670,6 +2675,123 @@ list.addEventListener(<span class="val">'glk-toggle'</span>, (event) =&gt; prefs
           <p id="glk-list-stack"><strong>Zeilen, die stapeln</strong> (seit 1.43.0): <code>stack-below="400px"</code> &mdash; die eigene Breite der Liste, gemessen, wie <code>&lt;glk-table list-below&gt;</code> sich misst &mdash; setzt unter dieser Breite den Inhalt am Ende jeder Zeile unter ihren Text, GlassKits <code>.glass-list__item--stacked</code>: Zwei Buttons am Ende einer Zeile behielten auf dem Telefon ihre Breite und kürzten den Titel auf nichts. Die Property <code>stacked</code> sagt, ob sie es gerade tut.</p>
           <p id="glk-list-drop"><strong>Eine Liste, die ein Element als Ganzes nimmt</strong> (seit 1.43.0): <code>drop="list"</code>, mit <code>sortable</code> und einer <code>group</code>, macht die Liste als Ganzes zum Ziel, auch solange sie Zeilen hat &mdash; eine Spalte eines Boards, deren Reihenfolge die Seite hält. Sie leuchtet auf, wo immer das Element über ihr ist, ohne Linie zwischen den Zeilen; <code>glk-sort</code> sagt <code>to: { container: die Liste, index: null }</code> und <code>target: null</code>. Nicht abgebrochen, geht das Element an das Ende der Liste, und die Seite setzt es dorthin, wo ihre Reihenfolge es will; abgebrochen, bleibt es, wo es herkam. Ihre eigenen Elemente können nicht wieder in ihr landen, und die Tastatur passiert eine solche Liste in einem Schritt. <code>drop-label</code> sagt, was das Ablegen bewirkt, &bdquo;Auf Erledigt setzen&ldquo;, in der leuchtenden Liste: gleich unter dem Kopf, oben im sichtbaren Teil, wenn eine lange Liste scrollt, wo nötig in zwei Zeilen, und in der Mitte einer leeren Liste (seit 1.47.0). Das gezogene Element weicht den Worten aus; vorher standen sie in der Mitte der Liste, in einer langen außer Sicht, in einer kurzen unter dem gezogenen Element. <code>--gl-list-drop-label-top</code> (8px) an der Liste hält sie von einer Leiste über ihrer Oberkante frei, und der Part <code>drop-label</code> erreicht sie. Eine leuchtende Liste aus Karten oder Kacheln hat die Ecken der Karten und ihren Ring 4&nbsp;px davor (GlassKit 1.46.1); eine Spalte, die scrollt, braucht 6&nbsp;px Innenabstand, damit er zu sehen ist. <strong>Properties</strong> seit 1.43.0: <code>cards</code>, <code>stackBelow</code>, <code>stacked</code>, <code>drop</code>, <code>dropLabel</code>.</p>
           <div class="docs-code"><span class="tag">&lt;glk-list</span> <span class="attr">sortable</span> <span class="attr">group</span>=<span class="val">"status"</span> <span class="attr">header</span>=<span class="val">"Erledigt"</span> <span class="attr">drop</span>=<span class="val">"list"</span> <span class="attr">drop-label</span>=<span class="val">"Auf Erledigt setzen"</span><span class="tag">&gt;</span>…<span class="tag">&lt;/glk-list</span><span class="tag">&gt;</span></div>
+        </div>
+
+        <div class="docs-component" id="glk-swipe">
+          <h3><code>&lt;glk-swipe&gt;</code> + <code>&lt;glk-swipe-action&gt;</code></h3>
+          <p>Eine Zeile, die eine Aktion freilegt, wenn man sie wischt, wie in Mail- und Aufgabenlisten (seit 1.51.0): in die eine Richtung archivieren, in die andere löschen. Die Zeile nimmt ein oder zwei <code>&lt;glk-swipe-action&gt;</code>, <code>slot="start"</code> und <code>slot="end"</code>, den Rand, an dem die Aktion liegt; ein Wisch von diesem Rand weg bringt sie zum Vorschein, von rechts nach links gespiegelt. In einer <a href="#glk-list"><code>&lt;glk-list&gt;</code></a> nehmen die Einträge die Aktionen selbst, <code>&lt;glk-swipe&gt;</code> umschließt jede andere Zeile. Neben der Zeile kommt ein Feld aus getöntem Glas hervor, erst mit dem Icon, dann mit dem Wort; sobald Loslassen es tut, nimmt es die volle Farbe an. Farbe heißt: Es zählt. Probier es aus, hier auch mit der Maus:</p>
+          <div class="docs-preview" id="docs-swipe" style="display:flex;flex-direction:column;gap:12px;">
+            <glk-list header="Posteingang" mouse actions="menu">
+              <glk-list-item title="Anna Berg" subtitle="Mittagessen am Freitag?" detail="09:24" interactive>
+                <glk-swipe-action slot="start" value="archive" label="Archivieren" tone="success"><svg viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg></glk-swipe-action>
+                <glk-swipe-action slot="end" value="delete" label="Löschen" tone="error"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></glk-swipe-action>
+              </glk-list-item>
+              <glk-list-item title="Rechnung 2024-12" subtitle="Fällig nächste Woche" detail="08:51" interactive>
+                <glk-swipe-action slot="start" value="archive" label="Archivieren" tone="success"><svg viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg></glk-swipe-action>
+                <glk-swipe-action slot="end" value="delete" label="Löschen" tone="error"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></glk-swipe-action>
+              </glk-list-item>
+              <glk-list-item title="Baubericht" subtitle="Alle Prüfungen sind grün" detail="Gestern" interactive>
+                <glk-swipe-action slot="start" value="archive" label="Archivieren" tone="success"><svg viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg></glk-swipe-action>
+                <glk-swipe-action slot="end" value="delete" label="Löschen" tone="error"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></glk-swipe-action>
+              </glk-list-item>
+              <glk-list-item title="Reiseplan" subtitle="Tickets im Anhang" detail="Montag" interactive>
+                <glk-swipe-action slot="start" value="archive" label="Archivieren" tone="success"><svg viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg></glk-swipe-action>
+                <glk-swipe-action slot="end" value="delete" label="Löschen" tone="error"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></glk-swipe-action>
+              </glk-list-item>
+            </glk-list>
+            <span data-docs-swipe-out style="opacity:.75;font-size:13px">wartet auf glk-swiped…</span>
+            <glk-toast id="docs-swipe-toast" duration="8000"></glk-toast>
+          </div>
+          <p><strong>In einer Liste</strong> kommen die Aktionen direkt in den Eintrag:</p>
+          <div class="docs-code"><span class="tag">&lt;glk-list</span> <span class="attr">header</span>=<span class="val">"Posteingang"</span> <span class="attr">actions</span>=<span class="val">"menu"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;glk-list-item</span> <span class="attr">title</span>=<span class="val">"Anna Berg"</span> <span class="attr">subtitle</span>=<span class="val">"Mittagessen am Freitag?"</span> <span class="attr">interactive</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;glk-swipe-action</span> <span class="attr">slot</span>=<span class="val">"start"</span> <span class="attr">value</span>=<span class="val">"archive"</span> <span class="attr">label</span>=<span class="val">"Archivieren"</span> <span class="attr">tone</span>=<span class="val">"success"</span><span class="tag">&gt;</span><span class="tag">&lt;svg&gt;</span>…<span class="tag">&lt;/svg&gt;</span><span class="tag">&lt;/glk-swipe-action&gt;</span>
+    <span class="tag">&lt;glk-swipe-action</span> <span class="attr">slot</span>=<span class="val">"end"</span> <span class="attr">value</span>=<span class="val">"delete"</span> <span class="attr">label</span>=<span class="val">"Löschen"</span> <span class="attr">tone</span>=<span class="val">"error"</span><span class="tag">&gt;</span><span class="tag">&lt;svg&gt;</span>…<span class="tag">&lt;/svg&gt;</span><span class="tag">&lt;/glk-swipe-action&gt;</span>
+  <span class="tag">&lt;/glk-list-item&gt;</span>
+<span class="tag">&lt;/glk-list&gt;</span>
+
+<span class="cmt">// Die Zeile ist fort: Jetzt zeichnet die Seite die Liste ohne sie.</span>
+list.addEventListener(<span class="val">'glk-swiped'</span>, (event) =&gt; {
+  <span class="tag">const</span> { value } = event.detail;                    <span class="cmt">// 'archive', 'delete'</span>
+  store.move(event.target.dataset.id, value);
+  render();
+});
+
+<span class="cmt">// Erst fragen: Abgebrochen springt die Zeile zurück.</span>
+list.addEventListener(<span class="val">'glk-swipe'</span>, (event) =&gt; {
+  <span class="tag">if</span> (event.detail.value !== <span class="val">'delete'</span> || !mustAsk) <span class="tag">return</span>;
+  event.preventDefault();
+  sheet.show();                                      <span class="cmt">// später: row.swipe('end'), oder selbst entfernen</span>
+});</div>
+          <p><strong>Um eine eigene Zeile</strong>, einen Link, eine Karte, was es auch ist. Eine Aktion mit <code>stays</code> lässt die Zeile, wo sie ist: Sie springt zurück, und beim nächsten Mal darf die Aktion anders heißen:</p>
+          <div class="docs-preview" id="docs-swipe-own" style="display:flex;flex-direction:column;gap:12px;overflow-x:clip;">
+            <glk-swipe mouse>
+              <glk-swipe-action slot="start" value="done" label="Erledigt" tone="success" stays><svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg></glk-swipe-action>
+              <glk-swipe-action slot="end" value="delete" label="Löschen" tone="error"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></glk-swipe-action>
+              <div style="padding:14px 16px;border:1px solid var(--gl-border-subtle);border-radius:var(--gl-radius-btn)"><b data-docs-task>Pflanzen gießen</b><br><small style="opacity:.75">Eine Zeile der Seite selbst</small></div>
+            </glk-swipe>
+            <glk-swipe mouse>
+              <glk-swipe-action slot="start" value="done" label="Erledigt" tone="success" stays><svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg></glk-swipe-action>
+              <glk-swipe-action slot="end" value="delete" label="Löschen" tone="error"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></glk-swipe-action>
+              <div style="padding:14px 16px;border:1px solid var(--gl-border-subtle);border-radius:var(--gl-radius-btn)"><b data-docs-task>Elektriker anrufen</b><br><small style="opacity:.75">Eine Zeile der Seite selbst</small></div>
+            </glk-swipe>
+          </div>
+          <div class="docs-code"><span class="tag">&lt;glk-swipe&gt;</span>
+  <span class="tag">&lt;glk-swipe-action</span> <span class="attr">slot</span>=<span class="val">"start"</span> <span class="attr">value</span>=<span class="val">"done"</span> <span class="attr">label</span>=<span class="val">"Erledigt"</span> <span class="attr">tone</span>=<span class="val">"success"</span> <span class="attr">stays</span><span class="tag">&gt;</span><span class="tag">&lt;svg&gt;</span>…<span class="tag">&lt;/svg&gt;</span><span class="tag">&lt;/glk-swipe-action&gt;</span>
+  <span class="tag">&lt;glk-swipe-action</span> <span class="attr">slot</span>=<span class="val">"end"</span> <span class="attr">value</span>=<span class="val">"delete"</span> <span class="attr">label</span>=<span class="val">"Löschen"</span> <span class="attr">tone</span>=<span class="val">"error"</span><span class="tag">&gt;</span><span class="tag">&lt;svg&gt;</span>…<span class="tag">&lt;/svg&gt;</span><span class="tag">&lt;/glk-swipe-action&gt;</span>
+  <span class="tag">&lt;a</span> <span class="attr">class</span>=<span class="val">"task"</span> <span class="attr">href</span>=<span class="val">"/tasks/7"</span><span class="tag">&gt;</span>Pflanzen gießen<span class="tag">&lt;/a&gt;</span>
+<span class="tag">&lt;/glk-swipe&gt;</span></div>
+          <table class="docs-table">
+            <tr><th>Attribut</th><th>Komponente</th><th>Beschreibung</th></tr>
+            <tr><td><code>slot</code></td><td>glk-swipe-action</td><td><code>start</code> oder <code>end</code>, der Rand, an dem die Aktion liegt</td></tr>
+            <tr><td><code>value</code></td><td>glk-swipe-action</td><td>Was die Events sagen; ohne Wert das Label</td></tr>
+            <tr><td><code>label</code></td><td>glk-swipe-action</td><td>Das Wort im Feld und im Menü: ein oder zwei Wörter. Höchstens zwei Zeilen, und es zeigt sich, sobald es passt</td></tr>
+            <tr><td><code>tone</code></td><td>glk-swipe-action</td><td><code>primary</code> (Vorgabe), <code>success</code>, <code>warning</code>, <code>error</code>, <code>info</code>. <code>error</code> steht im Menü als das, was löscht</td></tr>
+            <tr><td><code>stays</code></td><td>glk-swipe-action</td><td>Die Zeile springt zurück, statt zu gehen: als gelesen markieren, oder eine Frage, die vorher gestellt wird</td></tr>
+            <tr><td><code>disabled</code></td><td>glk-swipe-action, glk-swipe</td><td>Diese Seite gibt ein wenig nach und tut nichts; an <code>&lt;glk-swipe&gt;</code> wird nichts gewischt</td></tr>
+            <tr><td><code>mouse</code></td><td>glk-swipe, glk-list-item, glk-list</td><td>Auch mit der Maus. Vorgabe sind nur Finger und Stift: Am Schreibtisch zieht die Maus Zeilen anderswohin und markiert ihren Text. In einer Liste mit <code>sortable</code> sortiert die Maus</td></tr>
+            <tr><td><code>actions</code></td><td>glk-swipe, glk-list-item, glk-list</td><td><code>menu</code>: Dieselben Aktionen auch in einem <a href="#glk-menu"><code>&lt;glk-menu&gt;</code></a>: auf Rechtsklick, auf der Kontextmenü-Taste und unter einem Finger, der auf der Zeile ruht</td></tr>
+          </table>
+          <table class="docs-table">
+            <tr><th>Slot</th><th>Komponente</th><th>Zweck</th></tr>
+            <tr><td><code>default</code></td><td>glk-swipe</td><td>Die Zeile</td></tr>
+            <tr><td><code>start</code>, <code>end</code></td><td>glk-swipe, glk-list-item</td><td>Je ein <code>&lt;glk-swipe-action&gt;</code></td></tr>
+            <tr><td><code>default</code></td><td>glk-swipe-action</td><td>Das Icon: ein <code>&lt;svg&gt;</code>, ein Icon aus einer Schrift, ein eigenes Element. Es bleibt dein Knoten und wird gezeigt, nicht kopiert</td></tr>
+          </table>
+          <p><strong>Events</strong> an der Zeile, beide <code>{ side, value }</code>. <code>glk-swipe</code> kommt beim Loslassen jenseits des Punkts, ab dem es zählt, bevor etwas geht; es ist abbrechbar, und abgebrochen springt die Zeile zurück. <code>glk-swiped</code> kommt, sobald die Zeile aus dem Blick und ihr Platz geschlossen ist, mit <code>stays</code> sofort: Hier ändert die Seite ihren Zustand.</p>
+          <p id="glk-swipe-state"><strong>Das Element nimmt keine Zeile weg.</strong> Einer Seite, die aus ihrem Zustand zeichnet, darf kein Knoten fehlen, also ist das Entfernen ihre Sache, im selben Zug oder einen Moment später. Eine Zeile, die nach 150&nbsp;ms noch da ist, kommt wieder in den Blick, wie nach einem Fehler. Dauert die Antwort länger, setze so lange <code>hidden</code> an der Zeile. Gib jeder Zeile den Schlüssel ihres Datensatzes, wie bei jeder Liste, die sich bewegt: Ein Element, das für den nächsten Datensatz wiederverwendet wird, würde seinen Platz noch einmal öffnen.</p>
+          <p id="glk-swipe-gesture"><strong>Was ein Finger tut,</strong> entscheidet sich auf den ersten 10&nbsp;px: Mehr quer als längs ist ein Wisch, alles andere scrollt die Seite. Die Aktion zählt ab 30&nbsp;% der Zeilenbreite, mindestens 84&nbsp;px und höchstens 132&nbsp;px, allein nach der Strecke: Ein schneller Schnipser würde den Moment überspringen, in dem man sieht, was geschehen wird. Der Weg zurück nimmt die Farbe wieder weg. Eine Berührung, die am Bildschirmrand beginnt, 24&nbsp;px breit, ist der Weg zurück des Browsers; ist die Seite vergrößert, wird nichts gewischt, und der Finger schiebt sie. Was einen Finger seitwärts selbst nimmt, ein Regler oder ein Textfeld, behält ihn, ebenso ein eigener Teil, der bei <code>pointerdown</code> <code>preventDefault()</code> aufruft. Das Loslassen klickt nichts.</p>
+          <p id="glk-swipe-menu"><strong>Eine Geste darf nicht der einzige Weg sein</strong> (WCAG 2.5.1 und 2.5.7): Dieselbe Aktion gehört in den geöffneten Eintrag oder auf einen Knopf. <code>actions="menu"</code> hilft, wo es keinen solchen Ort gibt: Wer keinen Finger hat oder keinen, der wischt, findet die Aktionen unter der rechten Maustaste, auf der Kontextmenü-Taste und auf dem Telefon unter einem Finger, der auf der Zeile ruht; <code>setWords()</code> benennt das Menü (<code>actions</code>). In einer sortierbaren Liste hebt ein ruhender Finger die Zeile, dort kommt das Menü also mit Maus und Tastatur. <code>swipe(side)</code> an der Zeile tut, was ein Wisch tut, für einen eigenen Knopf: dieselben Events, derselbe Weg hinaus. Es gibt <code>false</code> zurück, wenn auf der Seite keine Aktion liegt oder die Seite abgebrochen hat.</p>
+          <p><strong>Wo die Zeile verschwindet,</strong> bestimmt, was um sie liegt: in einer Liste am Rand ihrer Fläche, sonst am Rand des Bildschirms. Einen Rollbereich gibt sie nichts. Ein Eintrag mit <code>content-visibility: auto</code> schneidet an seiner eigenen Box ab und muss selbst so weit reichen, mit einem negativen Außenabstand und demselben Innenabstand. Der Platz schließt sich samt dem Abstand zur nächsten Zeile, in einem Block und in einer Flex-Spalte; der Abstand eines Grids geht erst mit der Zeile. Tausend Zeilen kosten fast nichts: Was ein Wisch braucht, entsteht für eine Zeile erst, wenn jemand sie berührt.</p>
+          <p><strong>Parts:</strong> <code>swipe-action</code>, das Feld, <code>swipe-icon</code> und <code>swipe-label</code> an beiden Elementen, <code>row</code> an <code>&lt;glk-swipe&gt;</code>. GlassKits <code>--gl-swipe-gap</code>, <code>-radius</code>, <code>-inset-block</code>, <code>-inset-inline</code>, <code>-icon-size</code> und <code>-label-width</code> formen das Feld, und <code>--gl-swipe-primary</code>, <code>-success</code>, <code>-warning</code>, <code>-error</code> und <code>-info</code> sind seine vollen Farben; <code>--gl-swipe-duration</code> (220&nbsp;ms, der Weg hinaus; die anderen richten sich danach) und <code>--gl-swipe-easing</code> geben das Tempo vor. Mit <code>prefers-reduced-motion</code> folgt die Zeile dem Finger und geht sofort.</p>
+          <script>
+            (() => { const out = document.querySelector('[data-docs-swipe-out]'), toast = document.getElementById('docs-swipe-toast');
+              const said = { archive: 'Archiviert', delete: 'Gelöscht' };
+              let last = null;
+              const leave = (e) => {
+                const row = e.target, { side, value } = e.detail;
+                out.textContent = `glk-swiped → { side: '${side}', value: '${value}' }`;
+                last = { row, list: row.parentElement, next: row.nextElementSibling };
+                row.remove();
+                toast.show(said[value], { variant: 'success', duration: 8000, action: { label: 'Rückgängig', value: 'undo' } });
+              };
+              document.getElementById('docs-swipe').addEventListener('glk-swiped', leave);
+              // stays: the row is still there, and its action reads differently.
+              document.getElementById('docs-swipe-own').addEventListener('glk-swiped', (e) => {
+                if (e.detail.value === 'delete') { leave(e); return; }
+                const text = e.target.querySelector('[data-docs-task]'), action = e.target.querySelector('[slot="start"]');
+                const done = text.style.textDecoration !== 'line-through';
+                text.style.textDecoration = done ? 'line-through' : '';
+                action.label = done ? 'Wieder offen' : 'Erledigt';
+                action.tone = done ? 'primary' : 'success';
+              });
+              toast.addEventListener('glk-action', () => {
+                if (!last) return;
+                last.list.insertBefore(last.row, last.next?.isConnected ? last.next : null);
+                last.row.highlight?.();
+                last = null;
+              }); })();
+          </script>
         </div>
 
         <div class="docs-component" id="glk-tree">

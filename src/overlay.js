@@ -10,10 +10,18 @@ import { namedControl } from './base.js';
 // it, and kept there while the page scrolls or a size changes. Measured
 // rather than CSS anchor positioning: the anchor often sits in the light
 // DOM and the panel in a shadow root, where an anchor name does not reach.
+//
+// Clear of the safe areas (since 1.51.0): in a web app on the home screen
+// the window begins behind the status bar, and a long menu that opened
+// upwards lay with its first items under the clock. A panel that fits on
+// neither side of its anchor stays in the window and lies over the anchor;
+// before, its end was cut off. It still leaves with an anchor that scrolls
+// away.
 
 const EDGE = 8;   // distance kept from the viewport's edges
 
 const OPPOSITE = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
+const SIDES = Object.keys(OPPOSITE);
 
 // The panels open right now (since 1.36.0), so that a container can tell
 // whether one of them lies inside it: a modeless <glk-sheet> leaves Escape
@@ -51,27 +59,33 @@ function position(panel, anchor, { side, align, offset }) {
   const w = panel.offsetWidth, h = panel.offsetHeight;
   const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
   const rtl = getComputedStyle(anchor).direction === 'rtl';
+  // The larger of the two at each edge: the distance, or the safe area there.
+  const own = getComputedStyle(panel);
+  const edge = Object.fromEntries(SIDES.map(at => [at, Math.max(EDGE, parseFloat(own.getPropertyValue(`--glk-safe-${at}`)) || 0)]));
   let s = side === 'start' ? (rtl ? 'right' : 'left') : side === 'end' ? (rtl ? 'left' : 'right') : side;
   const room = {
-    top: a.top - offset - EDGE,
-    bottom: vh - a.bottom - offset - EDGE,
-    left: a.left - offset - EDGE,
-    right: vw - a.right - offset - EDGE,
+    top: a.top - offset - edge.top,
+    bottom: vh - a.bottom - offset - edge.bottom,
+    left: a.left - offset - edge.left,
+    right: vw - a.right - offset - edge.right,
   };
   const need = s === 'top' || s === 'bottom' ? h : w;
   if (room[s] < need && room[OPPOSITE[s]] > room[s]) s = OPPOSITE[s];
 
-  const clamp = (v, size, limit) => Math.max(EDGE, Math.min(v, limit - EDGE - size));
+  const clamp = (v, size, from, to) => Math.max(from, Math.min(v, to - size));
+  const seen = a.bottom > 0 && a.top < vh && a.right > 0 && a.left < vw;
   let x, y;
   if (s === 'top' || s === 'bottom') {
     y = s === 'top' ? a.top - offset - h : a.bottom + offset;
     const start = rtl ? a.right - w : a.left, end = rtl ? a.left : a.right - w;
     x = align === 'start' ? start : align === 'end' ? end : a.left + a.width / 2 - w / 2;
-    x = clamp(x, w, vw);
+    x = clamp(x, w, edge.left, vw - edge.right);
+    if (seen) y = clamp(y, h, edge.top, vh - edge.bottom);
   } else {
     x = s === 'left' ? a.left - offset - w : a.right + offset;
     y = align === 'start' ? a.top : align === 'end' ? a.bottom - h : a.top + a.height / 2 - h / 2;
-    y = clamp(y, h, vh);
+    y = clamp(y, h, edge.top, vh - edge.bottom);
+    if (seen) x = clamp(x, w, edge.left, vw - edge.right);
   }
   panel.style.left = `${Math.round(x)}px`;
   panel.style.top = `${Math.round(y)}px`;
@@ -87,6 +101,7 @@ function position(panel, anchor, { side, align, offset }) {
  */
 export function openPanel(panel, anchor, { side = 'bottom', align = 'center', offset = 8, kind = 'manual' } = {}) {
   if (panel.popover !== kind) kindOf(panel, kind);
+  for (const at of SIDES) panel.style.setProperty(`--glk-safe-${at}`, `env(safe-area-inset-${at}, 0px)`);
   if (!panel.matches(':popover-open')) panel.showPopover();
   let frame = 0;
   const update = () => {

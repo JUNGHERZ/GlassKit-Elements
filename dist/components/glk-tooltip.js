@@ -1,5 +1,5 @@
 import { GlkElement, giveControlName } from './base.js';
-import { t as tooltipBehaviour, f as focusTarget } from './shared/overlay-Cqo4TAXj.js';
+import { t as tooltipBehaviour, f as focusTarget } from './shared/overlay-CzbVsm1O.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
 

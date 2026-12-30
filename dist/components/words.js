@@ -22,6 +22,7 @@
  * labels) and sort (the keys of messages on a sortable list or tree).
  */
 const ENGLISH = {
+  actions: 'Actions',                                      // list-item, swipe (the menu of their actions)
   close: 'Close',                                          // modal, sheet, split, toast
   copy: 'Copy',                                            // code, input
   copied: 'Copied',                                        // code, input

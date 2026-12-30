@@ -1,5 +1,5 @@
 import { GlkElement } from './base.js';
-import { o as openPanel } from './shared/overlay-Cqo4TAXj.js';
+import { o as openPanel } from './shared/overlay-CzbVsm1O.js';
 import { p as parseIso, i as isoDate, a as parseJsonObject, d as dateFormat, f as formatters, r as resolveWeekStart, b as addDays, w as weekdayIndex, g as gridStart, c as weekdayShort, e as isoMonth, h as addMonths, j as isMonth } from './shared/dates-BpVj78Wi.js';
 import { s as setText, p as patch, k as keyed } from './shared/patch-DwCYIpay.js';
 import { resolveLocale } from './words.js';

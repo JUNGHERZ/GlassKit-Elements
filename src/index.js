@@ -73,6 +73,8 @@ export { GlkAccordion } from './components/containers/glk-accordion.js';
 export { GlkAccordionItem } from './components/containers/glk-accordion-item.js';
 export { GlkList } from './components/containers/glk-list.js';
 export { GlkListItem } from './components/containers/glk-list-item.js';
+export { GlkSwipe } from './components/containers/glk-swipe.js';
+export { GlkSwipeAction } from './components/containers/glk-swipe-action.js';
 export { GlkTree } from './components/containers/glk-tree.js';
 export { GlkTreeItem } from './components/containers/glk-tree-item.js';
 export { GlkTable } from './components/containers/glk-table.js';

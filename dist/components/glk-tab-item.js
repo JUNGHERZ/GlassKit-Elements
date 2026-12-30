@@ -1,5 +1,5 @@
 import { GlkElement } from './base.js';
-import { t as tooltipBehaviour } from './shared/overlay-Cqo4TAXj.js';
+import { t as tooltipBehaviour } from './shared/overlay-CzbVsm1O.js';
 import { s as setText } from './shared/patch-DwCYIpay.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';

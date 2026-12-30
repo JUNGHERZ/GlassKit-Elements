@@ -76,9 +76,14 @@ import './words.js';
 // tiles. pill (since 1.50.0, #133) does it without one: a navigation in
 // groups is a list each, and only one of them holds the chosen row.
 //
+// Items with a <glk-swipe-action> uncover it when they are swiped (since
+// 1.51.0, #134), see <glk-list-item>. mouse and actions="menu" here hold for
+// all of them.
+//
 // Attributes: flush, bare, header, sortable, group, handle, grid,
 //             collapsible, collapsed, count; since 1.43.0 cards,
-//             stack-below, drop, drop-label; since 1.50.0 pill
+//             stack-below, drop, drop-label; since 1.50.0 pill; since
+//             1.51.0 mouse, actions (menu)
 // Parts:      header, list, fold (the header's button), count, drop-label
 // Events:     glk-toggle { collapsed } (since 1.42.0); glk-sort-start,
 //             glk-sort-over, glk-sort, glk-sort-cancel (see sortable.js)
@@ -420,6 +425,14 @@ class GlkList extends GlkElement {
     this._messages = v || null;
     this._sort?.sync();
   }
+
+  /** Whether all items are swiped with a mouse too (since 1.51.0). Not while the list sorts: there the mouse drags. */
+  get mouse() { return this.getBoolAttr('mouse'); }
+  set mouse(v) { this.setBoolAttr('mouse', v); }
+
+  /** "menu" (since 1.51.0): the swipe actions of all items lie in a menu as well. */
+  get actions() { return this.getAttribute('actions') === 'menu' ? 'menu' : null; }
+  set actions(v) { if (v === 'menu') this.setAttribute('actions', 'menu'); else this.removeAttribute('actions'); }
 
   get group() { return this.getAttribute('group') || ''; }
   set group(v) {

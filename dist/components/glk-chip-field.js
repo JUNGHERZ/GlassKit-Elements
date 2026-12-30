@@ -1,5 +1,5 @@
 import { GlkFormElement, CONTROL_NAME_ATTRS, fieldLabelSheet, applyControlName } from './base.js';
-import { o as openPanel } from './shared/overlay-Cqo4TAXj.js';
+import { o as openPanel } from './shared/overlay-CzbVsm1O.js';
 import { p as patch, s as setText, a as place, k as keyed } from './shared/patch-DwCYIpay.js';
 import { fill } from './words.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';

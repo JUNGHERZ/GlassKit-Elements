@@ -1,5 +1,5 @@
 import { GlkElement } from './base.js';
-import { o as openPanel, f as focusTarget } from './shared/overlay-Cqo4TAXj.js';
+import { f as focusTarget, o as openPanel } from './shared/overlay-CzbVsm1O.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
 
@@ -42,6 +42,10 @@ import './words.js';
 // column again. The arrow keys follow the layout there: Down and Up within
 // a column, on into the next or the previous one at its end; Left and
 // Right across a row. Home, End and typing keep the order of the items.
+//
+// The menu of a swiped row's actions (actions="menu" on <glk-swipe> and
+// <glk-list-item>, since 1.51.0) has no button: _openAt() opens it at a
+// point, names it, and gives the focus back to what had it.
 //
 // Attributes: open, placement (bottom | top | start | end), columns
 // Slots:      trigger, default (items)
@@ -95,6 +99,20 @@ class GlkMenu extends GlkElement {
   }
 
   get _trigger() { return this._triggerSlot?.assignedElements()[0] ?? null; }
+
+  /** What has the focus while the menu is closed: its button, or with _openAt() what had it before. */
+  get _home() { return this._at ? this._back : focusTarget(this._trigger); }
+
+  /** Opens at an element that marks a point, with the focus in the menu: on its first item, or on none yet. */
+  _openAt(point, { label, back = null, first = false }) {
+    this._at = point;
+    this._back = back;
+    this._panel.setAttribute('aria-label', label);
+    this._panel.tabIndex = -1;
+    this._panel.style.outline = 'none';
+    this._open(first ? 'first' : null);
+    if (!first) this._panel.focus({ preventScroll: true });
+  }
 
   /**
    * The element with the focus in the menu's own tree (since 1.38.0): in a
@@ -195,7 +213,7 @@ class GlkMenu extends GlkElement {
     const trigger = this._trigger;
     if (!this._handle) {
       const placement = PLACEMENTS.includes(this.getAttribute('placement')) ? this.getAttribute('placement') : 'bottom';
-      this._handle = openPanel(this._panel, trigger ? focusTarget(trigger) : this, {
+      this._handle = openPanel(this._panel, this._at ?? (trigger ? focusTarget(trigger) : this), {
         side: placement === 'top' ? 'top' : 'bottom',
         align: placement === 'end' ? 'end' : 'start',
         offset: 6,
@@ -228,7 +246,7 @@ class GlkMenu extends GlkElement {
 
   /** Closes; with focus, gives it back to the button, before glk-close. */
   close({ focus = false } = {}) {
-    if (focus) focusTarget(this._trigger)?.focus();
+    if (focus) this._home?.focus();
     if (this._handle) this._hide();
     else if (this.open) this.removeAttribute('open');
   }
@@ -249,7 +267,7 @@ class GlkMenu extends GlkElement {
     // An item that closes the menu gives the focus back first, so a listener
     // can move it on, and a dialog it opens knows where to return it.
     const before = this._focused();
-    if (!type) focusTarget(this._trigger)?.focus();
+    if (!type) this._home?.focus();
     if (!this.emit('glk-select', { item, value: item.value, checked }, { cancelable: true })) {
       if (!type && this.open && this._hasFocus()) before?.focus({ preventScroll: true });
       return;

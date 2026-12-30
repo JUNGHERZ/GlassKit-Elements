@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.51.0] – 2026-12-30
+
+Versions stay aligned with GlassKit at 1.51.0, which this release is built against (peer dependency `>=1.51.0`).
+
+### Added
+
+- **A list row uncovers an action when it is swiped, as in mail and task lists.** `<glk-swipe-action slot="start">` and `slot="end"` go right into a `<glk-list-item>`, or into a `<glk-swipe>` around any other row, with an icon, a `label`, a `value` and a `tone`. Beside the row a field of tinted glass comes out; from the point on where letting go does it, it takes its full colour. `glk-swipe` `{ side, value }` is cancelable and comes before anything leaves, `glk-swiped` once the row is out of sight and its place has closed: there the page takes the row out, the element removes no node. With `stays` the row springs back. ([#134](https://github.com/JUNGHERZ/GlassKit-Elements/issues/134))
+  - **The gesture:** settled in the first 10px, so a finger that moves along scrolls the page. It counts from 30 % of the row's width on, 84px at least and 132px at most, by distance alone. The first 24px at the screen's edge stay the browser's way back, letting go clicks nothing, a second finger is ignored, and a slider or a text field in the row keeps the finger. While the page is zoomed in the finger pans it, and nothing is swiped.
+  - **No action is lost:** every motion ends by the clock as well, so it counts in a tab nobody sees, and also when a render moves the row's node on its way out.
+  - **`actions="menu"`** puts the same actions in a menu too, on a right click, on the context menu key and under a finger that rests on the row: a gesture must not be the only way (WCAG 2.5.1 and 2.5.7). `swipe(side)` does what a swipe does, for a button of the page's own.
+  - **`mouse`** lets a mouse swipe as well, on a row or on the `<glk-list>` for all of them. In a `sortable` list the mouse goes on sorting, and a resting finger lifts the row; a swipe before that swipes.
+  - **A thousand list rows with two actions each** are built and laid out in 70, 122 and 142ms in Chromium, WebKit and Firefox, 9 to 18ms more than without: the actions have no shadow root until they show, and what a swipe takes is made for a row once somebody touches it.
+- **`setWords()` knows `actions`,** the name of that menu.
+- **Tokens of GlassKit 1.51.0 that reach the elements by inheritance:** `--gl-swipe-gap`, `-radius`, `-inset-block`, `-inset-inline`, `-icon-size`, `-label-width`, the full colours `--gl-swipe-primary`, `-success`, `-warning`, `-error`, `-info`, and `--gl-gloss-swipe`. `--gl-swipe-duration` and `--gl-swipe-easing` time the motion.
+
+### Fixed
+
+- **What opens at the window's edge keeps clear of the safe areas.** In a web app on the home screen, with `viewport-fit=cover`, the head of a `<glk-sheet>` at a side lay under the status bar, and so did the title of a `<glk-modal>` taller than the window and the upper edge of a `<glk-toast>` (GlassKit 1.51.0). A `<glk-menu>`, a `<glk-popover>`, a `<glk-tooltip>` and the folded levels of `<glk-breadcrumbs>` kept 8px from the window's edges and nothing more: a long menu that opened upwards had its first items under the clock. Now the larger of the two counts at each edge. ([GlassKit #69](https://github.com/JUNGHERZ/GlassKit/issues/69))
+- **A menu or a popover that fits neither above nor below its button stays in the window** and lies over the button instead; its end was cut off, 62px of a menu with fourteen items in a window of 874px.
+
+### Compatibility
+
+- **`<glk-swipe>` does not go between a `<glk-list>` and its items:** the list looks for `<glk-list-item>` children, and the item takes the actions itself.
+- **Key the rows by their record,** as with every list whose rows move. A row that is still there 150ms after `glk-swiped` comes back into view.
+- **Workarounds can go:** a swipe of your own on list rows, `--gl-sheet-side-inset-block-start: max(16px, env(safe-area-inset-top))`.
+- **Nothing changes in a list without a `<glk-swipe-action>`,** nor in a window without a safe area.
+
 ## [1.50.0] – 2026-12-27
 
 Versions stay aligned with GlassKit at 1.50.0, which this release is built against (peer dependency `>=1.50.0`).
@@ -2320,6 +2347,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.51.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.51.0
 [1.50.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.50.0
 [1.49.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.49.0
 [1.48.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.48.1

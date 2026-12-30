@@ -5,7 +5,7 @@
   <a href="#"><img src="https://img.shields.io/badge/vanilla_JS-no_dependencies-44cc11?style=flat-square" alt="Vanilla JS"></a>
   <a href="#"><img src="https://img.shields.io/badge/components-58-7ec8e3?style=flat-square" alt="58 Components"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License"></a>
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.52.0-lightgrey?style=flat-square" alt="Changelog"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.52.1-lightgrey?style=flat-square" alt="Changelog"></a>
   <a href="https://www.npmjs.com/package/@jungherz-de/glasskit-elements"><img src="https://img.shields.io/badge/npm-%40jungherz--de%2Fglasskit--elements-cb3837?style=flat-square&logo=npm" alt="npm"></a>
 </p>
 
@@ -136,6 +136,19 @@ The per-component files leave `@jungherz-de/glasskit/glasskit-styles.js` as an e
 </body>
 </html>
 ```
+
+### On the home screen
+
+An application that people put on the home screen of a phone or a tablet takes these lines in its head:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="app.webmanifest">   <!-- with "display": "standalone" -->
+```
+
+The page then reaches from edge to edge. An app shell of `height: 100dvh` or `100%` fills the screen (GlassKit 1.52.1), and the bars, sheets, dialogs, toasts and menus keep clear of the status bar and the home indicator by themselves. The header is yours: `padding-top: calc(env(safe-area-inset-top) + 12px)` keeps it below the status bar and out of the blur that iOS 27 lays under it.
 
 ---
 

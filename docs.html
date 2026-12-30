@@ -56,7 +56,7 @@
     <aside class="docs-sidebar" id="docs-nav" popover aria-label="Contents">
       <div class="docs-sidebar__title"><a href="./"><svg class="cube" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="cube-1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9f3fb"/><stop offset="1" stop-color="#7cc6e6"/></linearGradient><linearGradient id="cube-2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8fd0ea"/><stop offset="1" stop-color="#3f96c4"/></linearGradient></defs><path d="M16 3 28 9.5 16 16 4 9.5Z" fill="#eefaff"/><path d="M4 9.5 16 16v13L4 22.5Z" fill="url(#cube-1)"/><path d="M28 9.5 16 16v13l12-6.5Z" fill="url(#cube-2)"/><path d="M7.5 13.5v5.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></svg>GlassKit Elements</a></div>
       <div class="docs-sidebar__subtitle">Web Components for GlassKit CSS.</div>
-      <div class="docs-sidebar__version">v1.52.0 &ndash; Jungherz GmbH</div>
+      <div class="docs-sidebar__version">v1.52.1 &ndash; Jungherz GmbH</div>
       <button type="button" class="find" aria-label="Search the documentation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m15.5 15.5 4.5 4.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
 
       <div class="docs-sidebar__group">
@@ -162,7 +162,7 @@
         <h1>GlassKit Elements</h1>
         <p>Complete reference for all 58 web components &ndash; built by Jungherz GmbH. Vanilla JS, Shadow DOM, native form participation.</p>
         <div class="docs-hero__badges">
-          <span class="docs-hero__badge">v1.52.0</span>
+          <span class="docs-hero__badge">v1.52.1</span>
           <span class="docs-hero__badge">Shadow DOM</span>
           <span class="docs-hero__badge">58 Components</span>
           <span class="docs-hero__badge">Vanilla JS</span>
@@ -192,6 +192,15 @@
 
         <h3 id="same-data">Setting the same data again</h3>
         <p>A page that draws from its state sets the properties of the elements on every render, and that is fine at any moment (since 1.47.0): an element takes over what differs, and a part whose entry is still there keeps its node &mdash; entries are told apart by their <code>value</code>, <code>id</code>, date or label. A render that falls between press and release takes no click away, the focus stays where it is, and the open &ldquo;+3&rdquo; of a day in <code>&lt;glk-month&gt;</code> stays open. It is the same with one entry more or less: an extra option of a <a href="#glk-segmented"><code>&lt;glk-segmented&gt;</code></a>, a third action of a <code>&lt;glk-modal&gt;</code>, one level further in <code>&lt;glk-breadcrumbs&gt;</code>, a column of <code>&lt;glk-columns&gt;</code> or a part of <code>&lt;glk-distribution&gt;</code>. If the option that has the focus goes, the chosen one has it. Before, lists were drawn anew each time: the pressed row was gone at the release, and the browser gave the click to nobody. There is no need to hold data back while a list is open, or to compare it before setting it.</p>
+
+        <h3 id="home-screen">On the home screen</h3>
+        <p>An application that people put on the home screen of a phone or a tablet takes these lines in its head. The page then reaches from edge to edge, behind the status bar and the home indicator.</p>
+        <div class="docs-code"><span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="val">"viewport"</span> <span class="attr">content</span>=<span class="val">"width=device-width, initial-scale=1, viewport-fit=cover"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="val">"apple-mobile-web-app-capable"</span> <span class="attr">content</span>=<span class="val">"yes"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="val">"apple-mobile-web-app-status-bar-style"</span> <span class="attr">content</span>=<span class="val">"black-translucent"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"manifest"</span> <span class="attr">href</span>=<span class="val">"app.webmanifest"</span><span class="tag">&gt;</span>   <span class="cmt">&lt;!-- with "display": "standalone" --&gt;</span></div>
+        <p><strong>The height is GlassKit&rsquo;s (since 1.52.1).</strong> An app shell of <code>height: 100dvh</code> or <code>100%</code>, or <code>.glass-bg</code> alone, fills the screen, with GlassKit&rsquo;s stylesheet on the page. Before, iOS left the status bar out of the window until the page itself was as high as the screen: a shell whose content a script draws ended 62&nbsp;px above the edge on an iPhone 17. No <code>100vh</code> for an installed app and no measuring by script: under a status bar that is not translucent <code>100vh</code> reaches below the edge of the screen. GlassKit knows an installed app by its manifest, by <code>"display": "standalone"</code> or <code>"fullscreen"</code>.</p>
+        <p><strong>What is fixed or opens at an edge keeps clear by itself:</strong> <code>&lt;glk-tab-bar&gt;</code> and <code>&lt;glk-tab-dock&gt;</code>, <code>&lt;glk-sheet&gt;</code>, <code>&lt;glk-modal&gt;</code>, <code>&lt;glk-toast&gt;</code>, menus, popovers and tooltips. The header is yours: <code>padding-top: calc(env(safe-area-inset-top) + 12px)</code>. The 12&nbsp;px are for iOS 27, which blurs the page down to about 30&nbsp;px below a translucent status bar; a title right under it is soft, with them it is sharp.</p>
       </section>
 
       <!-- ═══ Theming ═══ -->
@@ -432,6 +441,9 @@ transition(<span class="val">'close'</span>, () =<span class="tag">&gt;</span> s
 transition(<span class="val">'resize'</span>, () =<span class="tag">&gt;</span> { bar.rail = <span class="val">'labels'</span>; }, { parts: [bar, main, aside] });
 transition(<span class="val">'resize'</span>, () =<span class="tag">&gt;</span> { aside.hidden = true; }, { parts: [bar, main, aside] });
 
+<span class="cmt">// A message in a conversation grows, the cards below it move along.</span>
+transition(<span class="val">'resize'</span>, () =<span class="tag">&gt;</span> { message.toggleAttribute(<span class="val">'data-open'</span>); }, { parts: [...conversation.children] });
+
 <span class="cmt">// Another light, for the page as a whole.</span>
 transition(<span class="val">'fade'</span>, () =<span class="tag">&gt;</span> { document.documentElement.dataset.theme = <span class="val">'dark'</span>; });</div>
         <table class="docs-table">
@@ -440,7 +452,7 @@ transition(<span class="val">'fade'</span>, () =<span class="tag">&gt;</span> { 
             <tr><td><code>rise</code></td><td>Another area of the app, another tab, another view of the same data</td><td><code>area</code></td></tr>
             <tr><td><code>forward</code>, <code>back</code></td><td>Into something and out again, sideways: a page of the settings, a step</td><td><code>area</code></td></tr>
             <tr><td><code>open</code>, <code>close</code></td><td>A row or a card grows into what it opens, and folds back into its place. Is the row gone by then, or out of sight, the view leaves sideways</td><td><code>area</code>, <code>card</code>, <code>then</code></td></tr>
-            <tr><td><code>resize</code></td><td>The parts of a layout change their place and size, come or go: a sidebar folds to its icons, a pane opens beside the content</td><td><code>parts</code></td></tr>
+            <tr><td><code>resize</code></td><td>The parts of a layout change their place and size, come or go: a sidebar folds to its icons, a pane opens beside the content. The cards of a conversation one by one, a screen or two of them: one grows, those below it move along</td><td><code>parts</code></td></tr>
             <tr><td><code>fade</code></td><td>Other colours for the page as a whole: the theme, the accent. <code>&lt;glk-theme-toggle&gt;</code> does it by itself</td><td>–</td></tr>
           </tbody>
         </table>

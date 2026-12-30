@@ -192,12 +192,6 @@ function wearGround(el) {
 
 const grounded = yes => document.documentElement.toggleAttribute('data-glass-view-grounded', yes);
 
-/** How large the title of a card is written, in px; it may lie in the shadow root of a <glk-list-item>. */
-const titleSize = card => {
-  const title = card?.querySelector('[data-glk-part="title"]') ?? card?.shadowRoot?.querySelector('[part~="title"]');
-  return title ? parseFloat(getComputedStyle(title).fontSize) : 0;
-};
-
 /**
  * Names the areas and what grows in them, as they are on the page now: once
  * for the old view, once for the new one. Returns the size of the title. Its
@@ -213,15 +207,20 @@ function markArea(area, card, before) {
   if (!inSight(card)) return 0;
   name(card, 'glass-view-card');
   const seen = new Set();
+  let title = null;
   for (const part of card.querySelectorAll('[data-glk-part]')) {
     const key = part.dataset.glkPart;
     if (!key || seen.has(key) || !inSight(part)) continue;
     seen.add(key);
     name(part, `glass-view-${key}`);
+    if (key === 'title') title = part;
   }
   // A title in the shadow root of a <glk-list-item> gets its name from GlassKit.
-  if (!seen.has('title')) wear(card, {}, { 'data-glass-view-card': '' });
-  const size = titleSize(card);
+  if (!title) {
+    wear(card, {}, { 'data-glass-view-card': '' });
+    title = card.shadowRoot?.querySelector('[part~="title"]');
+  }
+  const size = title ? parseFloat(getComputedStyle(title).fontSize) : 0;
   if (before && size) wear(document.documentElement, { '--gl-view-title-scale': (size / before).toFixed(4) });
   return size;
 }

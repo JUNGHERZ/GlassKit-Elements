@@ -60,6 +60,26 @@ test.describe('transition()', () => {
     expect(seen).toEqual({ parts: ['glass-view', 'glass-view-card', 'glass-view-avatar', 'glass-view-title'], heading: 'Inbox', leftovers: [] });
   });
 
+  test('the title it goes by is the one in sight, not the first of a list that is hidden beside it', async ({ page }) => {
+    const seen = await page.evaluate(async () => {
+      // As on a phone: the list stays in the page while the letter is open.
+      area.innerHTML = '<ul><li id="own-row" style="font-size:16px"><span data-glk-part="title">Anna Berg</span></li></ul><article hidden><h1 data-glk-part="title" style="font-size:32px">Anna Berg</h1></article>';
+      const [list, letter] = area.children, scale = () => Number(root.style.getPropertyValue('--gl-view-title-scale'));
+      const show = open => { list.hidden = open; letter.hidden = !open; };
+      const done = transition('open', () => show(true), { area, card: $('own-row'), then: () => area });
+      await takesPart();
+      const there = scale();
+      await done;
+      const back = transition('close', () => show(false), { area, card: area, then: () => $('own-row') });
+      await takesPart();
+      const home = scale();
+      await back;
+      await sleep(80);
+      return { there, home, leftovers: leftovers() };
+    });
+    expect(seen).toEqual({ there: 2, home: 0.5, leftovers: [] });
+  });
+
   for (const kind of ['rise', 'forward', 'back']) {
     test(`${kind}: only the area takes part, not the page`, async ({ page }) => {
       const seen = await page.evaluate(async kind => {
@@ -175,6 +195,25 @@ test.describe('transition()', () => {
     });
     const names = ['glass-view-part-1', 'glass-view-part-2', 'glass-view-part-3'];
     expect(seen).toEqual({ comes: { names, from: '1', kind: 'glass' }, goes: { names, from: '1', kind: '' }, glass: true, leftovers: [] });
+  });
+
+  test('resize: the two pictures of a part blend, and neither stays as it was', async ({ page }) => {
+    // The browser adds the two up. One that stayed made every part twice as bright on its way.
+    const seen = await page.evaluate(async () => {
+      const layout = showLayout();
+      const done = transition('resize', () => { layout.classList.add('is-folded'); }, { parts: [...layout.children] });
+      const names = await takesPart();
+      const atTheEnd = pseudo => {
+        const mine = document.getAnimations().filter(({ effect }) => effect.pseudoElement === pseudo);
+        for (const animation of mine) { animation.pause(); animation.currentTime = animation.effect.getComputedTiming().endTime; }
+        return getComputedStyle(root, pseudo).opacity;
+      };
+      const ends = names.map(name => [name, atTheEnd(`::view-transition-old(${name})`), atTheEnd(`::view-transition-new(${name})`)].join(' '));
+      runs[0].skipTransition();
+      await done;
+      return ends;
+    });
+    expect(seen).toEqual(['glass-view-part-1 0 1', 'glass-view-part-2 0 1']);
   });
 
   test('fade: <glk-theme-toggle> blends the page over, and says so once the theme has changed', async ({ page }) => {
@@ -370,8 +409,8 @@ test.describe('showAt()', () => {
   test('it goes along when the page scrolls', async ({ page }) => {
     await page.evaluate(() => { document.body.style.height = '2000px'; $('more').showAt({ x: 60, y: 300 }); });
     await settled(page);
-    await page.evaluate(() => { scrollTo(0, 80); return sleep(120); });
-    expect(await state(page)).toMatchObject({ left: 60, top: 226 });
+    await page.evaluate(() => scrollTo(0, 80));
+    await expect.poll(() => state(page)).toMatchObject({ left: 60, top: 226 });
   });
 
   test('a menu with a button opens there again afterwards', async ({ page }) => {

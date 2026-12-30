@@ -57,7 +57,7 @@
     <aside class="docs-sidebar" id="docs-nav" popover aria-label="Inhalt">
       <div class="docs-sidebar__title"><a href="./"><svg class="cube" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="cube-1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9f3fb"/><stop offset="1" stop-color="#7cc6e6"/></linearGradient><linearGradient id="cube-2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8fd0ea"/><stop offset="1" stop-color="#3f96c4"/></linearGradient></defs><path d="M16 3 28 9.5 16 16 4 9.5Z" fill="#eefaff"/><path d="M4 9.5 16 16v13L4 22.5Z" fill="url(#cube-1)"/><path d="M28 9.5 16 16v13l12-6.5Z" fill="url(#cube-2)"/><path d="M7.5 13.5v5.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></svg>GlassKit Elements</a></div>
       <div class="docs-sidebar__subtitle">Web Components f&uuml;r GlassKit CSS.</div>
-      <div class="docs-sidebar__version">v1.52.0 &ndash; Jungherz GmbH</div>
+      <div class="docs-sidebar__version">v1.52.1 &ndash; Jungherz GmbH</div>
       <button type="button" class="find" aria-label="Doku durchsuchen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m15.5 15.5 4.5 4.5"/></svg><span>Suchen</span><kbd>⌘K</kbd></button>
 
       <div class="docs-sidebar__group">
@@ -163,7 +163,7 @@
         <h1>GlassKit Elements</h1>
         <p>Vollst&auml;ndige Referenz f&uuml;r alle 58 Web Components &ndash; entwickelt von Jungherz GmbH. Vanilla JS, Shadow DOM, native Formular-Teilnahme.</p>
         <div class="docs-hero__badges">
-          <span class="docs-hero__badge">v1.52.0</span>
+          <span class="docs-hero__badge">v1.52.1</span>
           <span class="docs-hero__badge">Shadow DOM</span>
           <span class="docs-hero__badge">58 Komponenten</span>
           <span class="docs-hero__badge">Vanilla JS</span>
@@ -193,6 +193,15 @@
 
         <h3 id="same-data">Dieselben Daten noch einmal setzen</h3>
         <p>Eine Seite, die aus ihrem Zustand zeichnet, setzt die Properties der Elemente bei jedem Rendern, und das ist jederzeit in Ordnung (seit 1.47.0): Ein Element übernimmt, was sich unterscheidet, und ein Teil, dessen Eintrag noch da ist, behält seinen Knoten &mdash; Einträge werden an <code>value</code>, <code>id</code>, Datum oder Beschriftung erkannt. Ein Rendern zwischen Drücken und Loslassen nimmt keinen Klick weg, der Fokus bleibt, wo er ist, und das offene &bdquo;+3&ldquo; eines Tages in <code>&lt;glk-month&gt;</code> bleibt offen. Dasselbe gilt, wenn ein Eintrag dazukommt oder wegfällt: eine zusätzliche Option eines <a href="#glk-segmented"><code>&lt;glk-segmented&gt;</code></a>, eine dritte Aktion eines <code>&lt;glk-modal&gt;</code>, eine Ebene mehr in <code>&lt;glk-breadcrumbs&gt;</code>, eine Säule von <code>&lt;glk-columns&gt;</code> oder ein Teil von <code>&lt;glk-distribution&gt;</code>. Fällt die Option mit dem Fokus weg, hat ihn die gewählte. Vorher wurden Listen jedes Mal neu gezeichnet: Die gedrückte Zeile war beim Loslassen nicht mehr da, und der Browser gab den Klick niemandem. Es ist nicht nötig, Daten zurückzuhalten, solange eine Liste offen ist, oder sie vor dem Setzen zu vergleichen.</p>
+
+        <h3 id="home-screen">Auf dem Home-Bildschirm</h3>
+        <p>Eine Anwendung, die auf dem Home-Bildschirm eines Telefons oder Tablets abgelegt wird, braucht diese Zeilen im Kopf. Die Seite reicht dann von Rand zu Rand, hinter die Statusleiste und den Home-Indikator.</p>
+        <div class="docs-code"><span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="val">"viewport"</span> <span class="attr">content</span>=<span class="val">"width=device-width, initial-scale=1, viewport-fit=cover"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="val">"apple-mobile-web-app-capable"</span> <span class="attr">content</span>=<span class="val">"yes"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="val">"apple-mobile-web-app-status-bar-style"</span> <span class="attr">content</span>=<span class="val">"black-translucent"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"manifest"</span> <span class="attr">href</span>=<span class="val">"app.webmanifest"</span><span class="tag">&gt;</span>   <span class="cmt">&lt;!-- mit "display": "standalone" --&gt;</span></div>
+        <p><strong>Die Höhe übernimmt GlassKit (seit 1.52.1).</strong> Eine App-Hülle mit <code>height: 100dvh</code> oder <code>100%</code>, oder <code>.glass-bg</code> allein, füllt den Bildschirm, wenn das Stylesheet von GlassKit auf der Seite ist. Vorher zählte iOS die Statusleiste erst dann zum Fenster, wenn die Seite selbst so hoch war wie der Bildschirm: Eine Hülle, deren Inhalt ein Skript zeichnet, ließ auf einem iPhone 17 unten 62&nbsp;px leer. Kein <code>100vh</code> für eine installierte App und kein Messen per Skript: Unter einer Statusleiste, die nicht durchscheint, reicht <code>100vh</code> unter den Rand des Bildschirms. Eine installierte App erkennt GlassKit an ihrem Manifest, an <code>"display": "standalone"</code> oder <code>"fullscreen"</code>.</p>
+        <p><strong>Was an einem Rand steht oder dort aufgeht, hält von selbst Abstand:</strong> <code>&lt;glk-tab-bar&gt;</code> und <code>&lt;glk-tab-dock&gt;</code>, <code>&lt;glk-sheet&gt;</code>, <code>&lt;glk-modal&gt;</code>, <code>&lt;glk-toast&gt;</code>, Menüs, Popover und Tooltips. Für ihren Kopf sorgt die Seite selbst: <code>padding-top: calc(env(safe-area-inset-top) + 12px)</code>. Die 12&nbsp;px sind für iOS 27, das die Seite bis etwa 30&nbsp;px unter einer durchscheinenden Statusleiste weichzeichnet; ein Titel direkt darunter ist unscharf, mit ihnen ist er scharf.</p>
       </section>
 
       <!-- ═══ Theming ═══ -->
@@ -428,6 +437,9 @@ transition(<span class="val">'close'</span>, () =<span class="tag">&gt;</span> s
 transition(<span class="val">'resize'</span>, () =<span class="tag">&gt;</span> { bar.rail = <span class="val">'labels'</span>; }, { parts: [bar, main, aside] });
 transition(<span class="val">'resize'</span>, () =<span class="tag">&gt;</span> { aside.hidden = true; }, { parts: [bar, main, aside] });
 
+<span class="cmt">// Eine Nachricht in einem Gespräch wächst, die Karten darunter rücken nach.</span>
+transition(<span class="val">'resize'</span>, () =<span class="tag">&gt;</span> { message.toggleAttribute(<span class="val">'data-open'</span>); }, { parts: [...conversation.children] });
+
 <span class="cmt">// Ein anderes Licht, für die ganze Seite.</span>
 transition(<span class="val">'fade'</span>, () =<span class="tag">&gt;</span> { document.documentElement.dataset.theme = <span class="val">'dark'</span>; });</div>
         <table class="docs-table">
@@ -436,7 +448,7 @@ transition(<span class="val">'fade'</span>, () =<span class="tag">&gt;</span> { 
             <tr><td><code>rise</code></td><td>Ein anderer Bereich, ein anderer Reiter, eine andere Sicht auf dieselben Daten</td><td><code>area</code></td></tr>
             <tr><td><code>forward</code>, <code>back</code></td><td>Hinein und wieder heraus, zur Seite: eine Seite der Einstellungen, ein Schritt</td><td><code>area</code></td></tr>
             <tr><td><code>open</code>, <code>close</code></td><td>Eine Zeile oder Karte wächst in das hinein, was sie öffnet, und faltet sich zurück an ihren Platz. Ist die Zeile dann weg oder nicht im Bild, geht die Ansicht zur Seite hinaus</td><td><code>area</code>, <code>card</code>, <code>then</code></td></tr>
-            <tr><td><code>resize</code></td><td>Die Teile einer Aufteilung ändern Platz und Größe, kommen oder gehen: Eine Seitenleiste faltet sich auf ihre Symbole, neben dem Inhalt geht eine Fläche auf</td><td><code>parts</code></td></tr>
+            <tr><td><code>resize</code></td><td>Die Teile einer Aufteilung ändern Platz und Größe, kommen oder gehen: Eine Seitenleiste faltet sich auf ihre Symbole, neben dem Inhalt geht eine Fläche auf. Die Karten eines Gesprächs einzeln, ein, zwei Bildschirme voll: Eine wächst, die darunter rücken nach</td><td><code>parts</code></td></tr>
             <tr><td><code>fade</code></td><td>Andere Farben für die ganze Seite: das Thema, der Akzent. <code>&lt;glk-theme-toggle&gt;</code> macht es von selbst</td><td>–</td></tr>
           </tbody>
         </table>

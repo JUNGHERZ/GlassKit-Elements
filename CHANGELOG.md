@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.52.1] – 2026-12-30
+
+Versions stay aligned with GlassKit at 1.52.1, which this release is built against (peer dependency `>=1.52.1`). An application that uses `transition('resize')` takes both updates.
+
+### Fixed
+
+- **`transition('resize')` no longer lights up the parts of a layout (GlassKit 1.52.1).** While a sidebar folded or a pane came and went, each part shone about twice as bright in Safari, in Firefox and in some versions of Chrome, for as long as it moved: 205 of 255 where 94 is right, on an iPhone with iOS 27. One picture fades into the other now, in every browser.
+- **The title grows beside a list that is only hidden, too.** `transition('open')` and `transition('close')` read the size of the title off the first `data-glk-part="title"` they found, also where that one was not in sight. A page that keeps its list with `display: none` beside the open mail had its title change size in one step. It is read off the title that travels now, the first in sight, as the names are.
+- **An app on the home screen of an iPhone or iPad is as high as the screen (GlassKit 1.52.1).** Under a translucent status bar an app shell of `height: 100dvh`, whose content a script draws, ended 62px above the lower edge on an iPhone 17 and 32px on an iPad mini, and a `<glk-tab-dock>` stood that much too high. A `height: 100vh` of a page's own for `@media (display-mode: standalone)` can go.
+- **The example application in `SKILL.md` is complete.** It came without its page: GlassKit's stylesheet and the few lines of layout were missing, so `.glass-bg` had no look and the sidebar no column. The minimal template loads the stylesheet as well.
+
+### Documentation
+
+- **On the home screen:** what an application needs in its head, what GlassKit does by itself, and the room a header needs under the blur of iOS 27.
+- **A card that grows,** as a message in a conversation does: `resize` with the cards one by one as `parts`, and those below move along.
+
+Two more tests in the browser, in each of Chromium, WebKit and Firefox: one for the title, one for the two pictures of a part, which fails with GlassKit 1.52.0.
+
 ## [1.52.0] – 2026-12-30
 
 Versions stay aligned with GlassKit at 1.52.0, which this release is built against (peer dependency `>=1.52.0`).
@@ -2385,6 +2403,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.52.1]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.52.1
 [1.52.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.52.0
 [1.51.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.51.0
 [1.50.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.50.0

@@ -1,6 +1,6 @@
 ---
 name: glasskit-elements
-description: GlassKit Elements is a vanilla-JS Web Components library (v1.52.0) wrapping GlassKit CSS v1.52.0. It provides 58 custom elements with the `glk-` prefix, Dark/Light mode with automatic theme sync, Shadow DOM encapsulation, form-associated custom elements, and `transition()` for views that move. Use this reference whenever building or changing an application with GlassKit, and whenever generating HTML that uses `<glk-*>` tags, to ensure correct attributes, slots, events, and composition. For applications it recommends Hybrids, and that every change of view goes through `transition()`.
+description: GlassKit Elements is a vanilla-JS Web Components library (v1.52.1) wrapping GlassKit CSS v1.52.1. It provides 58 custom elements with the `glk-` prefix, Dark/Light mode with automatic theme sync, Shadow DOM encapsulation, form-associated custom elements, and `transition()` for views that move. Use this reference whenever building or changing an application with GlassKit, and whenever generating HTML that uses `<glk-*>` tags, to ensure correct attributes, slots, events, and composition. For applications it recommends Hybrids, and that every change of view goes through `transition()`.
 ---
 
 # GlassKit Elements – AI Component Reference
@@ -15,6 +15,8 @@ description: GlassKit Elements is a vanilla-JS Web Components library (v1.52.0) 
 > **New in 1.28.0 — icons of any kind, and a tab that keeps the current one.** `<glk-tab-item>` takes an icon that is not inline SVG in `slot="icon"` — Material Icons, an `<img>`, a custom element — and it follows every state; `<glk-segmented>` takes one per option in `slot="icon-<value>"` and shows them alone with `icon-only`. `glk-tab-select` is cancelable, for an item that opens a drawer or a link. **Where a project styles tab icons through `hostStyles`, or puts `active` back after `glk-tab-select`, replace that** (3.3, 3.25).
 
 > **New in 1.32.0 — one tab bar for every edge, ten elements, panels in the top layer.** `<glk-tab-bar>` leaves the bottom edge: `orientation="vertical"` makes it a sidebar, `dock="start"` or `"end"` fixes it to that side of the viewport — where the thumb rests on a phone held open, or a foldable that moved its system controls to a side — `rail` shows the icons alone with the labels as tooltips, `placement="top"` lays it out for the top of a page, and `<glk-tab-dock orientation="vertical">` stands the floating bar upright. One set of items serves every layout, and the drop runs along y in a column. New: `<glk-tooltip>`, `<glk-menu>` with `<glk-menu-item>`, `-separator` and `-group`, `<glk-tree>` with `<glk-tree-item>` (children that load on opening, with errors and a retry), `<glk-breadcrumbs>` with `<glk-breadcrumb>`, `<glk-table>` around a native table, and `sortable` on `<glk-list>` and `<glk-tree>` — drag and drop by mouse, touch and keyboard, onto breadcrumbs too. Lists and trees change single items in place, keeping the focus, and `highlight()` points a changed item out. `<glk-popover>` opens in the top layer, `<glk-modal>` and `<glk-sheet>` emit `glk-closed` once they are gone, interactive list items take the keyboard. **Where a project builds its own sidebar, tooltip, menu, tree, breadcrumbs or table wrapper, or waits for a sheet's slide-out with a timer, replace that** (3.3, 3.19, 3.24, 3.27, 3.32–3.37).
+
+> **New in 1.52.1 — a layout that moves keeps its colours, and an app on the home screen fills it.** With `transition('resize')` the parts of a layout shone twice as bright on their way in Safari, Firefox and some versions of Chrome: **update an application that uses it, both packages.** A shell of `height: 100dvh` or `100%` is as high as the screen on the home screen of an iPhone and iPad; what such an app needs in its head is in section 0. **Where a project sets `100vh` for `@media (display-mode: standalone)`, take that out.**
 
 > **New in 1.52.0 — views that move, a menu at a point, a row that gives way under a finger, haptics.** `transition(kind, update, options)` changes a view with motion in one line, whatever draws the page: `rise`, `forward` and `back`, `open` and `close` (the tapped row grows into what it opens and folds back into its place, avatar and title travel along), `resize` (a sidebar folds, a pane comes or goes), `fade`. `prepare()` is its first half for a framework that starts the transition itself, such as Hybrids. **Where a project swaps views hard, or has view transitions of its own, use these instead** (0, 3.47). `<glk-theme-toggle>` blends the page over by itself. `menu.showAt(event)` opens a `<glk-menu>` at a point, and `menu="<id>"` on a `<glk-list>` opens it for every row, on a right click, on the context menu key and under a resting finger, which feels the row give way (3.33, 3.24). `glk-closed` on `<glk-menu>`, `<glk-popover>` and `<glk-toast>` says when one has faded out. They close on a click into an `<iframe>` too. `<glk-toast placement="bottom">` (3.22). `setHaptics()` hands in the haptics of a phone (3.47). **Where a project places a menu at the pointer by hand, waits with a timer until a menu has left, or measures a toast to the bottom, that can go.**
 
@@ -84,6 +86,7 @@ A view that is swapped hard leaves one searching. Motion says where one is going
 | Into a page of the settings, the next step; and out again | `forward`, `back` | `area` |
 | A row, a card or a tile opens what it stands for; and closes | `open`, `close` | `area`, `card`, `then`; `data-glk-part` on what is the same in both, the avatar, the title |
 | The sidebar folds to its icons and back, a detail column or an inspector opens or closes beside the content | `resize` | `parts`, the parts of the layout |
+| A card grows or folds, a message in a conversation, and what stands below it moves along | `resize` | `parts`, the cards one by one, a screen or two of them |
 | The theme, the accent colour | `fade` | nothing; `<glk-theme-toggle>` does it by itself |
 
 No `transition()` for what moves by itself: a sheet, a dialog, a menu, a popover, a toast, a row that is swiped away (3.46), an item that is sorted (3.37), the drop of a tab bar (`droplet`).
@@ -96,6 +99,7 @@ transition('open', () => showMail(id), { area, card: row, then: () => area });
 transition('close', () => showList(), { area, card: area, then: () => rowOf(id) });
 transition('resize', () => { bar.rail = 'labels'; }, { parts: [bar, main, aside] });
 transition('resize', () => { aside.hidden = true; }, { parts: [bar, main, aside] });
+transition('resize', () => { message.toggleAttribute('data-open'); }, { parts: [...conversation.children] });
 transition('fade', () => { document.documentElement.style.setProperty('--gl-color-primary', color); });
 ```
 
@@ -196,17 +200,50 @@ export default define({
 ```
 
 ```html
-<!-- without a build step: Hybrids from npm or your own server, the elements from the CDN -->
-<script type="importmap">{ "imports": {
-  "hybrids": "/node_modules/hybrids/src/index.js",
-  "@jungherz-de/glasskit-elements": "https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements@1.52/dist/glasskit-elements.esm.js",
-  "@jungherz-de/glasskit-elements/transition.js": "https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements@1.52/dist/components/transition.js"
-} }</script>
-<script type="module" src="./mail-app.js"></script>
-<mail-app></mail-app>
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mail</title>
+  <!-- GlassKit's stylesheet: .glass-bg, the look of the motions, the height of an app on the home screen -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.52/glasskit.min.css">
+  <style>
+    body { margin: 0; }
+    .app { box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); height: 100dvh; min-height: 0;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+    main { overflow: auto; padding: 24px; }
+    header { display: flex; align-items: center; gap: 12px; }
+  </style>
+  <!-- without a build step: Hybrids from npm or your own server, the elements from the CDN -->
+  <script type="importmap">{ "imports": {
+    "hybrids": "/node_modules/hybrids/src/index.js",
+    "@jungherz-de/glasskit-elements": "https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements@1.52/dist/glasskit-elements.esm.js",
+    "@jungherz-de/glasskit-elements/transition.js": "https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements@1.52/dist/components/transition.js"
+  } }</script>
+  <script type="module" src="./mail-app.js"></script>
+</head>
+<body>
+  <mail-app></mail-app>
+</body>
+</html>
 ```
 
 With the **router of Hybrids** the way in and the way back need no line at all: `router(Home, { transition: true })`, `.use(html.transition)` on the root element, and the class `glass-view` on the box that changes, one at a time, best on the `.glass-bg` itself, so the glass has its ground with it.
+
+### On the home screen
+
+Many an application ends up on the home screen of a phone. With these lines in its head, beside `viewport-fit=cover` above, it opens without the browser's bars and reaches from edge to edge, behind the status bar and the home indicator:
+
+```html
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="app.webmanifest">   <!-- with "display": "standalone": GlassKit knows an installed app by it -->
+```
+
+- **The height is GlassKit's (since 1.52.1).** An app shell of `height: 100dvh` or `100%`, or `.glass-bg` alone, fills the screen, with `glasskit.css` on the page. No `100vh` for an installed app and no measuring by script: `100vh` reaches below the screen's edge under a status bar that is not translucent.
+- **What is fixed or opens at an edge keeps clear by itself:** `<glk-tab-bar>`, `<glk-tab-dock>`, `<glk-sheet>`, `<glk-modal>`, `<glk-toast>`, menus, popovers and tooltips.
+- **The head of the page is yours,** as in the example: below `env(safe-area-inset-top)`, and 12px or more further down. iOS 27 blurs the page down to about 30px below a translucent status bar, and a title right under it is soft.
 
 ### Rules
 
@@ -229,7 +266,7 @@ With the **router of Hybrids** the way in and the way back need no line at all: 
 npm install @jungherz-de/glasskit-elements @jungherz-de/glasskit
 ```
 
-Peer dependency `@jungherz-de/glasskit >=1.52.0` is required: each release of the elements is built against the GlassKit release of the same number, and its additions need that release's classes. Of the older ones, 1.32.0 brings the tab bar's sidebar, rail, top and side-dock layouts, the droplet's y axis and timing tokens, the top-layer popover and the classes behind the tooltip, menu, tree, breadcrumbs, table and sorting, 1.26.0 brings `--gl-color-primary-text` and `--gl-tab-bar-active-color` for primary-coloured text, 1.25.0 the tint surface preset and the toggle, radio and field tokens, 1.24.0 the solid surface preset behind `data-surface`, 1.23.0 lets list text wrap app-wide through tokens, 1.22.2 hands a click on a disabled control in an input affix to the field, 1.22.1 lets date and time fields shrink in narrow columns, 1.22.0 brings the input affixes behind the `prefix` / `suffix` slots, 1.21.2 gives disabled controls their look, 1.21.1 keeps the controls' state on paper, 1.21.0 brings the density tokens behind `data-density`, 1.20.0 the rules the elements build on since then (the dialog overlay, hidden list slots, empty control labels, control inputs on top); 1.9.0 is the release that made the stylesheet splittable, which is what lets document-level branding reach the elements at all.
+Peer dependency `@jungherz-de/glasskit >=1.52.1` is required: each release of the elements is built against the GlassKit release of the same number, and its additions need that release's classes. Of the older ones, 1.32.0 brings the tab bar's sidebar, rail, top and side-dock layouts, the droplet's y axis and timing tokens, the top-layer popover and the classes behind the tooltip, menu, tree, breadcrumbs, table and sorting, 1.26.0 brings `--gl-color-primary-text` and `--gl-tab-bar-active-color` for primary-coloured text, 1.25.0 the tint surface preset and the toggle, radio and field tokens, 1.24.0 the solid surface preset behind `data-surface`, 1.23.0 lets list text wrap app-wide through tokens, 1.22.2 hands a click on a disabled control in an input affix to the field, 1.22.1 lets date and time fields shrink in narrow columns, 1.22.0 brings the input affixes behind the `prefix` / `suffix` slots, 1.21.2 gives disabled controls their look, 1.21.1 keeps the controls' state on paper, 1.21.0 brings the density tokens behind `data-density`, 1.20.0 the rules the elements build on since then (the dialog overlay, hidden list slots, empty control labels, control inputs on top); 1.9.0 is the release that made the stylesheet splittable, which is what lets document-level branding reach the elements at all.
 
 ### Import (ES modules)
 
@@ -268,6 +305,7 @@ Note: the elements bundle the GlassKit component rules via `adoptedStyleSheets`,
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.52/glasskit.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"></script>
 </head>
 <body>
@@ -281,7 +319,7 @@ Note: the elements bundle the GlassKit component rules via `adoptedStyleSheets`,
 </html>
 ```
 
-The outer `.glass-bg` class (from GlassKit CSS) still provides the aurora background. Inside the shadow roots, each element carries its own glass styling.
+The outer `.glass-bg` gives the page its aurora background; it is GlassKit's class, so `glasskit.min.css` is on the page. Inside the shadow roots, each element carries its own glass styling.
 
 ### Theme
 
@@ -3170,7 +3208,7 @@ import { setHaptics } from '@jungherz-de/glasskit-elements/haptics.js';
 | `card`, `then` | For `open` and `close`: what grows or folds, before the change, and a function that finds it after it. Is the row gone by then, or out of sight, the view leaves sideways |
 | `parts` | For `resize`: the parts of the layout, an array or a function that returns one. The same place in it is the same part; one that is `hidden` or missing comes or goes, from its side |
 
-- **`data-glk-part="…"`** on what is the same thing in both views, inside the card: it travels along. The title of a `<glk-list-item>` does so by itself, to `data-glk-part="title"`.
+- **`data-glk-part="…"`** on what is the same thing in both views, inside the card: it travels along. The title of a `<glk-list-item>` does so by itself, to `data-glk-part="title"`. Of several with one name the first in sight counts: a list that stays in the page, hidden beside the open mail, does no harm (since 1.52.1).
 - **Faster than the motion:** a change that comes while another one runs is made at once, in the right order. A finger that lands while the list comes back ends the motion, and the tap hits. After `open` and `forward` it does not: that is nearly always the second half of a double click.
 - **`prepare(kind, options)`** is the first half, for a framework that starts the transition itself. Call it before the state changes. It returns `null` where nothing should move, else `painted()`, to call once the new view is in the page and before the browser takes its picture, and `follow(viewTransition)`, right after it has started. An announcement nobody follows up within a quarter of a second is forgotten, and a framework that draws later than that changes the view at once.
 - **Tokens:** `--gl-view-duration` (300ms), `--gl-view-open-duration` (420ms), `--gl-view-close-duration` (360ms), `--gl-view-fade-duration` (380ms), `--gl-view-easing`, `--gl-view-card-easing`, on `:root`.
@@ -3549,6 +3587,9 @@ All `glk-*` events bubble and are `composed: true`, so they pierce shadow bounda
 | `<glk-swipe>` between a `<glk-list>` and its `<glk-list-item>` | The list no longer finds its items. Put the actions into the item (3.46). |
 | `row.remove()` on `glk-swipe`, and the row is gone before it has left | On `glk-swiped`; `glk-swipe` is there to say no (3.46). |
 | `--gl-sheet-side-inset-block-start: max(16px, env(safe-area-inset-top))`, or a margin of your own that keeps a menu below the status bar | Not needed since 1.51.0. |
+| With `transition('resize')` every part of the layout shines bright for a moment, in Safari, Firefox and some versions of Chrome | Update both packages to 1.52.1. |
+| An app on the home screen ends above an empty strip, or its page scrolls by the height of the status bar | Update both packages to 1.52.1 and give the app a manifest with `"display": "standalone"`; a `height: 100vh` of your own for it can go (0, On the home screen). |
+| `.glass-bg` shows no background, `transition()` changes the page without its look | `glasskit.min.css` is missing on the page. |
 
 ---
 

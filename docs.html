@@ -1,23 +1,24 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script>
-    // The stored choice of <glk-theme-toggle>, set before the page is drawn
-    try {
-      const mode = localStorage.getItem('glk-theme');
-      if (['light', 'dark', 'auto'].includes(mode)) {
-        document.documentElement.dataset.themeMode = mode;
-        document.documentElement.dataset.theme = mode === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : mode;
-      }
-    } catch {}
-  </script>
+<script>
+  // The stored choice, or the system's: set before the page is drawn
+  {
+    let mode = 'auto';
+    try { mode = localStorage.getItem('glk-theme') || 'auto'; } catch {}
+    const { dataset } = document.documentElement;
+    dataset.theme = ['light', 'dark'].includes(mode) ? mode : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    dataset.themeMode = mode;
+  }
+</script>
   <title>GlassKit Elements — Documentation</title>
   <meta name="description" content="Complete documentation for all 58 GlassKit Elements web components. Installation, API reference, attributes, events, and live examples.">
   <meta name="keywords" content="glasskit elements, documentation, web components, api reference, glassmorphism, custom elements">
   <meta name="author" content="Jungherz GmbH">
   <meta name="robots" content="index, follow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 28 9.5 16 16 4 9.5Z' fill='%23d6f1fb'/%3E%3Cpath d='M4 9.5 16 16v13L4 22.5Z' fill='%239fd8ee'/%3E%3Cpath d='M28 9.5 16 16v13l12-6.5Z' fill='%233f96c4'/%3E%3C/svg%3E">
   <link rel="canonical" href="https://glasskit-elements.jungherz.com/docs.html">
   <link rel="alternate" hreflang="en" href="https://glasskit-elements.jungherz.com/docs.html">
   <link rel="alternate" hreflang="de" href="https://glasskit-elements.jungherz.com/de/docs.html">
@@ -25,245 +26,38 @@
   <meta property="og:title" content="GlassKit Elements — Documentation">
   <meta property="og:description" content="Complete documentation for all 58 GlassKit Elements web components with live examples.">
   <meta property="og:url" content="https://glasskit-elements.jungherz.com/docs.html">
+  <meta property="og:image" content="https://glasskit-elements.jungherz.com/site/social-en.jpg">
   <meta property="og:site_name" content="GlassKit Elements">
   <meta property="og:locale" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GlassKit Elements — Documentation">
   <meta name="twitter:description" content="Complete documentation for all 58 GlassKit Elements web components with live examples.">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.51/glasskit.min.css">
+  <meta name="twitter:image" content="https://glasskit-elements.jungherz.com/site/social-en.jpg">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.52/glasskit.min.css">
   <script src="/dist/glasskit-elements.min.js"></script>
-  <style>
-    html { scroll-behavior: smooth; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
-      background: #0c1a24; color: #e0e8ef; line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-      transition: background 0.3s, color 0.3s;
-    }
-    [data-theme="light"] body { background: #f0f4f8; color: #1a2a36; }
-
-    /* ── Layout ── */
-    .docs-wrapper { display: flex; min-height: 100vh; }
-
-    /* ── Sidebar ── */
-    .docs-sidebar {
-      position: fixed; top: 0; left: 0; width: 260px; height: 100vh;
-      padding: 24px 16px; overflow-y: auto; z-index: 100;
-      background: rgba(255,255,255,0.04);
-      border-right: 1px solid rgba(255,255,255,0.08);
-      transition: background 0.3s, border 0.3s;
-    }
-    [data-theme="light"] .docs-sidebar {
-      background: rgba(255,255,255,0.7);
-      border-right: 1px solid rgba(0,0,0,0.08);
-    }
-    .docs-sidebar__title {
-      font-size: 18px; font-weight: 700; color: var(--gl-color-primary);
-      margin-bottom: 2px; display: flex; align-items: center; gap: 8px;
-      letter-spacing: -0.3px;
-    }
-    .docs-sidebar__title a { color: inherit; text-decoration: none; }
-    .docs-sidebar__subtitle {
-      font-size: 12px; color: var(--gl-color-text-muted); margin-bottom: 6px;
-      letter-spacing: 0.2px;
-    }
-    .docs-sidebar__version {
-      font-size: 11px; color: var(--gl-color-text-muted); margin-bottom: 24px;
-      padding: 4px 10px; background: rgba(245,166,35,0.08);
-      border: 1px solid rgba(245,166,35,0.15); border-radius: 9999px;
-      display: inline-block;
-    }
-    .docs-sidebar__group { margin-bottom: 20px; }
-    .docs-sidebar__group-title {
-      font-size: 10px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 1.5px; color: var(--gl-color-text-muted);
-      margin-bottom: 8px; padding-left: 8px;
-    }
-    .docs-sidebar__link {
-      display: block; padding: 6px 12px; font-size: 13px;
-      color: var(--gl-color-text-muted); text-decoration: none;
-      border-radius: 8px; transition: all 0.15s;
-    }
-    .docs-sidebar__link:hover {
-      color: var(--gl-color-text); background: rgba(255,255,255,0.06);
-    }
-    [data-theme="light"] .docs-sidebar__link:hover { background: rgba(0,0,0,0.04); }
-    .docs-sidebar__link.is-active {
-      color: var(--gl-color-primary); background: rgba(245,166,35,0.12);
-    }
-    .docs-sidebar__footer {
-      margin-top: 24px; padding-top: 16px;
-      border-top: 1px solid rgba(255,255,255,0.06);
-    }
-    .docs-sidebar__footer a {
-      display: block; padding: 4px 12px; font-size: 12px;
-      color: var(--gl-color-text-muted); text-decoration: none;
-    }
-    .docs-sidebar__footer a:hover { color: var(--gl-color-primary); }
-
-    /* ── Fixed Buttons ── */
-    .docs-lang-switch {
-      position: fixed; top: 16px; right: 64px;
-      display: flex; align-items: center; gap: 4px;
-      font-size: 12px; font-weight: 600;
-      color: var(--gl-color-text-muted); text-decoration: none;
-      padding: 8px 14px; height: 40px; border-radius: 9999px;
-      background: var(--gl-surface-3); backdrop-filter: blur(var(--gl-blur-soft));
-      -webkit-backdrop-filter: blur(var(--gl-blur-soft));
-      border: 1px solid var(--gl-border-medium); z-index: 200;
-      transition: all 0.2s;
-    }
-    .docs-lang-switch:hover {
-      color: var(--gl-color-primary); background: var(--gl-surface-5);
-      transform: scale(1.05);
-    }
-    .docs-theme-btn { position: fixed; top: 16px; right: 16px; z-index: 200; }
-    .docs-theme-btn::part(button) { width: 40px; height: 40px; }
-
-    /* ── Main Content ── */
-    .docs-main {
-      margin-left: 260px; padding: 40px 48px 80px;
-      max-width: 920px; width: 100%;
-    }
-
-    /* ── Hero ── */
-    .docs-hero { margin-bottom: 48px; }
-    .docs-hero h1 {
-      font-size: 42px; font-weight: 800; margin-bottom: 12px;
-      color: var(--gl-color-text);
-    }
-    .docs-hero p {
-      color: var(--gl-color-text-muted); font-size: 18px; line-height: 1.6;
-      margin-bottom: 20px;
-    }
-    .docs-hero__badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 0; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.06); }
-    [data-theme="light"] .docs-hero__badges { border-color: rgba(0,0,0,0.06); }
-    .docs-hero__badge {
-      font-size: 13px; padding: 6px 16px; border-radius: 9999px;
-      background: rgba(245,166,35,0.08); border: 1px solid rgba(245,166,35,0.15);
-      color: var(--gl-color-primary); font-weight: 600;
-    }
-
-    /* ── Sections ── */
-    .docs-section { margin-bottom: 64px; scroll-margin-top: 32px; }
-    .docs-section h2 {
-      font-size: 28px; font-weight: 800; margin-bottom: 16px;
-      padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    [data-theme="light"] .docs-section h2 { border-color: rgba(0,0,0,0.06); }
-    .docs-section h3 {
-      font-size: 19px; font-weight: 600; margin: 28px 0 12px;
-      color: var(--gl-color-primary);
-    }
-    .docs-section p {
-      font-size: 16px; line-height: 1.7; color: var(--gl-color-text-muted);
-      margin-bottom: 16px;
-    }
-    .docs-section p a { color: var(--gl-color-primary); text-decoration: none; }
-    .docs-section p a:hover { text-decoration: underline; }
-    .docs-section code {
-      font-family: 'SF Mono', 'Fira Code', monospace; font-size: 0.88em;
-      background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px;
-    }
-    [data-theme="light"] .docs-section code { background: rgba(0,0,0,0.05); }
-
-    /* ── Code Blocks ── */
-    .docs-code {
-      background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 12px; padding: 20px 24px; overflow-x: auto;
-      font-family: 'SF Mono', 'Fira Code', monospace;
-      font-size: 14px; line-height: 1.7; color: #b8c9d8;
-      white-space: pre; tab-size: 2; margin-bottom: 20px;
-    }
-    [data-theme="light"] .docs-code {
-      background: rgba(0,0,0,0.04); border-color: rgba(0,0,0,0.08); color: #3a5060;
-    }
-    .docs-code .tag { color: #7ec8e3; }
-    .docs-code .attr { color: #c9a0dc; }
-    .docs-code .val { color: #a8d4a0; }
-    .docs-code .cls { color: #f5c76e; }
-    .docs-code .cmt { color: #607080; font-style: italic; }
-
-    /* ── Preview ── */
-    .docs-preview {
-      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 16px; padding: 24px; margin-bottom: 16px;
-    }
-    [data-theme="light"] .docs-preview {
-      background: rgba(0,0,0,0.02); border-color: rgba(0,0,0,0.06);
-    }
-    .docs-mark {
-      display: block; width: 40px; height: 40px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--gl-color-primary), var(--gl-color-primary-dark));
-      box-shadow: var(--gl-inset-strong), 0 4px 12px rgba(0,0,0,0.15);
-    }
-    .docs-rail-page { padding: 24px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--gl-color-text-muted); }
-    .docs-rail-page strong { color: var(--gl-color-text); font-size: 18px; }
-    .docs-preview a[slot="label-end"] {
-      color: var(--gl-color-primary-on-surface, var(--gl-color-primary));
-      font-weight: 500; text-decoration: none; border-radius: 6px;
-    }
-    .docs-preview a[slot="label-end"]:hover { text-decoration: underline; }
-    .docs-preview a[slot="label-end"]:focus-visible { outline: 2px solid var(--gl-focus-ring); outline-offset: 2px; }
-    .docs-preview--contained {
-      position: relative; overflow: hidden; height: 80px;
-      display: flex; align-items: flex-end;
-    }
-    .docs-preview--contained glk-tab-bar {
-      position: absolute; bottom: 0; left: 0; right: 0;
-    }
-
-    /* ── Tables ── */
-    .docs-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px; }
-    .docs-table th {
-      text-align: left; padding: 10px 12px; font-size: 11px; text-transform: uppercase;
-      letter-spacing: 0.5px; color: var(--gl-color-text-muted);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .docs-table td {
-      padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.04);
-    }
-    [data-theme="light"] .docs-table th { border-color: rgba(0,0,0,0.08); }
-    [data-theme="light"] .docs-table td { border-color: rgba(0,0,0,0.04); }
-    .docs-table td code { font-size: 13px; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 4px; }
-    [data-theme="light"] .docs-table td code { background: rgba(0,0,0,0.05); }
-
-    /* ── Component Block ── */
-    .docs-component { margin-bottom: 48px; }
-    .docs-component h3 {
-      font-size: 20px; display: flex; align-items: center; gap: 8px;
-    }
-    .docs-component h3 code {
-      font-size: 19px; color: var(--gl-color-primary);
-      background: none; padding: 0;
-    }
-    .docs-component > p { margin-bottom: 12px; }
-    /* The plain close button of the sheet head example (1.36.0) */
-    #docs-sheet-plain::part(close) { background: transparent; border-color: transparent; box-shadow: none; color: var(--gl-color-text); }
-    #docs-sheet-plain::part(close):focus-visible { box-shadow: var(--gl-shadow-focus); }
-
-    /* ── Responsive ── */
-    @media (max-width: 768px) {
-      .docs-sidebar { display: none; }
-      .docs-main { margin-left: 0; padding: 24px 16px 80px; }
-      .docs-hero h1 { font-size: 28px; }
-    }
-  </style>
+  <link rel="stylesheet" href="site/site.css">
+  <link rel="stylesheet" href="site/docs.css">
+  <script type="module" src="site/site.js"></script>
+  <script type="module" src="site/docs.js"></script>
+  <script type="module" src="site/motion.js"></script>
 </head>
 <body>
 
-  <!-- Language Switch & Theme Toggle -->
-  <a href="de/docs.html" class="docs-lang-switch" title="Deutsche Version">&#127465;&#127466; DE</a>
-  <glk-theme-toggle class="docs-theme-btn"></glk-theme-toggle>
+<div class="ground glass-ground" aria-hidden="true"></div>
+<div class="docs-corner float">
+  <a href="de/docs.html" hreflang="de" lang="de" title="Deutsche Fassung">DE</a>
+  <button type="button" class="daynight" aria-label="Day or night"><svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg></button>
+  <button type="button" class="bar__more" popovertarget="docs-nav" aria-label="Contents"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15M4.5 16h15"/></svg></button>
+</div>
 
   <div class="docs-wrapper">
 
     <!-- Sidebar -->
-    <aside class="docs-sidebar">
-      <div class="docs-sidebar__title">&#129482; <a href="/">GlassKit Elements</a></div>
+    <aside class="docs-sidebar" id="docs-nav" popover aria-label="Contents">
+      <div class="docs-sidebar__title"><a href="./"><svg class="cube" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="cube-1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9f3fb"/><stop offset="1" stop-color="#7cc6e6"/></linearGradient><linearGradient id="cube-2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8fd0ea"/><stop offset="1" stop-color="#3f96c4"/></linearGradient></defs><path d="M16 3 28 9.5 16 16 4 9.5Z" fill="#eefaff"/><path d="M4 9.5 16 16v13L4 22.5Z" fill="url(#cube-1)"/><path d="M28 9.5 16 16v13l12-6.5Z" fill="url(#cube-2)"/><path d="M7.5 13.5v5.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></svg>GlassKit Elements</a></div>
       <div class="docs-sidebar__subtitle">Web Components for GlassKit CSS.</div>
-      <div class="docs-sidebar__version">v1.51.0 &ndash; Jungherz GmbH</div>
+      <div class="docs-sidebar__version">v1.52.0 &ndash; Jungherz GmbH</div>
+      <button type="button" class="find" aria-label="Search the documentation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m15.5 15.5 4.5 4.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
 
       <div class="docs-sidebar__group">
         <div class="docs-sidebar__group-title">Basics</div>
@@ -271,6 +65,7 @@
         <a class="docs-sidebar__link" href="#theming">Theming</a>
         <a class="docs-sidebar__link" href="#forms">Form Integration</a>
         <a class="docs-sidebar__link" href="#words">Words and Languages</a>
+        <a class="docs-sidebar__link" href="#motion">Motion</a>
       </div>
 
       <div class="docs-sidebar__group">
@@ -367,7 +162,7 @@
         <h1>GlassKit Elements</h1>
         <p>Complete reference for all 58 web components &ndash; built by Jungherz GmbH. Vanilla JS, Shadow DOM, native form participation.</p>
         <div class="docs-hero__badges">
-          <span class="docs-hero__badge">v1.51.0</span>
+          <span class="docs-hero__badge">v1.52.0</span>
           <span class="docs-hero__badge">Shadow DOM</span>
           <span class="docs-hero__badge">58 Components</span>
           <span class="docs-hero__badge">Vanilla JS</span>
@@ -380,7 +175,7 @@
 
         <h3>CDN (quickest)</h3>
         <div class="docs-code"><span class="cmt">&lt;!-- 1. GlassKit CSS --&gt;</span>
-<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.51/glasskit.min.css"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.52/glasskit.min.css"</span><span class="tag">&gt;</span>
 
 <span class="cmt">&lt;!-- 2. GlassKit Elements --&gt;</span>
 <span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="val">"https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements/dist/glasskit-elements.min.js"</span><span class="tag">&gt;&lt;/script&gt;</span></div>
@@ -611,6 +406,166 @@ setWords(<span class="val">'de'</span>, {
     list: <span class="val">'list'</span>, tree: <span class="val">'tree'</span>,   <span class="cmt">// a list or a tree without a name</span>
   },
 });</div>
+      </section>
+
+      <!-- ═══ Motion ═══ -->
+      <section class="docs-section" id="motion">
+        <h2>Motion</h2>
+        <p>A view that changes with motion says where one is going and where the way back leads. <code>transition()</code> does it in one line, whatever draws the page (since 1.52.0). <strong>In an application, let every change of view go through it:</strong> another area, a detail and the way back, a sidebar that folds, a pane that comes and goes, another theme.</p>
+
+        <div id="docs-motion"></div>
+        <pre class="docs-code" id="docs-motion-code" aria-live="polite"></pre>
+
+        <h3>One line per change</h3>
+        <div class="docs-code"><span class="tag">import</span> { transition } <span class="tag">from</span> <span class="val">'@jungherz-de/glasskit-elements/transition.js'</span>;
+<span class="cmt">// with the &lt;script&gt; bundle: GlassKitElements.transition</span>
+
+<span class="cmt">// Another area: its content rises a little, the bar stands still.</span>
+transition(<span class="val">'rise'</span>, () =<span class="tag">&gt;</span> showArea(name), { area });
+
+<span class="cmt">// A tapped row grows into what it opens …</span>
+transition(<span class="val">'open'</span>, () =<span class="tag">&gt;</span> showMail(id), { area, card: row, then: () =<span class="tag">&gt;</span> area });
+<span class="cmt">// … and folds back into its place.</span>
+transition(<span class="val">'close'</span>, () =<span class="tag">&gt;</span> showList(), { area, card: area, then: () =<span class="tag">&gt;</span> rowOf(id) });
+
+<span class="cmt">// The sidebar folds to its icons, a pane comes or goes: the rest moves up.</span>
+transition(<span class="val">'resize'</span>, () =<span class="tag">&gt;</span> { bar.rail = <span class="val">'labels'</span>; }, { parts: [bar, main, aside] });
+transition(<span class="val">'resize'</span>, () =<span class="tag">&gt;</span> { aside.hidden = true; }, { parts: [bar, main, aside] });
+
+<span class="cmt">// Another light, for the page as a whole.</span>
+transition(<span class="val">'fade'</span>, () =<span class="tag">&gt;</span> { document.documentElement.dataset.theme = <span class="val">'dark'</span>; });</div>
+        <table class="docs-table">
+          <thead><tr><th>Kind</th><th>When</th><th>Takes</th></tr></thead>
+          <tbody>
+            <tr><td><code>rise</code></td><td>Another area of the app, another tab, another view of the same data</td><td><code>area</code></td></tr>
+            <tr><td><code>forward</code>, <code>back</code></td><td>Into something and out again, sideways: a page of the settings, a step</td><td><code>area</code></td></tr>
+            <tr><td><code>open</code>, <code>close</code></td><td>A row or a card grows into what it opens, and folds back into its place. Is the row gone by then, or out of sight, the view leaves sideways</td><td><code>area</code>, <code>card</code>, <code>then</code></td></tr>
+            <tr><td><code>resize</code></td><td>The parts of a layout change their place and size, come or go: a sidebar folds to its icons, a pane opens beside the content</td><td><code>parts</code></td></tr>
+            <tr><td><code>fade</code></td><td>Other colours for the page as a whole: the theme, the accent. <code>&lt;glk-theme-toggle&gt;</code> does it by itself</td><td>–</td></tr>
+          </tbody>
+        </table>
+        <table class="docs-table">
+          <thead><tr><th>Option</th><th>What it is</th></tr></thead>
+          <tbody>
+            <tr><td><code>update</code></td><td>The second argument: changes the page and sets its scroll position. It may return a promise. <strong>All of the change belongs in here</strong>; what is new before it is called stands in the old picture already, and there is nothing to move</td></tr>
+            <tr><td><code>area</code></td><td>What changes: an element, an array of them, a list and the letter beside it, or a function that finds them. Everything outside stands still and takes clicks. Without it: what has the class <code>glass-view</code></td></tr>
+            <tr><td><code>card</code>, <code>then</code></td><td>For <code>open</code> and <code>close</code>: what grows or folds, before the change, and a function that finds it after it</td></tr>
+            <tr><td><code>parts</code></td><td>For <code>resize</code>: the parts of the layout, an array or a function that returns one. The same place in it is the same part; one that is <code>hidden</code> or missing comes or goes, from its side</td></tr>
+            <tr><td><code>data-glk-part</code></td><td>On what is the same thing in both views: inside the card it travels along. The title of a <code>&lt;glk-list-item&gt;</code> does so by itself, to <code>data-glk-part="title"</code></td></tr>
+          </tbody>
+        </table>
+        <div class="docs-code"><span class="cmt">&lt;!-- In the list --&gt;</span>
+<span class="tag">&lt;glk-list-item</span> title=<span class="val">"Jonas Reuter"</span> interactive leading-lg<span class="tag">&gt;</span>
+  <span class="tag">&lt;glk-avatar</span> slot=<span class="val">"leading"</span> data-glk-part=<span class="val">"avatar"</span><span class="tag">&gt;</span>JR<span class="tag">&lt;/glk-avatar</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/glk-list-item</span><span class="tag">&gt;</span>
+
+<span class="cmt">&lt;!-- In what it opens --&gt;</span>
+<span class="tag">&lt;header</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;glk-avatar</span> data-glk-part=<span class="val">"avatar"</span><span class="tag">&gt;</span>JR<span class="tag">&lt;/glk-avatar</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;h1</span> data-glk-part=<span class="val">"title"</span><span class="tag">&gt;</span>Jonas Reuter<span class="tag">&lt;/h1</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/header</span><span class="tag">&gt;</span></div>
+        <p><code>transition()</code> resolves once all is still, and rejects with what <code>update</code> throws.</p>
+
+        <h3 id="hybrids">With Hybrids, our recommendation for applications</h3>
+        <p>The elements run beside any framework and without one. For an application of its own we recommend <a href="https://hybrids.js.org" target="_blank" rel="noopener">Hybrids</a>: it is small, draws from state, needs no build step, and brings its own hooks for View Transitions, which these motions fit.</p>
+        <p><strong>With its router</strong> the way in and the way back come for one class, <code>glass-view</code> on the box that changes, one at a time. On the same box as <code>glass-bg</code> the glass has its ground with it.</p>
+        <div class="docs-code"><span class="cmt">// Forward and back without another line: the router says which way it goes, GlassKit moves it.</span>
+<span class="tag">import</span> { define, html, router } <span class="tag">from</span> <span class="val">'hybrids'</span>;
+
+define({
+  tag: <span class="val">'my-app'</span>,
+  stack: router(Home, { transition: true }),
+  render: { shadow: false, value: ({ stack }) =<span class="tag">&gt;</span> html`
+    <span class="tag">&lt;div</span> class=<span class="val">"glass-bg glass-view"</span><span class="tag">&gt;</span>${stack}<span class="tag">&lt;/div</span><span class="tag">&gt;</span>
+  `.use(html.transition) },
+});</div>
+        <p><strong>Without the router, or to let a row grow,</strong> take <code>moving.js</code>. <code>move()</code> says what is coming, the state changes, and the render that follows moves. <code>prepare()</code> is the first half of <code>transition()</code>, for any framework that starts the transition itself: it returns <code>null</code> where nothing should move, else <code>painted()</code> and <code>follow(viewTransition)</code>. A framework that draws later than a quarter of a second after it changes the view at once.</p>
+        <div class="docs-code"><span class="cmt">// moving.js: transition() for Hybrids, on top of its own html.transition</span>
+<span class="tag">import</span> { html } <span class="tag">from</span> <span class="val">'hybrids'</span>;
+<span class="tag">import</span> { prepare } <span class="tag">from</span> <span class="val">'@jungherz-de/glasskit-elements/transition.js'</span>;
+
+<span class="tag">let</span> next = null, waiting = null;
+
+<span class="cmt">// Before the state changes: move('open', { area, card: row, then: area })</span>
+<span class="tag">export</span> <span class="tag">const</span> move = (kind, options) =<span class="tag">&gt;</span> { next = prepare(kind, options) ?? next; };
+
+<span class="cmt">// On the root element: html`…`.use(moving). Only the render after move() moves, every other one paints at once.</span>
+<span class="tag">export</span> <span class="tag">const</span> moving = paint =<span class="tag">&gt;</span> (host, target) =<span class="tag">&gt;</span> {
+  <span class="tag">const</span> run = () =<span class="tag">&gt;</span> paint(host, target);
+  <span class="tag">if</span> (waiting) { waiting = run; <span class="tag">return</span>; }
+  <span class="tag">const</span> now = next;
+  next = null;
+  <span class="tag">if</span> (!now) { run(); <span class="tag">return</span>; }
+  waiting = run;
+  html.transition(() =<span class="tag">&gt;</span> { waiting(); waiting = null; now.painted(); })(host, target);
+  now.follow(html.transition.instance);
+};</div>
+        <div class="docs-code"><span class="tag">import</span> { define, html } <span class="tag">from</span> <span class="val">'hybrids'</span>;
+<span class="tag">import</span> { move, moving } <span class="tag">from</span> <span class="val">'./moving.js'</span>;
+
+<span class="tag">const</span> area = () =<span class="tag">&gt;</span> document.querySelector(<span class="val">'main'</span>);
+<span class="tag">const</span> rowOf = id =<span class="tag">&gt;</span> document.getElementById(`mail-${id}`);
+
+<span class="cmt">// Say what is coming, then change the state. The render that follows does it.</span>
+<span class="tag">const</span> open = (host, { currentTarget: row }) =<span class="tag">&gt;</span> { move(<span class="val">'open'</span>, { area, card: row, then: area }); host.open = row.dataset.id; };
+<span class="tag">const</span> close = host =<span class="tag">&gt;</span> { <span class="tag">const</span> { open: id } = host; move(<span class="val">'close'</span>, { area, card: area, then: () =<span class="tag">&gt;</span> rowOf(id) }); host.open = <span class="val">''</span>; };
+<span class="tag">const</span> fold = host =<span class="tag">&gt;</span> { move(<span class="val">'resize'</span>, { parts: () =<span class="tag">&gt;</span> [document.querySelector(<span class="val">'glk-tab-bar'</span>), area()] }); host.narrow = !host.narrow; };
+
+<span class="tag">export</span> default define({
+  tag: <span class="val">'mail-app'</span>,
+  open: <span class="val">''</span>,
+  narrow: false,
+  render: { shadow: false, value: host =<span class="tag">&gt;</span> html`
+    <span class="tag">&lt;div</span> class=<span class="val">"glass-bg app"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;glk-tab-bar</span> orientation=<span class="val">"vertical"</span> rail=<span class="val">"${host.narrow ? 'labels' : null}"</span> droplet<span class="tag">&gt;</span>…<span class="tag">&lt;/glk-tab-bar</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;main</span><span class="tag">&gt;</span>${host.open ? letter(host) : list(host)}<span class="tag">&lt;/main</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;/div</span><span class="tag">&gt;</span>
+  `.use(moving) },
+});</div>
+        <p><code>transition()</code> itself works as well, for Hybrids renders in a microtask after the state has changed: <code>transition(kind, async () =&gt; { host.open = id; await null; }, …)</code>.</p>
+
+        <h3>The glass stays glass</h3>
+        <p>The browser moves pictures of the views, and glass sees only what is in the picture with it. So what moves takes the ground of the page along, by itself: <code>.glass-bg</code> around it, with its colours or with a photo as its background. Is the photo drawn by a layer of its own behind the page, that layer gets the class <code>glass-ground</code>.</p>
+        <div class="docs-code"><span class="tag">&lt;div</span> class=<span class="val">"photo glass-ground"</span> aria-hidden=<span class="val">"true"</span><span class="tag">&gt;</span><span class="tag">&lt;/div</span><span class="tag">&gt;</span>
+<span class="tag">&lt;div</span> class=<span class="val">"app"</span><span class="tag">&gt;</span>…<span class="tag">&lt;/div</span><span class="tag">&gt;</span></div>
+
+        <h3>What is taken care of</h3>
+        <ul class="docs-points">
+          <li><strong>The rest of the page stays alive.</strong> By default the browser takes a picture of the whole page, and no click arrives anywhere meanwhile. Here only what moves becomes one.</li>
+          <li><strong>Nobody waits.</strong> Whoever is faster than the motion gets the next view at once. A finger that lands while the list comes back ends the motion, and the tap hits.</li>
+          <li><strong>It may be missing.</strong> Without View Transitions (Safari before 18, some system engines under Tauri), under <code>prefers-reduced-motion</code> and in a tab nobody sees, <code>update</code> is simply called. Nothing the page does may depend on a motion.</li>
+          <li><strong>Not twice.</strong> After a swipe from the edge Safari has shown the change already: on <code>popstate</code> with <code>event.hasUAVisualTransition</code> change the page without <code>transition()</code>.</li>
+        </ul>
+        <table class="docs-table">
+          <thead><tr><th>Token</th><th>Default</th><th>For</th></tr></thead>
+          <tbody>
+            <tr><td><code>--gl-view-duration</code></td><td>300ms</td><td><code>rise</code>, <code>forward</code>, <code>back</code>, <code>resize</code></td></tr>
+            <tr><td><code>--gl-view-open-duration</code>, <code>--gl-view-close-duration</code></td><td>420ms, 360ms</td><td><code>open</code>, <code>close</code></td></tr>
+            <tr><td><code>--gl-view-fade-duration</code></td><td>380ms</td><td><code>fade</code></td></tr>
+            <tr><td><code>--gl-view-easing</code>, <code>--gl-view-card-easing</code></td><td>fast start, soft end</td><td>the curves</td></tr>
+          </tbody>
+        </table>
+
+        <h3>What else moves</h3>
+        <table class="docs-table">
+          <thead><tr><th>What</th><th>How</th></tr></thead>
+          <tbody>
+            <tr><td>The choice glides</td><td><code>droplet</code> on <code>&lt;glk-tab-bar&gt;</code> and <code>&lt;glk-segmented&gt;</code></td></tr>
+            <tr><td>A row uncovers an action</td><td><a href="#glk-swipe"><code>&lt;glk-swipe-action&gt;</code></a></td></tr>
+            <tr><td>A row gives way under a finger, its menu grows out of it, the others step back</td><td><code>menu="…"</code> or <code>actions="menu"</code> on <a href="#glk-list"><code>&lt;glk-list&gt;</code></a></td></tr>
+            <tr><td>Rows and cards are sorted</td><td><a href="#sorting"><code>sortable</code></a></td></tr>
+            <tr><td>Sheets, dialogs, menus, popovers and toasts come and go</td><td>by themselves; <code>glk-closed</code> says when one has left, and only then a page that draws from its state may drop it</td></tr>
+            <tr><td>Controls show that they work</td><td><code>busy</code></td></tr>
+          </tbody>
+        </table>
+
+        <h3 id="haptics">What a finger feels</h3>
+        <p>A long press that takes hold and a swipe that counts give a tick, on Android, where the browser can. In a container the page has the haptics of the phone, on an iPhone too, and hands them in. <code>setHaptics(null)</code> turns it off, <code>setHaptics()</code> gives it back to the browser.</p>
+        <div class="docs-code"><span class="tag">import</span> { setHaptics } <span class="tag">from</span> <span class="val">'@jungherz-de/glasskit-elements/haptics.js'</span>;
+<span class="tag">import</span> { Haptics, ImpactStyle } <span class="tag">from</span> <span class="val">'@capacitor/haptics'</span>;
+
+<span class="cmt">// 'press': a long press has taken hold. 'threshold': letting go of the swipe counts now.</span>
+setHaptics(what =<span class="tag">&gt;</span> Haptics.impact({ style: what === <span class="val">'press'</span> ? ImpactStyle.Medium : ImpactStyle.Light }));</div>
       </section>
 
       <!-- ═══ Content Components ═══ -->
@@ -1056,6 +1011,9 @@ save.addEventListener(<span class="val">'glk-click'</span>, <span class="tag">as
             <tr><td><code>storage-key</code></td><td>String</td><td>The <code>localStorage</code> key of the choice (default <code>glk-theme</code>); empty, the choice holds for the page alone</td></tr>
             <tr><td><code>disabled</code></td><td>Boolean</td><td>Disables the button</td></tr>
           </table>
+<!-- 1.52.0 theme-blend -->
+          <p>Since 1.52.0 the page blends over from one theme to the other, <a href="#motion"><code>transition('fade')</code></a>, where the browser can and nobody asked for less motion. <code>glk-change</code> comes once <code>data-theme</code> has changed, in the next frame; <code>mode</code>, set by the page, changes it at once.</p>
+<!-- /1.52.0 theme-blend -->
           <p>The choice goes on <code>&lt;html&gt;</code>: <code>data-theme</code> names the theme that is on, and <code>data-theme-mode</code> the choice itself, <code>auto</code> included, so every toggle of the page shows the same state, GlassKit&rsquo;s plain <code>.glass-theme-toggle</code> too. A choice already on <code>&lt;html&gt;</code> stands; else the stored one; else <code>mode</code>; else the page&rsquo;s <code>data-theme</code> as it is. <code>glk-change</code> <code>{ mode, theme }</code> follows a press. <strong>Part:</strong> <code>button</code>.</p>
           <p>The element loads after the page has started to draw. A script in <code>&lt;head&gt;</code> sets the stored choice before that, so the page does not show the other theme first:</p>
           <div class="docs-code"><span class="tag">&lt;script&gt;</span>
@@ -2157,6 +2115,9 @@ toast.addEventListener(<span class="val">'glk-action'</span>, e =&gt; { if (e.de
             <tr><th>Attribute</th><th>Type</th><th>Values</th></tr>
             <tr><td><code>message</code></td><td>String</td><td>The text</td></tr>
             <tr><td><code>variant</code></td><td>String</td><td><code>success</code> | <code>error</code> | <code>warning</code> &mdash; colours the icon and the action</td></tr>
+<!-- 1.52.0 toast-placement -->
+            <tr><td><code>placement</code></td><td>String</td><td><code>bottom</code>: at the lower edge, where it comes up from, <code>--gl-toast-bottom</code> away from it (since 1.52.0). For a page whose tools lie at the top</td></tr>
+<!-- /1.52.0 toast-placement -->
             <tr><td><code>duration</code></td><td>Number</td><td>ms; <code>0</code> keeps it up. Default 3000 &mdash; with an action, no timeout unless set</td></tr>
             <tr><td><code>visible</code></td><td>Boolean</td><td>Shown</td></tr>
             <tr><td><code>action-label</code>, <code>action-value</code></td><td>String</td><td>The action button and the value <code>glk-action</code> reports (the label when missing) (since 1.19.0)</td></tr>
@@ -2170,6 +2131,9 @@ toast.addEventListener(<span class="val">'glk-action'</span>, e =&gt; { if (e.de
               t.addEventListener('glk-action', e => { out.textContent = 'glk-action → ' + e.detail.action; });
               t.addEventListener('glk-close', () => { out.textContent = 'glk-close'; }); })();
           </script>
+<!-- 1.52.0 toast-closed -->
+          <p><code>glk-closed</code> (since 1.52.0) comes once the toast has faded out, however it was closed: a page that adds one for each message takes the element away then.</p>
+<!-- /1.52.0 toast-closed -->
           <p id="glk-toast-top"><strong>Above a sheet or a modal:</strong> a <code>&lt;glk-sheet&gt;</code> or <code>&lt;glk-modal&gt;</code> lies in the top layer as a native dialog, and so does the toast, a <code>popover="manual"</code> that every <code>show()</code> puts in again, last and so on top (since 1.39.0). Hidden it stays invisible and lets the pointer through, and as a live region it keeps being read. But whatever lies outside an open modal dialog is inert, in the top layer too: the action of a toast was dead beside a sheet, no screen reader heard it, and a click on it went through to the overlay and closed the sheet. Since 1.50.0 the toast shows in the dialog, the one on top, be it a sheet, a modal or a <code>&lt;dialog&gt;</code> of the page&rsquo;s own. Its action, its &times; and its Escape work there as on the page, and when the dialog closes the toast stays in sight.</p>
           <p>The element stays where the page put it, with its events and methods; only its panel moves. <code>--gl-toast-top</code>, <code>-bg</code> and <code>-ground</code> go along, and an icon in <code>slot="icon"</code> too where it draws the same outside of the page&rsquo;s styles: an <code>&lt;svg&gt;</code>, an <code>&lt;img&gt;</code>, a custom element. A glyph of an icon font or a <code>&lt;use&gt;</code> of a sprite gives way to the built-in icon there. A page that moved the toast into its dialogs by hand can leave that out.</p>
           <div class="docs-preview" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
@@ -2218,6 +2182,9 @@ document.querySelector(<span class="val">'glk-popover'</span>).toggle();</div>
           </table>
           <p><strong>Events:</strong> <code>glk-open</code>, <code>glk-close</code>. Since 1.35.0 <code>glk-open</code>, <code>glk-close</code> and <code>glk-closed</code> stay at the element: they do not bubble, as the native <code>close</code> and <code>toggle</code> do not, so a container around it no longer takes them for its own. Listen on the element itself. Escape closes the popover and is marked as handled (<code>preventDefault()</code>, since 1.35.0): a sheet or a modal around it stays open, and a container can tell from <code>defaultPrevented</code> that the popover took the key.</p>
           <p><strong>Methods:</strong> <code>.show()</code>, <code>.close()</code>, <code>.toggle()</code> &nbsp; <strong>Part:</strong> <code>anchor</code>, the box around the trigger and the panel (since 1.42.0)</p>
+<!-- 1.52.0 popover-closed -->
+          <p>Since 1.52.0 <code>glk-closed</code> says when it has faded out, however it was closed: a page that draws from its state takes a closed popover away then, not on <code>glk-close</code>. And a click into an <code>&lt;iframe&gt;</code> closes it, as a click elsewhere on the page does; the page never hears of one. A <code>&lt;glk-menu&gt;</code> does both as well.</p>
+<!-- /1.52.0 popover-closed -->
           <p id="glk-popover-narrow">In a narrow row the popover gives its trigger no more room than it has itself (since 1.42.0, GlassKit&rsquo;s <code>.glass-popover-anchor</code>): a trigger with a one-line label that ends in an ellipsis kept the width of its text and ran under what came after it.</p>
           <p><strong>Heads-up:</strong> the method is deliberately called <code>.toggle()</code> — not <code>.togglePopover()</code>, which collides with the native <code>HTMLElement.togglePopover()</code> API.</p>
           <p>The trigger tells whether the popover is open: it gets <code>aria-expanded</code>, also after it is swapped (since 1.20.0). <code>&lt;glk-button&gt;</code> and <code>&lt;glk-pill&gt;</code> hand it on to their native button.</p>
@@ -2313,6 +2280,30 @@ menu.addEventListener(<span class="val">'glk-select'</span>, (event) =&gt; {
           <p><strong>Keyboard:</strong> one tab stop. On the button, Enter, Space and Down open the menu at its first item, Up at its last. In the menu, Down and Up move and wrap, Home and End go to the ends, typed letters jump to the next item that starts with them, Enter and Space choose, Escape closes and gives the focus back to the button &mdash; a dialog around it stays open &mdash;, Tab closes and moves on. A pointer that hovers an item moves the focus to it; a click outside closes. Since 1.36.0 Escape also closes an open menu while the focus is elsewhere &mdash; opened by a click, Safari leaves the focus off the button &mdash;, and marks the key as handled. Since 1.42.0 the arrow keys follow the layout of a menu with <a href="#glk-menu-columns">columns</a>.</p>
           <p><strong>Events:</strong> <code>glk-select</code> <code>{ item, value, checked }</code>, cancelable and before anything happens: an item closes the menu and gives the focus back to the button; a checkbox item toggles and a radio item is checked, the others of its group unchecked, and both leave the menu open. Cancelled, nothing changes. Where a listener of <code>glk-select</code> or <code>glk-close</code> puts the focus, it stays (since 1.45.1): in the field the menu lies in, in a sheet or a dialog, which give it back to the button when they close. <code>glk-open</code>, <code>glk-close</code>. <strong>Methods:</strong> <code>show()</code>, <code>close()</code> &mdash; <code>close({ focus: true })</code> gives the focus back to the button &mdash;, <code>toggle()</code>. <strong>Slots:</strong> <code>trigger</code>, default (the items); on <code>&lt;glk-menu-item&gt;</code> default (the label), <code>icon</code>, <code>trailing</code> (a hint such as a shortcut). <strong>Parts:</strong> <code>menu</code> on the menu, <code>item</code> on each item, <code>icon</code> on the box of its icon (since 1.42.0). Since 1.35.0 the menu&rsquo;s <code>glk-open</code> and <code>glk-close</code> stay at the element and do not bubble; <code>glk-select</code> still does.</p>
           <p>The panel lies in the top layer like the popover&rsquo;s, never cut off by an <code>overflow: hidden</code> around it, so a menu in a table row or a card opens in full. The roles and states sit on the elements themselves (<code>ElementInternals</code>), so the items are the menu&rsquo;s own across the slot; <code>&lt;glk-menu-separator&gt;</code> is <code>role="separator"</code>, <code>&lt;glk-menu-group&gt;</code> <code>role="group"</code>.</p>
+<!-- 1.52.0 menu-at -->
+          <p id="glk-menu-at" style="scroll-margin-top:32px;"><strong>At a point, a context menu</strong> (since 1.52.0). <code>showAt(where, { label, first })</code> opens a menu elsewhere than at its button; such a menu needs no <code>trigger</code>. It grows from there, stays in the window, goes along when the page scrolls, and gives the focus back to what had it. <code>source</code> is the element it was opened at. The rows of a list open one by themselves: <a href="#glk-list-menu"><code>menu</code></a>.</p>
+          <div class="docs-preview" id="docs-menu-place" tabindex="0" style="display:grid;place-items:center;min-height:150px;cursor:context-menu;text-align:center;">Right click anywhere in here</div>
+          <glk-menu id="docs-menu-context">
+            <glk-menu-item value="pin">Drop a pin</glk-menu-item>
+            <glk-menu-item value="copy">Copy the place</glk-menu-item>
+            <glk-menu-separator></glk-menu-separator>
+            <glk-menu-item value="clear" variant="danger">Clear the map</glk-menu-item>
+          </glk-menu>
+          <div class="docs-code">canvas.addEventListener(<span class="val">'contextmenu'</span>, (event) =<span class="tag">&gt;</span> {
+  event.preventDefault();
+  menu.showAt(event);                    <span class="cmt">// or { x, y } of the window, or an element</span>
+});
+menu.addEventListener(<span class="val">'glk-select'</span>, ({ detail }) =<span class="tag">&gt;</span> {
+  run(detail.value, menu.source);        <span class="cmt">// what it was opened at</span>
+});</div>
+          <script>
+            {
+              const place = document.getElementById('docs-menu-place'), menu = document.getElementById('docs-menu-context');
+              place.addEventListener('contextmenu', (event) => { event.preventDefault(); menu.showAt(event); });
+              menu.addEventListener('glk-select', ({ detail }) => { place.textContent = `glk-select → ${detail.value}`; });
+            }
+          </script>
+<!-- /1.52.0 menu-at -->
           <p id="glk-menu-columns"><strong>Columns and tiles</strong> (since 1.42.0): a palette of several groups, such as the field types of a form builder, scrolls in one narrow column although a wide screen has room for all of it. <code>columns="2"</code> lays the items out in two columns, GlassKit 1.42.0&rsquo;s <code>.glass-menu--columns</code>, and lets the panel grow to <code>--gl-menu-max-width</code>, 640&nbsp;px. The items of each <code>&lt;glk-menu-group&gt;</code> flow into the columns, the group&rsquo;s label and the separators span them, and a window up to 480&nbsp;px wide gets one column again. The arrow keys follow the layout: Down and Up within a column and on into the next or the previous one at its end, Left and Right across a row, where they stop at its edge. Home, End and typed letters keep the order of the items.</p>
           <p><code>tile</code> on an item puts its icon on a tinted tile, 26&nbsp;px (<code>--gl-menu-icon-tile-size</code>), the icon in the item&rsquo;s <code>--gl-menu-item-tone</code> on a tint of it, set on the item or around it, so the kinds tell apart at a glance. In dark mode the icon takes GlassKit&rsquo;s <code>--gl-tone-lift</code>, half white: a mid-tone such as <code>#7c3aed</code> read 1.2:1 on its tint, now 3.2:1. <code>--gl-menu-icon-size</code> (18&nbsp;px) sizes the icon, and the part <code>icon</code> reaches its box.</p>
           <div class="docs-preview" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
@@ -2540,6 +2531,9 @@ menu.addEventListener(<span class="val">'glk-select'</span>, (event) =&gt; {
             <tr><td><code>interactive</code></td><td>glk-list-item</td><td>Hover / focus / active states + emits <code>glk-click</code>; since 1.32.0 a button for the keyboard and assistive technology: in the Tab order, Enter and Space click it &mdash; in a sortable list Space picks it up &mdash;, a focus ring shows</td></tr>
             <tr><td><code>container</code></td><td>glk-list-item</td><td>In a sortable list: takes a dropped item inside it, a submenu (since 1.32.0)</td></tr>
             <tr><td><code>mouse</code></td><td>glk-list, glk-list-item</td><td>Rows with a swipe action are swiped with a mouse too (since 1.51.0) &mdash; see <a href="#glk-swipe"><code>&lt;glk-swipe&gt;</code></a></td></tr>
+<!-- 1.52.0 list-menu-attribute -->
+            <tr><td><code>menu</code></td><td>glk-list, glk-list-item, glk-swipe</td><td>The id of a <code>&lt;glk-menu&gt;</code> that every row opens (since 1.52.0) &mdash; <a href="#glk-list-menu">below</a></td></tr>
+<!-- /1.52.0 list-menu-attribute -->
             <tr><td><code>actions</code></td><td>glk-list, glk-list-item</td><td><code>menu</code>: their swipe actions lie in a menu as well (since 1.51.0)</td></tr>
             <tr><td><code>no-drag</code></td><td>glk-list-item</td><td>In a sortable list: stays where it is (since 1.32.0)</td></tr>
             <tr><td><code>selected</code></td><td>glk-list-item</td><td>The entry a list beside its detail shows: a pill of glass, <code>aria-current="true"</code> on the row; the page sets it (since 1.34.0)</td></tr>
@@ -2572,6 +2566,40 @@ menu.addEventListener(<span class="val">'glk-select'</span>, (event) =&gt; {
               <glk-list-item title="News: Summer party" subtitle="News · Jonas Weber" leading-lg><span slot="leading" style="display:inline-flex;align-items:center;gap:12px"><span style="width:40px;font-size:var(--gl-font-size-xs);color:var(--gl-color-text-muted)">08:15</span><span style="width:32px;height:32px;border-radius:10px;background:color-mix(in srgb, var(--gl-color-primary) 24%, transparent)"></span></span></glk-list-item>
             </glk-list>
           </div>
+<!-- 1.52.0 list-menu -->
+          <p id="glk-list-menu" style="scroll-margin-top:32px;"><strong>A menu for every row</strong> (since 1.52.0). <code>menu</code> names a <code>&lt;glk-menu&gt;</code> of the page. It opens at the row on a right click, on the context menu key and under a finger that rests on it; <code>menu.source</code> is that row. Under the finger the row gives way, comes up again, and the others step back as long as the menu is open. Letting go clicks nothing. On a single item it holds for that one, and it works beside <a href="#glk-swipe">swipe actions</a>. In a <code>sortable</code> list the resting finger goes on lifting the row.</p>
+          <div class="docs-preview">
+            <glk-list menu="docs-row-menu" id="docs-menu-list">
+              <glk-list-item title="Jonas" subtitle="The jetty is slippery, mind your step" interactive></glk-list-item>
+              <glk-list-item title="Yuki" subtitle="We would like to stay one more night" interactive></glk-list-item>
+              <glk-list-item title="Mia" subtitle="Where do we find the key?" interactive></glk-list-item>
+            </glk-list>
+            <span id="docs-menu-list-out" style="display:block;margin-top:14px;font-size:14px">Right click a row, or hold it</span>
+          </div>
+          <glk-menu id="docs-row-menu">
+            <glk-menu-item value="pin">Pin</glk-menu-item>
+            <glk-menu-item value="unread">Mark as unread</glk-menu-item>
+            <glk-menu-separator></glk-menu-separator>
+            <glk-menu-item value="delete" variant="danger">Delete</glk-menu-item>
+          </glk-menu>
+          <div class="docs-code"><span class="tag">&lt;glk-list</span> menu=<span class="val">"mail-actions"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;glk-list-item</span> title=<span class="val">"Jonas"</span> subtitle=<span class="val">"The jetty is slippery"</span> interactive data-id=<span class="val">"17"</span><span class="tag">&gt;</span><span class="tag">&lt;/glk-list-item</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/glk-list</span><span class="tag">&gt;</span>
+
+<span class="tag">&lt;glk-menu</span> id=<span class="val">"mail-actions"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;glk-menu-item</span> value=<span class="val">"pin"</span><span class="tag">&gt;</span>Pin<span class="tag">&lt;/glk-menu-item</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;glk-menu-item</span> value=<span class="val">"delete"</span> variant=<span class="val">"danger"</span><span class="tag">&gt;</span>Delete<span class="tag">&lt;/glk-menu-item</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/glk-menu</span><span class="tag">&gt;</span>
+
+<span class="tag">&lt;script</span><span class="tag">&gt;</span>
+  menu.addEventListener(<span class="val">'glk-select'</span>, ({ detail }) =<span class="tag">&gt;</span> act(detail.value, menu.source.dataset.id));
+<span class="tag">&lt;/script</span><span class="tag">&gt;</span></div>
+          <script>
+            document.getElementById('docs-row-menu').addEventListener('glk-select', ({ target: menu, detail }) => {
+              document.getElementById('docs-menu-list-out').textContent = `glk-select → ${detail.value}, ${menu.source.title}`;
+            });
+          </script>
+<!-- /1.52.0 list-menu -->
           <p id="glk-list-selected"><strong>A list beside its detail</strong> (since 1.34.0): <code>selected</code> marks the entry an editor next to the list shows. GlassKit&rsquo;s <code>.is-selected</code> lays a pill of glass into the row, raised in the light theme, smoked in the dark one (GlassKit 1.45.0), as the selected item of a <a href="#glk-tree"><code>&lt;glk-tree&gt;</code></a> has, and the row says <code>aria-current="true"</code>. The page sets it &mdash; a click does not &mdash; and moves it when another entry opens. In a list with a chosen item, hover, press and the keyboard&rsquo;s ring of every item take the shape of the pill (since 1.47.0); before, a bar across the row met the pill beside it. A list without one keeps the bar, tiles and cards keep their own shape.</p>
           <div class="docs-preview">
             <glk-list aria-label="Pages">
@@ -2742,6 +2770,9 @@ list.addEventListener(<span class="val">'glk-swipe'</span>, (event) =&gt; {
             <tr><td><code>disabled</code></td><td>glk-swipe-action, glk-swipe</td><td>That side gives way a little and does nothing; on <code>&lt;glk-swipe&gt;</code> nothing is swiped</td></tr>
             <tr><td><code>mouse</code></td><td>glk-swipe, glk-list-item, glk-list</td><td>With a mouse too. By default touch and pen only: at a desk the mouse drags rows elsewhere and marks their text. In a <code>sortable</code> list the mouse sorts</td></tr>
             <tr><td><code>actions</code></td><td>glk-swipe, glk-list-item, glk-list</td><td><code>menu</code>: the same actions in a <a href="#glk-menu"><code>&lt;glk-menu&gt;</code></a> as well: on a right click, on the context menu key, and under a finger that rests on the row</td></tr>
+<!-- 1.52.0 swipe-menu -->
+            <tr><td><code>menu</code></td><td>glk-swipe, glk-list-item, glk-list</td><td>The id of a <code>&lt;glk-menu&gt;</code> of the page that opens there instead, with actions or without (since 1.52.0) &mdash; <a href="#glk-list-menu">a menu for every row</a></td></tr>
+<!-- /1.52.0 swipe-menu -->
           </table>
           <table class="docs-table">
             <tr><th>Slot</th><th>Component</th><th>Purpose</th></tr>
@@ -2750,6 +2781,9 @@ list.addEventListener(<span class="val">'glk-swipe'</span>, (event) =&gt; {
             <tr><td><code>default</code></td><td>glk-swipe-action</td><td>The icon: an <code>&lt;svg&gt;</code>, a font icon, an element of your own. It stays your node and is shown, not copied</td></tr>
           </table>
           <p><strong>Events</strong> on the row, both <code>{ side, value }</code>. <code>glk-swipe</code> comes on letting go past the point where it counts, before anything leaves; it is cancelable, and cancelled the row springs back. <code>glk-swiped</code> comes once the row is out of sight and its place has closed, with <code>stays</code> at once: here the page changes its state.</p>
+<!-- 1.52.0 swipe-note -->
+          <p><strong>Note in <code>glk-swipe</code>, do in <code>glk-swiped</code>.</strong> In the first the row is still on its way: a page that draws from its state may write down there what will happen, and call the server, but a render that takes the row out cuts its motion short. At the point from which on letting go counts there is a <a href="#haptics">tick</a>, where the phone can (since 1.52.0).</p>
+<!-- /1.52.0 swipe-note -->
           <p id="glk-swipe-state"><strong>The element takes no row away.</strong> A page that draws from state must not miss a node, so removing it is the page&rsquo;s part, in the same turn or a moment later. A row that is still there after 150&nbsp;ms comes back into view, as after an error. Where the answer takes longer, set <code>hidden</code> on the row until it is there. Give each row its record&rsquo;s key, as with every list that moves: an element that is used again for the next record would open its place once more.</p>
           <p id="glk-swipe-gesture"><strong>What a finger does</strong> is settled in its first 10&nbsp;px: more sideways than along is a swipe, everything else scrolls the page. The action counts from 30&nbsp;% of the row&rsquo;s width on, 84&nbsp;px at least and 132&nbsp;px at most, by distance alone: a quick flick would skip the moment in which one sees what is going to happen. Going back takes the colour away again. A touch that begins at the edge of the screen, 24&nbsp;px wide, is the browser&rsquo;s way back; while the page is zoomed in nothing is swiped, and the finger pans it. What takes a sideways finger itself, a slider or a text field, keeps it, and so does a part of your own that calls <code>preventDefault()</code> on <code>pointerdown</code>. Letting go clicks nothing.</p>
           <p id="glk-swipe-menu"><strong>A gesture must not be the only way</strong> (WCAG 2.5.1 and 2.5.7): the same action belongs in the opened entry, or on a button. <code>actions="menu"</code> helps where there is no such place: whoever has no finger, or none that swipes, finds the actions under the right mouse button, on the context menu key and, on a phone, under a finger that rests on the row; <code>setWords()</code> names the menu (<code>actions</code>). In a sortable list a resting finger lifts the row, so there the menu comes with the mouse and the keyboard. <code>swipe(side)</code> on the row does what a swipe does, for a button of your own: the same events, the same way out. It returns <code>false</code> without an action on that side, or where the page cancelled it.</p>
@@ -3314,29 +3348,6 @@ customElements.define(<span class="val">'demo-counter'</span>, DemoCounter);</di
   </div>
 
   <script>
-
-    // Scroll Spy
-    const links = document.querySelectorAll('.docs-sidebar__link');
-    const sections = [];
-    links.forEach(link => {
-      const id = link.getAttribute('href')?.replace('#', '');
-      if (id) {
-        const el = document.getElementById(id);
-        if (el) sections.push({ id, el, link });
-      }
-    });
-
-    window.addEventListener('scroll', () => {
-      let current = '';
-      for (const s of sections) {
-        if (s.el.getBoundingClientRect().top <= 80) current = s.id;
-      }
-      links.forEach(l => l.classList.remove('is-active'));
-      if (current) {
-        const active = document.querySelector(`.docs-sidebar__link[href="#${current}"]`);
-        if (active) active.classList.add('is-active');
-      }
-    }, { passive: true });
 
     // Badge chips demo — one chip on at a time; the green status chip is its own group.
     const chips = document.getElementById('glk-badge-chips');

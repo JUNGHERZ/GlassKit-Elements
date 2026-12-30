@@ -1,5 +1,5 @@
 import { GlkElement } from '../../base.js';
-import { openPanel } from '../../overlay.js';
+import { onFrameFocus, openPanel } from '../../overlay.js';
 import {
   isoDate, parseIso, addDays, parseJsonObject, weekdayShort, formatters,
   isoMonth, isMonth, resolveWeekStart, weekdayIndex, gridStart, addMonths, dateFormat
@@ -482,7 +482,7 @@ class GlkMonth extends GlkElement {
     this._panel.id = 'more-popover';
     const handle = openPanel(this._panel, more, { side: 'bottom', align: 'start' });
     this._panel.classList.add('is-open');
-    this._more = { button: more, cell, handle };
+    this._more = { button: more, cell, handle, offFrame: onFrameFocus(this, () => this._closeMore(false)) };
     this._onDocClick = (e) => {
       const path = e.composedPath();
       if (!path.includes(this._panel) && !path.includes(more)) this._closeMore(false);
@@ -502,6 +502,7 @@ class GlkMonth extends GlkElement {
     const open = this._more;
     if (!open) return;
     this._more = null;
+    open.offFrame();
     open.handle.close();
     this._panel.classList.remove('is-open');
     open.button.setAttribute('aria-expanded', 'false');

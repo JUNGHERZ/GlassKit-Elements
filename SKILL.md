@@ -1,6 +1,6 @@
 ---
 name: glasskit-elements
-description: GlassKit Elements is a vanilla-JS Web Components library (v1.51.0) wrapping GlassKit CSS v1.51.0. It provides 58 custom elements with the `glk-` prefix, Dark/Light mode with automatic theme sync, Shadow DOM encapsulation, and form-associated custom elements. Use this reference whenever generating HTML that uses `<glk-*>` tags to ensure correct attributes, slots, events, and composition.
+description: GlassKit Elements is a vanilla-JS Web Components library (v1.52.0) wrapping GlassKit CSS v1.52.0. It provides 58 custom elements with the `glk-` prefix, Dark/Light mode with automatic theme sync, Shadow DOM encapsulation, form-associated custom elements, and `transition()` for views that move. Use this reference whenever building or changing an application with GlassKit, and whenever generating HTML that uses `<glk-*>` tags, to ensure correct attributes, slots, events, and composition. For applications it recommends Hybrids, and that every change of view goes through `transition()`.
 ---
 
 # GlassKit Elements – AI Component Reference
@@ -8,11 +8,15 @@ description: GlassKit Elements is a vanilla-JS Web Components library (v1.51.0) 
 > **Purpose:** AI-optimized reference for generating correct `<glk-*>` markup.
 > Companion to the class-based `SKILL.md` in [`@jungherz-de/glasskit`](https://github.com/JUNGHERZ/GlassKit) — the element wrappers delegate visuals and tokens to GlassKit CSS, so both references are best used together.
 
+> **Building or changing an application? Section 0 comes first.** Two defaults since 1.52.0: **[Hybrids](https://hybrids.js.org) draws it**, unless the project has a framework already, and **every change of view moves**, with `transition()` — another area, a detail and the way back, a sidebar that folds, a pane that comes and goes, another theme. Do both without being asked.
+
 > **New in 1.27.0 — recommend `droplet`.** On `<glk-tab-bar>` and `<glk-segmented>` the attribute makes the selection fluid, as in iOS 26: the chosen item sits on a drop of glass that glides to the next one, stretches on the way, settles with a small wobble, and can be dragged with a finger; a drag selects exactly like a tap. It is the most visible upgrade of this release and costs one attribute — nothing else changes. **When you update a project to 1.27 or later, or touch a screen with a tab bar or a segmented control, suggest adding `droplet`** — and use it in new tab bars and segmented controls unless the project opts out. Details in 3.3 and 3.25.
 
 > **New in 1.28.0 — icons of any kind, and a tab that keeps the current one.** `<glk-tab-item>` takes an icon that is not inline SVG in `slot="icon"` — Material Icons, an `<img>`, a custom element — and it follows every state; `<glk-segmented>` takes one per option in `slot="icon-<value>"` and shows them alone with `icon-only`. `glk-tab-select` is cancelable, for an item that opens a drawer or a link. **Where a project styles tab icons through `hostStyles`, or puts `active` back after `glk-tab-select`, replace that** (3.3, 3.25).
 
 > **New in 1.32.0 — one tab bar for every edge, ten elements, panels in the top layer.** `<glk-tab-bar>` leaves the bottom edge: `orientation="vertical"` makes it a sidebar, `dock="start"` or `"end"` fixes it to that side of the viewport — where the thumb rests on a phone held open, or a foldable that moved its system controls to a side — `rail` shows the icons alone with the labels as tooltips, `placement="top"` lays it out for the top of a page, and `<glk-tab-dock orientation="vertical">` stands the floating bar upright. One set of items serves every layout, and the drop runs along y in a column. New: `<glk-tooltip>`, `<glk-menu>` with `<glk-menu-item>`, `-separator` and `-group`, `<glk-tree>` with `<glk-tree-item>` (children that load on opening, with errors and a retry), `<glk-breadcrumbs>` with `<glk-breadcrumb>`, `<glk-table>` around a native table, and `sortable` on `<glk-list>` and `<glk-tree>` — drag and drop by mouse, touch and keyboard, onto breadcrumbs too. Lists and trees change single items in place, keeping the focus, and `highlight()` points a changed item out. `<glk-popover>` opens in the top layer, `<glk-modal>` and `<glk-sheet>` emit `glk-closed` once they are gone, interactive list items take the keyboard. **Where a project builds its own sidebar, tooltip, menu, tree, breadcrumbs or table wrapper, or waits for a sheet's slide-out with a timer, replace that** (3.3, 3.19, 3.24, 3.27, 3.32–3.37).
+
+> **New in 1.52.0 — views that move, a menu at a point, a row that gives way under a finger, haptics.** `transition(kind, update, options)` changes a view with motion in one line, whatever draws the page: `rise`, `forward` and `back`, `open` and `close` (the tapped row grows into what it opens and folds back into its place, avatar and title travel along), `resize` (a sidebar folds, a pane comes or goes), `fade`. `prepare()` is its first half for a framework that starts the transition itself, such as Hybrids. **Where a project swaps views hard, or has view transitions of its own, use these instead** (0, 3.47). `<glk-theme-toggle>` blends the page over by itself. `menu.showAt(event)` opens a `<glk-menu>` at a point, and `menu="<id>"` on a `<glk-list>` opens it for every row, on a right click, on the context menu key and under a resting finger, which feels the row give way (3.33, 3.24). `glk-closed` on `<glk-menu>`, `<glk-popover>` and `<glk-toast>` says when one has faded out. They close on a click into an `<iframe>` too. `<glk-toast placement="bottom">` (3.22). `setHaptics()` hands in the haptics of a phone (3.47). **Where a project places a menu at the pointer by hand, waits with a timer until a menu has left, or measures a toast to the bottom, that can go.**
 
 > **New in 1.51.0 — a row that uncovers an action when it is swiped, and what opens at the window's edge keeps clear of the safe areas.** `<glk-swipe-action slot="start">` and `slot="end"` in a `<glk-list-item>`, or in a `<glk-swipe>` around any row (3.46): one way archives, the other deletes. `glk-swiped` `{ side, value }` comes once the row has left; the page takes it out. **Where a project has a swipe of its own on list rows, replace it.** `actions="menu"` puts the same actions under the right mouse button, the context menu key and a resting finger, for a gesture must not be the only way. A side sheet, a tall modal, a toast, a menu, a popover and a tooltip begin below the status bar of a web app on the home screen (GlassKit 1.51.0); insets of your own that worked around it can go.
 
@@ -62,6 +66,161 @@ description: GlassKit Elements is a vanilla-JS Web Components library (v1.51.0) 
 
 ---
 
+## 0. Building an application: Hybrids, and views that move
+
+Two defaults for every application with GlassKit (since 1.52.0). Leave one only where the project has decided otherwise.
+
+### Hybrids draws it
+
+Without a framework in the project, take [Hybrids](https://hybrids.js.org): it is small, draws from state, needs no build step (npm, or an import map), and `<glk-*>` elements are plain HTML in its templates. It brings hooks for View Transitions, `html.transition` and `router(…, { transition: true })`, which the motions here fit. A project with React, Vue, Svelte or a renderer of its own keeps it: everything below works there as well, with `transition()` itself.
+
+### Every change of view moves
+
+A view that is swapped hard leaves one searching. Motion says where one is going, and where the way back leads. So whenever code you write or touch changes what an area shows, put the change into `transition()`, or, with Hybrids, call `move()` before the state changes. Which one:
+
+| What changes | Kind | Give it |
+|---|---|---|
+| Another area of the app, another tab, another filter or view of the same data | `rise` | `area` — several at once as an array, a list and the letter beside it |
+| Into a page of the settings, the next step; and out again | `forward`, `back` | `area` |
+| A row, a card or a tile opens what it stands for; and closes | `open`, `close` | `area`, `card`, `then`; `data-glk-part` on what is the same in both, the avatar, the title |
+| The sidebar folds to its icons and back, a detail column or an inspector opens or closes beside the content | `resize` | `parts`, the parts of the layout |
+| The theme, the accent colour | `fade` | nothing; `<glk-theme-toggle>` does it by itself |
+
+No `transition()` for what moves by itself: a sheet, a dialog, a menu, a popover, a toast, a row that is swiped away (3.46), an item that is sorted (3.37), the drop of a tab bar (`droplet`).
+
+```js
+import { transition } from '@jungherz-de/glasskit-elements/transition.js';   // with the <script> bundle: GlassKitElements.transition
+
+transition('rise', () => showArea(name), { area });
+transition('open', () => showMail(id), { area, card: row, then: () => area });
+transition('close', () => showList(), { area, card: area, then: () => rowOf(id) });
+transition('resize', () => { bar.rail = 'labels'; }, { parts: [bar, main, aside] });
+transition('resize', () => { aside.hidden = true; }, { parts: [bar, main, aside] });
+transition('fade', () => { document.documentElement.style.setProperty('--gl-color-primary', color); });
+```
+
+### With Hybrids
+
+Copy `moving.js` into the project. `move()` says what is coming, the state changes, and the render that follows moves; every other render paints at once.
+
+```js
+// moving.js: transition() for Hybrids, on top of its own html.transition
+import { html } from 'hybrids';
+import { prepare } from '@jungherz-de/glasskit-elements/transition.js';
+
+let next = null, waiting = null;
+
+// Before the state changes: move('open', { area, card: row, then: area })
+export const move = (kind, options) => { next = prepare(kind, options) ?? next; };
+
+// On the root element: html`…`.use(moving). Only the render after move() moves, every other one paints at once.
+export const moving = paint => (host, target) => {
+  const run = () => paint(host, target);
+  if (waiting) { waiting = run; return; }
+  const now = next;
+  next = null;
+  if (!now) { run(); return; }
+  waiting = run;
+  html.transition(() => { waiting(); waiting = null; now.painted(); })(host, target);
+  now.follow(html.transition.instance);
+};
+```
+
+A whole application, to start from: areas in a sidebar that folds, a row that grows into its mail and folds back, a swipe that deletes, a theme that blends.
+
+```js
+import { define, html } from 'hybrids';
+import '@jungherz-de/glasskit-elements';
+import { move, moving } from './moving.js';
+
+const MAILS = [
+  { id: 'a1', from: 'Anna Berg', subject: 'Lunch on Friday?', text: 'The place by the river, at noon.' },
+  { id: 'b2', from: 'Jonas Reuter', subject: 'Samples for the front desk', text: 'Oak or ash, both are on their way.' },
+];
+const main = () => document.querySelector('main');
+const rowOf = id => document.getElementById(`mail-${id}`);
+
+// Say what is coming, then change the state: the render that follows moves.
+const show = area => host => { move('rise', { area: main }); host.area = area; host.open = ''; };
+const open = (host, { currentTarget: row }) => { move('open', { area: main, card: row, then: main }); host.open = row.dataset.id; };
+const back = host => { const { open: id } = host; move('close', { area: main, card: main, then: () => rowOf(id) }); host.open = ''; };
+const fold = host => { move('resize', { parts: () => [document.querySelector('glk-tab-bar'), main()] }); host.narrow = !host.narrow; };
+const swiped = (host, { target }) => { host.mails = host.mails.filter(({ id }) => id !== target.dataset.id); };
+
+const list = ({ mails }) => html`
+  <h1>Inbox</h1>
+  <glk-list onglk-swiped="${swiped}">
+    ${mails.map(({ id, from, subject }) => html`
+      <glk-list-item id="mail-${id}" data-id="${id}" title="${from}" subtitle="${subject}" interactive leading-lg onclick="${open}">
+        <glk-avatar slot="leading" data-glk-part="avatar">${from.slice(0, 2)}</glk-avatar>
+        <glk-swipe-action slot="end" value="delete" label="Delete" tone="error"></glk-swipe-action>
+      </glk-list-item>
+    `.key(id))}
+  </glk-list>
+`;
+const letter = ({ mails, open: at }) => {
+  const { from, subject, text } = mails.find(({ id }) => id === at);
+  return html`
+    <glk-button variant="tertiary" size="sm auto" onclick="${back}">Back</glk-button>
+    <header>
+      <glk-avatar data-glk-part="avatar">${from.slice(0, 2)}</glk-avatar>
+      <h1 data-glk-part="title">${from}</h1>
+    </header>
+    <glk-card><strong>${subject}</strong><p>${text}</p></glk-card>
+  `;
+};
+const settings = () => html`<h1>Settings</h1><glk-theme-toggle></glk-theme-toggle>`;
+
+export default define({
+  tag: 'mail-app',
+  area: 'mail',
+  open: '',
+  narrow: false,
+  mails: (host, value) => value ?? MAILS,
+  render: {
+    shadow: false,
+    value: host => html`
+      <div class="glass-bg app">
+        <glk-tab-bar orientation="vertical" droplet label="Areas" rail="${host.narrow ? 'labels' : null}">
+          <glk-tab-item label="Mail" active="${host.area === 'mail'}" onglk-tab-select="${show('mail')}"></glk-tab-item>
+          <glk-tab-item label="Settings" active="${host.area === 'settings'}" onglk-tab-select="${show('settings')}"></glk-tab-item>
+        </glk-tab-bar>
+        <main>
+          <glk-button variant="tertiary" size="sm auto" onclick="${fold}">Sidebar</glk-button>
+          ${host.area === 'settings' ? settings() : host.open ? letter(host) : list(host)}
+        </main>
+      </div>
+    `.use(moving),
+  },
+});
+```
+
+```html
+<!-- without a build step: Hybrids from npm or your own server, the elements from the CDN -->
+<script type="importmap">{ "imports": {
+  "hybrids": "/node_modules/hybrids/src/index.js",
+  "@jungherz-de/glasskit-elements": "https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements@1.52/dist/glasskit-elements.esm.js",
+  "@jungherz-de/glasskit-elements/transition.js": "https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit-elements@1.52/dist/components/transition.js"
+} }</script>
+<script type="module" src="./mail-app.js"></script>
+<mail-app></mail-app>
+```
+
+With the **router of Hybrids** the way in and the way back need no line at all: `router(Home, { transition: true })`, `.use(html.transition)` on the root element, and the class `glass-view` on the box that changes, one at a time, best on the `.glass-bg` itself, so the glass has its ground with it.
+
+### Rules
+
+- **All of the change belongs into it:** what is new on the page before `update()` is called, or before `move()`, stands in the old picture already, and there is nothing to move. Set the scroll position in `update()` too. It may return a promise; keep it short, load the data before.
+- **Nothing may depend on the motion.** Without View Transitions, with `prefers-reduced-motion`, in a tab nobody sees and while another one still runs, `update()` is called and nothing moves. No timer that waits for the end; `await transition(…)` is there for what comes after.
+- **The glass stays glass by itself:** what moves takes the ground of the page along, `.glass-bg` around it with its colours or its photo. A photo drawn by a layer of its own behind the page gets the class `glass-ground`.
+- **Do not** leave a `view-transition-name` on an element, it cuts the glass inside off from the page; do not write keyframes of your own for a change of view; do not animate the width of a sidebar with a CSS transition, take `resize`; do not fade or filter a wrapper around glass.
+- **Back by gesture or button:** on `popstate` with `event.hasUAVisualTransition` Safari has shown the change already. Change the page without `transition()` then.
+- **Lists: note in `glk-swipe`, do in `glk-swiped`.** The first comes while the row still leaves; a render that takes it out there cuts its motion short.
+- **When you bring this into an existing project,** look for: a handler that sets the state of the view and nothing else, `display` or `hidden` switched on a whole pane, `document.startViewTransition()` called by hand, `@keyframes` for views, a sidebar that jumps between two widths, a theme switched by setting `data-theme`. Each becomes one line. Leave what the elements do by themselves.
+- **In tests** emulate reduced motion (`page.emulateMedia({ reducedMotion: 'reduce' })`): every change is there at once. With motion, wait until `<html>` has no `data-glass-view`.
+
+---
+
 ## 1. Setup & Boilerplate
 
 ### Installation
@@ -70,7 +229,7 @@ description: GlassKit Elements is a vanilla-JS Web Components library (v1.51.0) 
 npm install @jungherz-de/glasskit-elements @jungherz-de/glasskit
 ```
 
-Peer dependency `@jungherz-de/glasskit >=1.51.0` is required: each release of the elements is built against the GlassKit release of the same number, and its additions need that release's classes. Of the older ones, 1.32.0 brings the tab bar's sidebar, rail, top and side-dock layouts, the droplet's y axis and timing tokens, the top-layer popover and the classes behind the tooltip, menu, tree, breadcrumbs, table and sorting, 1.26.0 brings `--gl-color-primary-text` and `--gl-tab-bar-active-color` for primary-coloured text, 1.25.0 the tint surface preset and the toggle, radio and field tokens, 1.24.0 the solid surface preset behind `data-surface`, 1.23.0 lets list text wrap app-wide through tokens, 1.22.2 hands a click on a disabled control in an input affix to the field, 1.22.1 lets date and time fields shrink in narrow columns, 1.22.0 brings the input affixes behind the `prefix` / `suffix` slots, 1.21.2 gives disabled controls their look, 1.21.1 keeps the controls' state on paper, 1.21.0 brings the density tokens behind `data-density`, 1.20.0 the rules the elements build on since then (the dialog overlay, hidden list slots, empty control labels, control inputs on top); 1.9.0 is the release that made the stylesheet splittable, which is what lets document-level branding reach the elements at all.
+Peer dependency `@jungherz-de/glasskit >=1.52.0` is required: each release of the elements is built against the GlassKit release of the same number, and its additions need that release's classes. Of the older ones, 1.32.0 brings the tab bar's sidebar, rail, top and side-dock layouts, the droplet's y axis and timing tokens, the top-layer popover and the classes behind the tooltip, menu, tree, breadcrumbs, table and sorting, 1.26.0 brings `--gl-color-primary-text` and `--gl-tab-bar-active-color` for primary-coloured text, 1.25.0 the tint surface preset and the toggle, radio and field tokens, 1.24.0 the solid surface preset behind `data-surface`, 1.23.0 lets list text wrap app-wide through tokens, 1.22.2 hands a click on a disabled control in an input affix to the field, 1.22.1 lets date and time fields shrink in narrow columns, 1.22.0 brings the input affixes behind the `prefix` / `suffix` slots, 1.21.2 gives disabled controls their look, 1.21.1 keeps the controls' state on paper, 1.21.0 brings the density tokens behind `data-density`, 1.20.0 the rules the elements build on since then (the dialog overlay, hidden list slots, empty control labels, control inputs on top); 1.9.0 is the release that made the stylesheet splittable, which is what lets document-level branding reach the elements at all.
 
 ### Import (ES modules)
 
@@ -1574,7 +1733,7 @@ Slots:
 - default — floating content shown while open
 
 Methods: `.show()`, `.close()`, `.toggle()`. Property: `.open`.
-Events: `glk-open`, `glk-close`.
+Events: `glk-open`, `glk-close`; `glk-closed` once it has faded out, however it was closed (since 1.52.0): a page that draws from its state takes a closed popover away then, not on `glk-close`.
 Part: `anchor`, the box around the trigger and the panel (since 1.42.0).
 
 The trigger gets `aria-expanded`, kept in step with `open` and set again when the trigger is swapped (since 1.20.0); `<glk-button>` and `<glk-pill>` hand it on to their native button.
@@ -1583,6 +1742,8 @@ The trigger gets `aria-expanded`, kept in step with `open` and set again when th
 
 **Naming warning:** the toggle method is deliberately called `.toggle()`, **not** `.togglePopover()` — the latter collides with the native `HTMLElement.togglePopover()` API from the HTML Popover specification.
 
+
+**A click into an `<iframe>` closes it too (since 1.52.0),** as a click elsewhere on the page does, and so it is with `<glk-menu>` and the "more" list of `<glk-month>`. The page never hears of such a click; the elements notice that a frame got the focus. In a frame that had it before they notice nothing: there the document in the frame tells the page.
 
 **Escape (since 1.35.0)** closes an open popover and is marked handled (`preventDefault()`): a sheet or modal around it stays open, and a container that closes on Escape checks `event.defaultPrevented`. `glk-open` and `glk-close` stay at the popover (no bubbling).
 
@@ -1645,6 +1806,7 @@ Notification at the top of the screen that hides itself (shown imperatively) —
 | `duration` | Number | Auto-dismiss time in ms (default `3000`); `0` keeps it up. With an action there is no timeout unless `duration` is set |
 | `visible` | Boolean | Shown |
 | `action-label`, `action-value` | String | The action button, and the value `glk-action` reports (the label when missing) (since 1.19.0) |
+| `placement` | String | `bottom`: at the lower edge, where it comes up from (since 1.52.0), for a page whose tools lie at the top. `--gl-toast-bottom` is the distance, above a tab bar of the page for instance; unset 24px, or 8px above the safe area |
 | `dismissible` | Boolean | An × without an action; an action always brings one (since 1.19.0) |
 | `close-label` | String | Name of the ×, `"Close"` by default (since 1.19.0) |
 
@@ -1652,7 +1814,7 @@ Methods: `.show(message, variant, duration)`, `.show(message, { variant, duratio
 
 Slot: `icon` — replaces the built-in icon; leave its stroke unset and it takes the variant colour.
 
-Events: `glk-action { action, label }` — the action was used; the toast closes unless a listener calls `preventDefault()` or shows the next message (`show('Restored')`) from the handler. `glk-close` — closed with the × or Escape. `glk-dismiss` — timed out.
+Events: `glk-action { action, label }` — the action was used; the toast closes unless a listener calls `preventDefault()` or shows the next message (`show('Restored')`) from the handler. `glk-close` — closed with the × or Escape. `glk-dismiss` — timed out. `glk-closed` — it has faded out, however it was closed (since 1.52.0): a page that adds a toast for each message takes the element away then.
 
 While the pointer or the focus is on a toast with buttons, it does not time out. The toast is a polite live region (`role="status"`), so the message is announced; hidden, its buttons are inert, and closing it from the keyboard hands the focus back. Where it sits comes from GlassKit's `--gl-toast-top` — set it on an ancestor to place the toast below your header (with `viewport-fit=cover`, add `env(safe-area-inset-top)`).
 
@@ -1774,6 +1936,7 @@ Properties: `messages`, the sorting announcements in the page's language (3.37);
 | `container` | Boolean | In a sortable list: the item takes a dropped item inside it — a submenu, a folder. That level is not in this list, so the page moves the item (since 1.32.0) |
 | `no-drag` | Boolean | In a sortable list: the item stays where it is (since 1.32.0) |
 | `mouse`, `actions="menu"` | Boolean, String | With a `<glk-swipe-action>` in the row (since 1.51.0, 3.46): swiped with a mouse too; the same actions in a menu as well. On `<glk-list>` for all its items |
+| `menu` | String | The id of a `<glk-menu>` the row opens, on a right click, on the context menu key and under a resting finger; on `<glk-list>` for all its items (since 1.52.0, below) |
 | `selected` | Boolean | The entry a list beside its detail shows: a pill of glass (GlassKit's `.is-selected`), raised in the light theme, smoked in the dark one (GlassKit 1.45.0), and `aria-current="true"` on the row; the page sets it, a click does not (since 1.34.0) |
 | `handle` | `start` \| `end` | The handle before the icon, or after the trailing content; unset, the list's `handle` (since 1.34.0). The property reads where it stands |
 | `center` | Boolean | Centered single-text variant (for action rows like "Reset to defaults") |
@@ -1908,6 +2071,25 @@ Both elements use pure Shadow DOM with slot projection — no child node cloning
 <glk-list cards><glk-list-item title="My team" subtitle="…" wrap selected></glk-list-item></glk-list>
 <glk-list sortable group="status" header="Done" drop="list" drop-label="Set to Done">…</glk-list>
 ```
+
+**A menu for every row (since 1.52.0, needs GlassKit 1.52.0).** `menu="<id>"` on the list, or on a single item, names a `<glk-menu>` of the page: it opens at the row on a right click, on the context menu key and under a finger that rests on it, and `menu.source` is that row. Under the finger the row gives way, lifts, and the other rows step back while the menu is open; letting go clicks nothing. It works beside swipe actions, which then need no `actions="menu"`; in a `sortable` list the resting finger goes on lifting the row, and the menu keeps the right click and the key.
+
+```html
+<glk-list menu="mail-actions">
+  <glk-list-item title="Anna Berg" subtitle="Lunch on Friday?" interactive data-id="17"></glk-list-item>
+</glk-list>
+<glk-menu id="mail-actions">
+  <glk-menu-item value="pin">Pin</glk-menu-item>
+  <glk-menu-item value="delete" variant="danger">Delete</glk-menu-item>
+</glk-menu>
+
+<script>
+  document.getElementById('mail-actions').addEventListener('glk-select', ({ target: menu, detail }) => act(detail.value, menu.source.dataset.id));
+</script>
+```
+
+- **An avatar in the leading box** keeps its round shadow (since 1.52.0); with `leading-lg` the box cut it off square.
+- **Opening a row** is a change of view: let it grow with `transition('open', …)` (section 0). Its title travels along by itself, to `data-glk-part="title"` in what it opens; put `data-glk-part="avatar"` on the avatar in both.
 
 ---
 
@@ -2283,7 +2465,7 @@ A menu button (since 1.32.0) — GlassKit's `.glass-menu`: the overflow menu of 
 | `placement` | String | `bottom` | `bottom`: below the button, aligned at its start; `top`: above it; `end`: below, aligned at its end; `start`: as `bottom`. Flipped and shifted where the viewport leaves no room |
 | `columns` | Number | `1` | `2` or more lays the items out in that many columns, GlassKit's `.glass-menu--columns`; also a property (since 1.42.0) — see below |
 
-Slots: `trigger`, default (items). Events: `glk-select` `{ item, value, checked }` — cancelable, before anything happens; `glk-open`, `glk-close`. Methods: `show()`, `close({ focus })` — `focus: true` gives the focus back to the button — and `toggle()`. Part: `menu`.
+Slots: `trigger`, default (items). Events: `glk-select` `{ item, value, checked }` — cancelable, before anything happens; `glk-open`, `glk-close`, `glk-closed` once it has faded out (since 1.52.0). Methods: `show()`, `close({ focus })` — `focus: true` gives the focus back to the button —, `toggle()` and `showAt(where, { label, first })` (since 1.52.0, below). Property: `source`, the element it was opened at. Part: `menu`.
 
 **`<glk-menu-item>`**
 
@@ -2302,6 +2484,15 @@ Slots: default (label), `icon`, `trailing` — a hint such as a shortcut. Parts:
 - **Choosing:** a plain item closes the menu and gives the focus back to the button; a checkbox item toggles and a radio item is checked — the others of its group unchecked — and both leave the menu open. `glk-select` comes first; cancelled, nothing changes. Where a listener of `glk-select` or `glk-close` puts the focus, it stays (since 1.45.1): in the field the menu lies in, in an input to rename with, in a sheet or a dialog, which give it back to the button when they close. The button has the focus before these events go out; until 1.45.0 the menu gave it back after them and took it away again.
 - The button gets `aria-haspopup="menu"` and `aria-expanded` (`<glk-button>` and `<glk-pill>` hand them to their native button); the panel, `role="menu"`, is named by the button. Roles and states sit on the items themselves (`ElementInternals`): `menuitem`, `menuitemcheckbox`, `menuitemradio`, `aria-checked`, `aria-disabled`.
 - A menu with checkable items keeps the check mark's room on every item, so the labels line up. In the top layer, so a table's wrap or a card's `overflow: hidden` does not cut it off.
+
+**At a point, a context menu (since 1.52.0, needs GlassKit 1.52.0).** `menu.showAt(where)` opens it elsewhere than at its button; such a menu needs no `slot="trigger"`. `where` is an event with a place, an `{ x, y }` of the window, or an element. It grows from there, stays in the window, goes along when the page scrolls, and gives the focus back to what had it. `label` names it ("Actions" in the page's language otherwise), `first: true` puts the focus on its first item, as an event of the keyboard does by itself. `menu.source` is the element it was opened at, until `glk-close` is over. For the rows of a list there is nothing to write: `menu="<id>"` (3.24).
+
+```js
+canvas.addEventListener('contextmenu', (event) => { event.preventDefault(); menu.showAt(event); });
+menu.addEventListener('glk-select', ({ detail }) => run(detail.value, menu.source));
+```
+
+**Do not** place `::part(menu)` or a wrapper at the pointer by hand, and do not wait with a timer until a menu has left: `glk-closed` says so. The click with which a finger lets go after a long press chooses nothing in a menu that has just opened under it.
 
 **Columns and tiles (since 1.42.0, needs GlassKit 1.42.0)** — a palette of several groups, such as the field types of a form builder, that scrolled in one narrow column although a wide screen had room for all of it. `columns="2"` lays the items out in two columns and lets the panel grow to `--gl-menu-max-width`, 640px. The items of each `<glk-menu-group>` flow into the columns, the group's label and the separators span them, and a window up to 480px wide gets one column again. `tile` on an item puts its icon on a tinted tile of `--gl-menu-icon-tile-size` (26px), the icon in the item's `--gl-menu-item-tone` on a tint of it — set on the item or around it, on a group — so the kinds tell apart at a glance. In dark mode the icon takes GlassKit's `--gl-tone-lift`, half white: a mid-tone such as `#7c3aed` read 1.2:1 on its tint, now 3.2:1. `--gl-menu-icon-size` (18px) sizes the icon, and the part `icon` reaches its box. **Do not** make the menu a grid through `::part(menu)` — the groups' labels and the arrow keys do not follow — or draw tiles of your own around the icons in `slot="icon"`.
 
@@ -2606,6 +2797,7 @@ A round button that switches the page between light, dark and auto (since 1.41.0
 | `storage-key` | String | The `localStorage` key of the choice (default `glk-theme`); empty, the choice holds for the page alone |
 | `disabled` | Boolean | Disabled state |
 
+- **It blends (since 1.52.0):** the page goes over from one theme to the other, `transition('fade')` (3.47), where the browser can and nobody asked for less motion. `glk-change` comes once `data-theme` has changed, in the next frame. Set by script, `mode` changes the page at once; for the same look call `transition('fade', () => { toggle.mode = 'dark'; })`.
 - **On `<html>`:** `data-theme` names the theme that is on, and `data-theme-mode` the choice itself, `auto` included. Every toggle of the page shows the same state, GlassKit's plain `.glass-theme-toggle` too.
 - **The order:** each press moves on from auto to the theme the system does not show, then to the other one, and back to auto, so the first press always changes what one sees.
 - **Start:** a `data-theme-mode` already on `<html>` stands; else the stored choice; else `mode`; else the page's `data-theme` as it is, without a `data-theme-mode`.
@@ -2936,6 +3128,7 @@ A row that uncovers an action when it is swiped, as in mail and task lists (sinc
 | `stays` | `<glk-swipe-action>` | The row springs back instead of leaving: marking as read, or a question that is asked first |
 | `disabled` | `<glk-swipe-action>`, `<glk-swipe>` | That side gives way a little and does nothing; on `<glk-swipe>` nothing is swiped |
 | `mouse` | `<glk-swipe>`, `<glk-list-item>`, `<glk-list>` | With a mouse too. By default touch and pen only. In a `sortable` list the mouse sorts |
+| `menu="<id>"` | `<glk-swipe>`, `<glk-list-item>`, `<glk-list>` | Opens a `<glk-menu>` of the page instead, with actions or without; `menu.source` is the row (since 1.52.0, 3.24) |
 | `actions="menu"` | `<glk-swipe>`, `<glk-list-item>`, `<glk-list>` | The same actions in a menu as well: on a right click, on the context menu key and under a resting finger (not in a `sortable` list, where that lifts the row). `setWords()` names it, `actions` |
 
 Default slot of `<glk-swipe-action>`: the icon, an `<svg>`, a font icon or an element of your own; it is shown, not copied. Label, icon, tone and value may change with every render and count from the next swipe on.
@@ -2945,12 +3138,46 @@ Default slot of `<glk-swipe-action>`: the icon, an `<svg>`, a font icon or an el
 | `glk-swipe` | `{ side, value }` | Letting go past the point where it counts, before anything leaves. Cancelable: cancelled, the row springs back |
 | `glk-swiped` | `{ side, value }` | The row is out of sight and its place has closed; with `stays` at once. **Change the state here** |
 
+**Note in `glk-swipe`, do in `glk-swiped`.** In the first the row is still on its way: a page that draws from its state may write down there what will happen, and call the server, but a render that takes the row out cuts its motion short. In the second it is gone, and the list is drawn without it.
+
 - **The element removes nothing.** Take the row out in `glk-swiped`, in the same turn or within 150ms; one that is still there comes back into view. Where the answer takes longer, set `hidden` on the row until it is there. **Key the rows by their record:** an element used again for the next record opens its place once more.
 - **`swipe(side)`** on the row does what a swipe does, for a button of your own or after a question: the same events, the same way out. `false` without an action on that side, or where the page cancelled it.
 - **A gesture must not be the only way** (WCAG 2.5.1, 2.5.7): put the same action into the opened entry or on a button, or set `actions="menu"`.
+- **What a finger feels (since 1.52.0):** a row gives way under a finger that rests on it, before its menu opens, on a row with `menu` or `actions="menu"`. At the point where letting go counts, and when a long press takes hold, there is a tick, where the browser can or the page hands in its own (`setHaptics()`, 3.47). `<glk-swipe>` carries `data-lifted` while its menu is open under a finger, for a page that lets the other rows step back.
 - **The gesture:** settled in the first 10px, more sideways than along; it counts from 30 % of the row's width on, 84px at least and 132px at most, by distance and not by speed. The first 24px at the screen's edge are the browser's; zoomed in nothing is swiped; a slider and a text field in the row keep the finger, and so does a part of your own that prevents `pointerdown`. Letting go clicks nothing.
 - **Where the row disappears** is up to what clips around it, else the edge of the screen; it gives nothing a scroll range. An item with `content-visibility: auto` clips at its own box: give it a negative margin and the same padding. The gap to the next row closes with it in a block and in a flex column, not in a grid.
 - **Look and motion:** GlassKit's `--gl-swipe-gap`, `-radius`, `-inset-block`, `-inset-inline`, `-icon-size`, `-label-width`, the full colours `--gl-swipe-primary` … `-info`; `--gl-swipe-duration` (220ms) and `--gl-swipe-easing`. Parts `swipe-action`, `swipe-icon`, `swipe-label`, and `row` on `<glk-swipe>`. With `prefers-reduced-motion` the row follows the finger and leaves at once.
+
+---
+
+### 3.47 Views that move: `transition()`, `prepare()`, `setHaptics()`
+
+No elements but two modules (since 1.52.0, need GlassKit 1.52.0). Section 0 says when to use which kind, and has the code for Hybrids; this is the reference.
+
+```js
+import { transition, prepare } from '@jungherz-de/glasskit-elements/transition.js';
+import { setHaptics } from '@jungherz-de/glasskit-elements/haptics.js';
+// with the <script> bundle: GlassKitElements.transition, GlassKitElements.setHaptics
+```
+
+`transition(kind, update, options)` → a promise, fulfilled once all is still, rejected with what `update()` throws.
+
+| Argument | Description |
+|---|---|
+| `kind` | `rise`, `forward`, `back`, `open`, `close`, `resize`, `fade` |
+| `update` | Changes the page and sets its scroll position; may return a promise. All of the change belongs in here |
+| `area` | What changes: an element, an array of them, or a function that finds them, asked again once the page is new. The same place in the array is the same area. Everything outside stands still, takes clicks, and its glass sees the page. Without it: what has the class `glass-view` |
+| `card`, `then` | For `open` and `close`: what grows or folds, before the change, and a function that finds it after it. Is the row gone by then, or out of sight, the view leaves sideways |
+| `parts` | For `resize`: the parts of the layout, an array or a function that returns one. The same place in it is the same part; one that is `hidden` or missing comes or goes, from its side |
+
+- **`data-glk-part="…"`** on what is the same thing in both views, inside the card: it travels along. The title of a `<glk-list-item>` does so by itself, to `data-glk-part="title"`.
+- **Faster than the motion:** a change that comes while another one runs is made at once, in the right order. A finger that lands while the list comes back ends the motion, and the tap hits. After `open` and `forward` it does not: that is nearly always the second half of a double click.
+- **`prepare(kind, options)`** is the first half, for a framework that starts the transition itself. Call it before the state changes. It returns `null` where nothing should move, else `painted()`, to call once the new view is in the page and before the browser takes its picture, and `follow(viewTransition)`, right after it has started. An announcement nobody follows up within a quarter of a second is forgotten, and a framework that draws later than that changes the view at once.
+- **Tokens:** `--gl-view-duration` (300ms), `--gl-view-open-duration` (420ms), `--gl-view-close-duration` (360ms), `--gl-view-fade-duration` (380ms), `--gl-view-easing`, `--gl-view-card-easing`, on `:root`.
+- **On `<html>`** while something moves: `data-glass-view="<kind>"`. The look is GlassKit's, its section Views (35i); `glasskit.css` has to be on the page, for the pictures of a transition hang on the document.
+- **Where the browser has no View Transitions** (Safari before 18, some system engines under Tauri) the page changes at once.
+
+**`setHaptics(tick)`** — a long press that takes hold (`'press'`) and a swipe that counts from now on (`'threshold'`) give a tick, on Android, where the browser can. In a container the page has the haptics of the phone, on an iPhone too, and hands them in: `setHaptics(what => Haptics.impact({ style: what === 'press' ? ImpactStyle.Medium : ImpactStyle.Light }))` with Capacitor. `setHaptics(null)` turns it off, `setHaptics()` gives it back to the browser. In a test it is the way to see that a gesture was recognised.
 
 ---
 
@@ -3188,12 +3415,12 @@ Key points:
 | `<glk-radio>` | `.checked` | `checked`, `busy` (since 1.49.0) | `glk-change` | `{ checked, value }` |
 | `<glk-range>` | `.value`, `.unit`, `.format` (since 1.45.0) | `value`, `unit`, `busy` (since 1.49.0) | `glk-input`, `glk-change` | `{ value }` |
 | `<glk-modal>` | `.open` | `open` | `glk-open`, `glk-close` (user close only), `glk-closed` (faded out, any close; since 1.32.0) | — |
-| `<glk-popover>` | `.open` | `open` | `glk-open`, `glk-close` | — |
-| `<glk-menu>` | `.open` | `open` | `glk-select` (cancelable), `glk-open`, `glk-close` | `{ item, value, checked }` |
+| `<glk-popover>` | `.open` | `open` | `glk-open`, `glk-close`, `glk-closed` (faded out; since 1.52.0) | — |
+| `<glk-menu>` | `.open`, `.source` (since 1.52.0) | `open` | `glk-select` (cancelable), `glk-open`, `glk-close`, `glk-closed` (faded out; since 1.52.0) | `{ item, value, checked }` |
 | `<glk-tooltip>` | — | — | — (`show()`, `hide()`) | — |
 | `<glk-accordion-item>` | `.open` | `open` | `glk-toggle` | `{ open }` |
 | `<glk-list-item>` | — | `interactive` | `glk-click` (only when interactive) | — |
-| `<glk-swipe>`, `<glk-list-item>` with a `<glk-swipe-action>` | `.swipe(side)` | `mouse`, `actions` | `glk-swipe` (cancelable), `glk-swiped` (the row has left; since 1.51.0) | `{ side, value }` |
+| `<glk-swipe>`, `<glk-list-item>` with a `<glk-swipe-action>` | `.swipe(side)` | `mouse`, `actions`, `menu` (since 1.52.0) | `glk-swipe` (cancelable), `glk-swiped` (the row has left; since 1.51.0) | `{ side, value }` |
 | `<glk-list>` (collapsible) | `.collapsed` | `collapsible`, `collapsed` | `glk-toggle` (header press or a drag that opens it; not when the page sets it; since 1.42.0) | `{ collapsed }` |
 | `<glk-list>` / `<glk-tree>` (sortable) | — | `sortable`, `group` | `glk-sort-start`, `glk-sort-over` (cancelable), `glk-sort` (cancelable), `glk-sort-cancel` | `{ item, from, via }`, `{ item, target, position, container, via }` (`container` since 1.42.0), `{ item, from, to, target, position, via }`, `{ item, via }` |
 | `<glk-tree>` | `.value`, `.items` | `selected`, `expanded`, `has-children`, `load-error` on items | `glk-tree-toggle`, `glk-tree-select`, `glk-tree-load` (all cancelable) | `{ item, expanded }`, `{ item, value }`, `{ item, retry }` |
@@ -3214,7 +3441,7 @@ Key points:
 | `<glk-split>` | `.layout` (read-only), `.asideOpen` | `aside-open` | `glk-split-layout` (on a change of layout), `glk-split-aside` (since 1.44.0) | `{ rail, aside, width }`, `{ open }` |
 | `<glk-chip-field>` | `.value`, `.selected`, `.options` | `value`, `options` | `glk-input`, `glk-change` (user only), `glk-chip` (cancelable; since 1.44.0) | `{ query }`, `{ value, added, removed }`, `{ value, option }` |
 | `<glk-badge>` | `.selected`, `.action` (since 1.44.5) | `interactive`, `selected`, `action` | `glk-click` (only when interactive) | — |
-| `<glk-toast>` | `.show()` | `visible` | `glk-action`, `glk-close`, `glk-dismiss` | `{ action, label }`, —, — |
+| `<glk-toast>` | `.show()` | `visible` | `glk-action`, `glk-close`, `glk-dismiss`, `glk-closed` (faded out; since 1.52.0) | `{ action, label }`, —, —, — |
 
 All `glk-*` events bubble and are `composed: true`, so they pierce shadow boundaries naturally — **except the state events `glk-open`, `glk-close` and `glk-closed`** of popover, menu, modal, sheet and toast (since 1.35.0): like the native `close` and `toggle` they stay at the element, so a container around it never takes them for its own. Listen on the element itself (a capture listener in the same tree still sees them).
 
@@ -3236,7 +3463,7 @@ All `glk-*` events bubble and are `composed: true`, so they pierce shadow bounda
 8. **SVG icons: `stroke: currentColor, stroke-width: 2`** — matches GlassKit's icon convention and inherits the token-driven text color.
 9. **`title` on `<glk-sheet>`, `<glk-modal>`, `<glk-list-item>`, `<glk-accordion-item>` and `<glk-empty>` is the heading, not a tooltip** (since 1.16.1) — the element reads it and takes the attribute off the host, so `el.getAttribute('title')` is `null` after upgrade; read and write `el.title` instead. Every other element keeps the native `title` tooltip — for a real one take `<glk-tooltip>` (since 1.32.0).
 10. **One `<glk-tab-bar>` per navigation, whatever the layout** (since 1.32.0) — switch `orientation`, `rail`, `dock` and `placement`, never render a second set of items for the sidebar; give each bar a `label`.
-11. **Drop from state on `glk-closed`** (since 1.32.0) — a page that renders `<glk-modal>` or `<glk-sheet>` from state removes it after `glk-closed` or `await el.close()`, not on `glk-close`.
+11. **Drop from state on `glk-closed`** (since 1.32.0) — a page that renders `<glk-modal>` or `<glk-sheet>` from state removes it after `glk-closed` or `await el.close()`, not on `glk-close`; `<glk-menu>`, `<glk-popover>` and `<glk-toast>` say `glk-closed` too (since 1.52.0).
 12. **`<glk-table>` needs `glasskit.css` on the page** (since 1.32.0) — the table stays in the light DOM.
 13. **Menu items, tree items, crumbs are direct children** — `<glk-menu-item>` of `<glk-menu>` or a `<glk-menu-group>` in it, `<glk-tree-item>` of `<glk-tree>` or another `<glk-tree-item>`, `<glk-breadcrumb>` of `<glk-breadcrumbs>` (since 1.32.0).
 14. **Give sorted, filtered or paged table rows a `data-key`** (since 1.42.0) — `<glk-table selectable>` knows a row by its `data-key`, else by its place in the body; without one, a choice passes to whatever row takes the place when the rows change. The keys in `selected` are strings.
@@ -3245,6 +3472,7 @@ All `glk-*` events bubble and are `composed: true`, so they pierce shadow bounda
 17. **A page that is not in English sets the elements' words once** (since 1.45.0) — `setWords('de', { … })` beside the import, not a `…-label` attribute on every element; and it says its language on `<html lang>`, which dates, figures and words follow.
 18. **A form handles its `submit` event** — Enter in a field sends it (since 1.45.0), not only a click on its button: put the work into a `submit` listener with `preventDefault()`, never into the button's `glk-click`.
 19. **The glass shows** (GlassKit 1.46.0) — GlassKit is glass: the page's colours shine through what floats (tab bar, menu, popover, toast, tooltip, modeless sheet) and through what rests on it (card, list, accordion, field), blurred. Text on it reads because the glass dims what lies under it, never because an opaque background covers it up (3.3, Over any content; 3.6, The glass at rest). Use the elements as they are and set no background of your own on them, neither through a token nor through a part.
+20. **Every change of view moves** (since 1.52.0) — another area, a detail and the way back, a sidebar that folds, a pane that comes and goes: `transition()`, or `move()` with Hybrids, never a hard swap (section 0). And nothing on the page depends on the motion.
 
 ### Common mistakes
 
@@ -3256,6 +3484,9 @@ All `glk-*` events bubble and are `composed: true`, so they pierce shadow bounda
 | `document.querySelector('.glass-modal').classList.add('is-active')` | Set `<glk-modal>.open = true` instead — the element manages `.is-active` internally. |
 | `data-theme` directly on a `<glk-*>` element | Set it on `<html>`; theme propagates automatically through the MutationObserver. |
 | Shrinking elements one by one (`::part`, host heights) for a denser UI | `data-density="compact"` on `<html>`, or a density token such as `--gl-btn-height` on `:root` — GlassKit 1.21.0 or later. |
+| `host.view = 'detail'` and nothing else, `pane.hidden = true`, a `display` that flips | The view is swapped hard. `transition(kind, () => { … }, …)`, with Hybrids `move(kind, …)` before it (section 0). |
+| A CSS transition on the width of a sidebar, `@keyframes` for views, a `view-transition-name` that stays | `transition('resize', …)` and its siblings: the glass keeps the page under it, and the rest of the page takes clicks (section 0). |
+| Placing a menu at the pointer by hand, or `setTimeout` until it has left | `menu.showAt(event)`, `menu="<id>"` on the list, and `glk-closed` (3.33, 3.24; since 1.52.0). |
 | Form element outside `<form>` | Wrap in a `<form>`; `ElementInternals` needs a form owner. |
 | Overriding shadow styles with external CSS | Use CSS custom properties (`--gl-color-primary`, etc.) — they pierce shadow roots. Hard-coded selectors inside shadow roots cannot be targeted externally. |
 | Forgetting `slot="trigger"` on the popover trigger element | Without it, the popover's internal click handler can't identify the trigger and never toggles. |
@@ -3364,19 +3595,19 @@ All `glk-*` events bubble and are `composed: true`, so they pierce shadow bounda
 | `<glk-textarea>` | Forms | `label`, `rows`, `placeholder`, `hint`, `name`, `value`, `disabled`, `readonly`, `required`, `counter` | `label-end`, `actions`, `hint`, `reference` | `glk-input`, `glk-change` |
 | `<glk-toggle>` | Forms | `label`, `checked`, `disabled`, `busy`, `name`, `value`, `required`, `label-hidden`, `label-position` | — | `glk-change` |
 | `<glk-modal>` | Feedback | `open`, `title`, `variant`, `close-label` | default, `actions`, `meta`, `head-actions` | `glk-open`, `glk-close`, `glk-closed` |
-| `<glk-popover>` | Feedback | `open`, `placement` | `trigger`, default | `glk-open`, `glk-close` |
+| `<glk-popover>` | Feedback | `open`, `placement` | `trigger`, default | `glk-open`, `glk-close`, `glk-closed` |
 | `<glk-tooltip>` | Feedback | `for`, `placement`, `show-delay`, `as-label` | default (text), `trigger` | — |
-| `<glk-menu>` | Feedback | `open`, `placement`, `columns` | `trigger`, default (items) | `glk-select` (cancelable), `glk-open`, `glk-close` |
+| `<glk-menu>` | Feedback | `open`, `placement`, `columns` | `trigger`, default (items) | `glk-select` (cancelable), `glk-open`, `glk-close`, `glk-closed` |
 | `<glk-menu-item>` | Feedback | `value`, `type`, `checked`, `disabled`, `variant`, `tile` | default (label), `icon`, `trailing` | — |
 | `<glk-menu-separator>` | Feedback | — | — | — |
 | `<glk-menu-group>` | Feedback | `label` | default (items) | — |
 | `<glk-progress>` | Feedback | `value`, `max`, `value-text`, `label`, `variant`, `size`, `tinted` | — | — |
-| `<glk-toast>` | Feedback | `message`, `variant`, `duration`, `visible`, `action-label`, `action-value`, `dismissible`, `close-label` | `icon` | `glk-action`, `glk-close`, `glk-dismiss` |
+| `<glk-toast>` | Feedback | `message`, `variant`, `placement`, `duration`, `visible`, `action-label`, `action-value`, `dismissible`, `close-label` | `icon` | `glk-action`, `glk-close`, `glk-dismiss`, `glk-closed` |
 | `<glk-accordion>` | Containers | — | default | — |
 | `<glk-accordion-item>` | Containers | `title`, `open` | default | `glk-toggle` |
-| `<glk-list>` | Containers | `header`, `flush`, `bare`, `pill`, `grid`, `cards`, `stack-below`, `sortable`, `group`, `handle`, `drop`, `drop-label`, `collapsible`, `collapsed`, `count`, `mouse`, `actions` | default | `glk-sort-start`, `glk-sort-over`, `glk-sort`, `glk-sort-cancel` (when sortable), `glk-toggle` (when collapsible) |
-| `<glk-list-item>` | Containers | `title`, `subtitle`, `interactive`, `selected`, `center`, `leading-lg`, `wrap`, `detail`, `variant`, `container`, `no-drag`, `handle`, `mouse`, `actions` | `leading`, `trailing`, `handle`, `title-trailing`, `extra`, `start`, `end` (`<glk-swipe-action>`) | `glk-click` (when interactive), `glk-swipe` (cancelable), `glk-swiped` (with an action) |
-| `<glk-swipe>` | Containers | `mouse`, `actions`, `disabled` | default (the row), `start`, `end` (`<glk-swipe-action>`) | `glk-swipe` (cancelable), `glk-swiped` |
+| `<glk-list>` | Containers | `header`, `flush`, `bare`, `pill`, `grid`, `cards`, `stack-below`, `sortable`, `group`, `handle`, `drop`, `drop-label`, `collapsible`, `collapsed`, `count`, `mouse`, `actions`, `menu` | default | `glk-sort-start`, `glk-sort-over`, `glk-sort`, `glk-sort-cancel` (when sortable), `glk-toggle` (when collapsible) |
+| `<glk-list-item>` | Containers | `title`, `subtitle`, `interactive`, `selected`, `center`, `leading-lg`, `wrap`, `detail`, `variant`, `container`, `no-drag`, `handle`, `mouse`, `actions`, `menu` | `leading`, `trailing`, `handle`, `title-trailing`, `extra`, `start`, `end` (`<glk-swipe-action>`) | `glk-click` (when interactive), `glk-swipe` (cancelable), `glk-swiped` (with an action) |
+| `<glk-swipe>` | Containers | `mouse`, `actions`, `menu`, `disabled` | default (the row), `start`, `end` (`<glk-swipe-action>`) | `glk-swipe` (cancelable), `glk-swiped` |
 | `<glk-swipe-action>` | Containers | `slot`, `value`, `label`, `tone`, `stays`, `disabled` | default (icon) | — |
 | `<glk-tree>` | Containers | `label`, `selection`, `sortable`, `group` | default (`<glk-tree-item>`) | `glk-tree-toggle`, `glk-tree-select`, `glk-tree-load`, `glk-sort-*` |
 | `<glk-tree-item>` | Containers | `label`, `value`, `expanded`, `selected`, `disabled`, `has-children`, `load-error`, `container`, `no-drag` | default (child items), `icon`, `trailing`, `handle` | — |
@@ -3450,7 +3681,26 @@ const name = ref('');
 />
 ```
 
-### lit-html / Hybrids
+### Hybrids — our recommendation for applications
+
+Section 0 has it all: `moving.js`, a whole application to start from, the router. In short:
+
+```js
+import { define, html } from 'hybrids';
+import '@jungherz-de/glasskit-elements';
+import { move, moving } from './moving.js';
+
+define({
+  tag: 'my-app',
+  open: '',
+  render: { shadow: false, value: (host) => html`<div class="glass-bg"><main>${host.open ? detail(host) : list(host)}</main></div>`.use(moving) },
+});
+// in a handler: move('open', { area: main, card: row, then: main }); host.open = id;
+```
+
+Events of the elements go into templates as they are named: `onglk-change="${save}"`, `onglk-swiped="${gone}"`. Key the rows of a list, `.key(id)`. An attribute that may be missing takes `null`.
+
+### lit-html
 
 ```js
 import { html } from 'lit-html';
@@ -3520,10 +3770,11 @@ GlassKit 1.50.0 adds, by inheritance as well: `--gl-placeholder-on-glass` and `-
 | Theme sync | Single module-level `MutationObserver` in `base.js` |
 | Adopted stylesheets | `componentsSheet` (from `@jungherz-de/glasskit/glasskit-styles.js`) + module-level `hostSheet` / `inlineHostSheet` (they also set `color-scheme` per theme) + an element's own `hostStyles` |
 | Per-component structure | One `.js` file per element in `src/components/{category}/glk-{name}.js` |
-| Barrel | `src/index.js` — exports and registers all 58 elements, and exports `GlkElement` / `GlkFormElement` (since 1.14.0) and `setWords` (since 1.45.0) |
+| Barrel | `src/index.js` — exports and registers all 58 elements, and exports `GlkElement` / `GlkFormElement` (since 1.14.0), `setWords` (since 1.45.0), `transition` and `setHaptics` (since 1.52.0) |
 | Words and language | `src/words.js` — the English words, `setWords()` and the language of an element (since 1.45.0); an entry of its own, `@jungherz-de/glasskit-elements/words.js` |
+| Views that move | `src/transition.js` — `transition()` and `prepare()`; the look is section 35i of GlassKit. `src/haptics.js` — `setHaptics()`. Entries of their own, `@jungherz-de/glasskit-elements/transition.js` and `/haptics.js`; every copy of the library on a page shares one state (since 1.52.0) |
 | Shared behaviour | `src/overlay.js` — panels in the top layer, their placement and the tooltip's behaviour (`<glk-popover>`, `<glk-tooltip>`, `<glk-menu>`, the rail's labels, the "…" crumb); `src/top-dialog.js` — which modal dialog is on top, for what has to work above it (`<glk-toast>`, since 1.50.0); `src/sortable.js` — drag and drop for `<glk-list>`, `<glk-tree>` and `<glk-breadcrumbs>` (since 1.32.0); `src/swipe.js` — the gesture of a swiped row (`<glk-swipe>`, `<glk-list-item>`; since 1.51.0) |
-| Build | Rollup → IIFE (`glasskit-elements.js`), minified IIFE, ESM (`glasskit-elements.esm.js`), and per-element ESM in `dist/components/` with `base.js` and `words.js` as stable entries and the shared modules in `dist/components/shared/` |
+| Build | Rollup → IIFE (`glasskit-elements.js`), minified IIFE, ESM (`glasskit-elements.esm.js`), and per-element ESM in `dist/components/` with `base.js`, `words.js`, `transition.js` and `haptics.js` as stable entries and the shared modules in `dist/components/shared/` |
 
 Each element is a subclass of `GlkElement` (or `GlkFormElement` for form controls) and follows a consistent lifecycle:
 

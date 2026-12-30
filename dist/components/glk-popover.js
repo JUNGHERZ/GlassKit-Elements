@@ -1,10 +1,11 @@
 import { GlkElement } from './base.js';
-import { o as openPanel, f as focusTarget } from './shared/overlay-CzbVsm1O.js';
+import { a as onFrameFocus, o as openPanel, f as focusTarget, h as hasLeft } from './shared/overlay-Dck7iRK4.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
 
 // A panel that opens from the element in slot="trigger" (a click toggles
-// it) and closes on a click outside or Escape.
+// it) and closes on a click outside or Escape. A click into an <iframe>
+// counts as one (since 1.52.0): the page never hears of it.
 //
 // Since 1.32.0 it opens in the top layer (the popover API) and is placed by
 // script: below the trigger, or above it with placement="top", centred —
@@ -23,7 +24,8 @@ import './words.js';
 // Attributes: open, placement (bottom | top | start | end)
 // Slots:      trigger, default (content)
 // Part:       anchor (since 1.42.0) — the box around the trigger and the panel
-// Events:     glk-open, glk-close
+// Events:     glk-open, glk-close; glk-closed (since 1.52.0), once it has
+//             faded out, for a page that takes a closed panel away
 // Methods:    show(), close(), toggle()
 
 const PLACEMENTS = ['top', 'bottom', 'start', 'end'];
@@ -73,6 +75,8 @@ class GlkPopover extends GlkElement {
   _applyOpen() {
     const open = this.getBoolAttr('open') && this.isConnected;
     if (open && !this._handle) {
+      this._leaves = null;
+      this._offFrame = onFrameFocus(this, () => this.close());
       const trigger = this._triggerSlot.assignedElements()[0];
       const placement = this.placement;
       this._handle = openPanel(this._popover, trigger ? focusTarget(trigger) : this._anchor, {
@@ -82,8 +86,16 @@ class GlkPopover extends GlkElement {
     } else if (!open && this._handle) {
       this._handle.close();
       this._handle = null;
+      this._offFrame?.();
     }
     this._popover.classList.toggle('is-open', open);
+  }
+
+  /** glk-closed, once it has faded out, unless it is open again (since 1.52.0). */
+  async _gone() {
+    const turn = this._leaves = {};
+    await hasLeft(this._popover);
+    if (this._leaves === turn && this.isConnected) this.emit('glk-closed', null, { bubbles: false });
   }
 
   setupEvents() {
@@ -137,6 +149,7 @@ class GlkPopover extends GlkElement {
     this.removeEventListener('click', this._onTriggerClick);
     document.removeEventListener('click', this._onDocClick);
     document.removeEventListener('keydown', this._onKeydown);
+    this._offFrame?.();
     this._handle?.close();
     this._handle = null;
   }
@@ -149,6 +162,7 @@ class GlkPopover extends GlkElement {
         this._applyOpen();
         this._applyExpanded();
         this.emit(isOpen ? 'glk-open' : 'glk-close', null, { bubbles: false });
+        if (!isOpen) this._gone();
         break;
       }
       case 'placement':

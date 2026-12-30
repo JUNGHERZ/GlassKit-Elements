@@ -1,12 +1,13 @@
 import { GlkElement } from './base.js';
 import { k as keyed, p as patch, a as place } from './shared/patch-DwCYIpay.js';
-import { t as tooltipBehaviour } from './shared/overlay-CzbVsm1O.js';
-import { j as joinGroup } from './shared/sortable-SV7O3Jbm.js';
+import { t as tooltipBehaviour } from './shared/overlay-Dck7iRK4.js';
+import { j as joinGroup } from './shared/sortable-CTftcgRC.js';
 import './glk-menu.js';
 import './glk-menu-item.js';
 import './glk-breadcrumb.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
+import './haptics.js';
 
 // The path through nested levels (since 1.32.0) — GlassKit's
 // .glass-breadcrumbs: My app › Main menu › Services › Online booking. The

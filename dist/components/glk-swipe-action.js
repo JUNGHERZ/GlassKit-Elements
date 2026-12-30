@@ -3,7 +3,7 @@ import './glk-menu-item.js';
 import './base.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
-import './shared/overlay-CzbVsm1O.js';
+import './shared/overlay-Dck7iRK4.js';
 
 // What a swiped row uncovers at one of its edges (since 1.51.0, #134): a
 // child of <glk-swipe> or <glk-list-item> in slot="start" or slot="end", the

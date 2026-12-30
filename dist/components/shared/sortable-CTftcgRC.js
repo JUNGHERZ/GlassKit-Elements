@@ -1,3 +1,4 @@
+import { tick } from '../haptics.js';
 import { fill } from '../words.js';
 
 // Reordering by drag and drop, shared by <glk-list sortable> and
@@ -681,7 +682,7 @@ function attachSortable(host, adapter) {
       pressTimer = setTimeout(() => {
         if (!press) return;
         startDrag(press.item, 'touch', press.x, press.y);
-        navigator.vibrate?.(10);
+        tick('press');
       }, LONG_PRESS);
     }
   };

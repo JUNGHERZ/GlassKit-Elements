@@ -1,0 +1,73 @@
+/* The page every element is tried on (elements.js): its own sidebar, wide or
+   narrow, the element on a photo, its attributes beside it, its line of code
+   below. */
+body { --side: 268px; }
+body[data-side="rail"] { --side: 132px; }
+.side-rail { --gl-tab-bar-rail-width: 100px; --gl-tab-bar-label-size: 12px; }
+.side-rail a { display: grid; padding: 4px 0 6px; }
+.side-rail .cube { width: 42px; height: 42px; }
+.side-list { position: fixed; inset: 0 auto 0 0; z-index: 30; display: flex; flex-direction: column; width: 268px; padding-top: env(safe-area-inset-top); border-width: 0 1px 0 0; border-radius: 0; box-shadow: none; }
+.side-list > div { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 8px 20px; }
+.side-list h2 { display: flex; justify-content: space-between; padding: 14px 20px 4px; font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--gl-color-text-muted); }
+.side-list glk-list { --gl-list-title-size: 13.5px; --gl-list-item-divider-inset: 100%; --gl-list-item-min-height: 34px; --gl-list-item-padding-y: 5px; --gl-list-item-selected-color: var(--gl-tab-bar-active-color); }
+.side-list glk-list-item::part(title) { font-family: var(--mono); }
+.side-list > a { display: flex; align-items: center; gap: 11px; padding: 18px 20px 12px; color: inherit; text-decoration: none; }
+.side-list .cube { width: 36px; height: 36px; }
+.side-list b { display: block; font-size: 16px; line-height: 1.2; color: var(--gl-color-text-heading); }
+.side-list small { font: 500 13px/1.4 var(--mono); color: var(--gl-color-text-muted); }
+.stage { margin-inline-start: var(--side); padding: 16px 24px 0; }
+body[data-side="rail"] .stage { padding-inline-start: 0; }
+.stage > * { max-width: 1360px; margin-inline: auto; }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.tools glk-search { flex: 1 1 220px; max-width: 440px; }
+.tools > :nth-child(3) { margin-inline-start: auto; }
+.tools > a { padding: 9px 12px; border-radius: 12px; font-size: 15px; font-weight: 560; color: var(--gl-color-text); text-decoration: none; }
+.tools > a:hover { background: var(--gl-surface-2); }
+.choose { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 40px; padding: clamp(24px, 3vw, 40px) 4px 22px; }
+.choose > div { display: grid; gap: 8px; }
+.choose h1 { font-size: clamp(32px, 3.5vw, 48px); }
+
+.try { display: grid; grid-template: auto minmax(340px, 1fr) auto / minmax(0, 1fr) 330px; border-radius: 28px; overflow: clip; border: 1px solid var(--gl-border-medium); box-shadow: var(--gl-shadow-card); }
+.try > header, .try__set { background: var(--gl-surface-2); -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim, brightness(1)); backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim, brightness(1)); }
+.try > header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.try h2 { font: 600 20px/1.3 var(--mono); letter-spacing: -.01em; }
+.try header p { flex: 1 1 240px; font-size: 15px; color: var(--gl-color-text-muted); }
+.try header a { font-size: 15px; font-weight: 560; }
+/* The table the element lies on: a photo, by day and by night, and the glass
+   as deep as a photo needs it. */
+.try__table { position: relative; display: grid; place-items: center; min-width: 0; min-height: 340px; padding: 26px; overflow: clip; color: var(--gl-color-text); background: url(photos/hills-day.webp) center 30% / cover no-repeat; --gl-pane-dim: contrast(.42) brightness(1.66) saturate(1.75); --gl-pane-dim-deep: contrast(.42) brightness(1.66) saturate(1.75); --gl-surface-1: rgba(255, 255, 255, .40); --gl-surface-2: rgba(255, 255, 255, .44); --gl-color-success-on-surface: #17552a; --gl-color-error-on-surface: #861a20; --gl-color-warning-on-surface: #674a00; }
+[data-theme="dark"] .try__table { background-image: url(photos/hills-night.webp); --gl-pane-dim: var(--gl-float-dim-deep); --gl-pane-dim-deep: var(--gl-float-dim-deep); --gl-surface-1: rgba(255, 255, 255, .08); --gl-surface-2: rgba(255, 255, 255, .10); --gl-color-text-muted: rgba(255, 255, 255, .94); --gl-color-success-on-surface: initial; --gl-color-error-on-surface: initial; --gl-color-warning-on-surface: initial; }
+.try__table[data-ground="calm"] { background: none; }
+#piece { width: min(100%, var(--wide, 520px)); text-align: start; transition: width .35s; }
+#piece.is-inline { display: grid; justify-items: center; }
+#piece > .pane { padding: 16px 18px; border-radius: 24px; }
+#piece .stack { display: grid; gap: 12px; }
+.own-row { display: flex; justify-content: space-between; gap: 12px; padding: 16px 18px; border-radius: 18px; border: 1px solid var(--gl-border-medium); background: var(--gl-surface-2); -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim); backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim); }
+.try__set { display: grid; align-content: start; gap: 14px; padding: 18px 20px; border-inline-start: 1px solid var(--line); overflow: auto; }
+.try__set h3 { font-size: 15px; }
+.try__set glk-toggle::part(label) { font-family: var(--mono); font-size: 14px; }
+.try__set > div { display: grid; gap: 7px; }
+.try__set small { font: 500 14px/1.3 var(--mono); }
+.try__code { grid-column: 1 / -1; margin: 0; padding: 16px 20px; border-radius: 0; border-top: 1px solid var(--line); background: var(--code-ground); overflow-x: auto; }
+.stage .part { padding-top: clamp(44px, 5vw, 76px); }
+.built { justify-items: center; }
+.built > header { justify-items: center; text-align: center; }
+.built__choice { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 18px; }
+#built-place { display: grid; justify-items: center; width: 100%; }
+.stage + glk-tab-dock, #pick { display: none; }
+.try header a { color: var(--gl-color-text); }
+
+@media (max-width: 1080px) {
+  .try { grid-template: auto minmax(340px, 1fr) auto auto / minmax(0, 1fr); }
+  .try__set { border: 0; border-top: 1px solid var(--line); }
+}
+/* On a phone the bar lies at the bottom, and the list opens from the search. */
+@media (max-width: 820px) {
+  body, body[data-side] { --side: 0px; }
+  .stage, body[data-side="rail"] .stage { padding: 12px 16px 120px; }
+  .side-rail, .side-list, .tools > .side-choice, #find { display: none; }
+  .stage + glk-tab-dock { display: block; }
+  #pick { display: block; flex: 1 1 140px; min-width: 0; }
+  .tools { flex-wrap: nowrap; gap: 6px; }
+  .tools > .find { margin-inline: 4px 0; }
+}

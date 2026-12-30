@@ -60,6 +60,7 @@
 // became a drag clicks nothing on release, also after Escape. The ghost
 // makes way for a list's drop label.
 
+import { tick } from './haptics.js';
 import { fill } from './words.js';
 
 const groups = new Map();           // group name → Set of hosts
@@ -680,7 +681,7 @@ export function attachSortable(host, adapter) {
       pressTimer = setTimeout(() => {
         if (!press) return;
         startDrag(press.item, 'touch', press.x, press.y);
-        navigator.vibrate?.(10);
+        tick('press');
       }, LONG_PRESS);
     }
   };

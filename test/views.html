@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Views and menus: the page of the tests</title>
+<!-- What views.spec.js works on: a small app with a list and what its rows
+     open, a bar outside the area that changes, and a menu for the rows. -->
+<link rel="stylesheet" href="/node_modules/@jungherz-de/glasskit/glasskit.min.css">
+<script src="/dist/glasskit-elements.js"></script>
+<script src="page.js"></script>
+<style>
+  body { margin: 0; }
+  #area { min-height: 640px; padding: 16px; }
+  #bar { position: fixed; inset: auto 0 0; padding: 10px; }
+  .layout { display: flex; gap: 12px; }
+  .layout > :first-child { width: 140px; height: 300px; }
+  .layout.is-folded > :first-child { width: 60px; }
+  .layout > :nth-child(2) { flex: 1; min-width: 0; }
+  .layout > aside { width: 90px; padding: 8px; }
+</style>
+</head>
+<body>
+<div class="glass-bg" id="app">
+  <main id="area"></main>
+  <div id="bar"><button id="outside" type="button">Outside</button></div>
+</div>
+<glk-menu id="more">
+  <glk-menu-item value="reply">Reply</glk-menu-item>
+  <glk-menu-item value="mute">Mute</glk-menu-item>
+  <glk-menu-item value="delete" variant="danger">Delete</glk-menu-item>
+</glk-menu>
+<script>
+  const { transition, setHaptics } = GlassKitElements;
+  const NAMES = ['Anna Berg', 'Invoice 2024-12', 'Build report', 'Travel plans', 'Newsletter'];
+  const area = $('area'), root = document.documentElement;
+  const rowOf = i => $(`row-${i}`);
+  const showList = () => {
+    area.innerHTML = `<h1>Inbox</h1><glk-list menu="more">${NAMES.map((name, i) => `<glk-list-item id="row-${i}" title="${name}" subtitle="A second line" interactive leading-lg>`
+      + `<glk-avatar slot="leading" data-glk-part="avatar">${name.slice(0, 2)}</glk-avatar></glk-list-item>`).join('')}</glk-list>`;
+  };
+  const showDetail = i => {
+    area.innerHTML = `<glk-avatar data-glk-part="avatar">${NAMES[i].slice(0, 2)}</glk-avatar><h1 data-glk-part="title">${NAMES[i]}</h1><glk-card>All checks are green.</glk-card>`;
+  };
+  // A layout: a sidebar, the content, and a pane of glass that comes and goes.
+  const showLayout = () => {
+    area.innerHTML = '<div class="layout"><nav><glk-card>Areas</glk-card></nav><section><h1>Orders</h1></section><aside class="glass-split__pane" hidden>Details</aside></div>';
+    return area.firstChild;
+  };
+  const heading = () => area.querySelector('h1').textContent;
+  const open = i => transition('open', () => showDetail(i), { area, card: rowOf(i), then: () => area });
+  const close = i => transition('close', showList, { area, card: area, then: () => rowOf(i) });
+
+  // The transitions the browser was asked for, and what takes part in the last.
+  const runs = [];
+  const start = document.startViewTransition?.bind(document);
+  if (start) document.startViewTransition = update => { const made = start(update); runs.push(made); return made; };
+  const takesPart = async () => {
+    await runs.at(-1).ready;
+    return ['glass-view', 'glass-view-card', 'glass-view-avatar', 'glass-view-title', 'glass-view-part-1', 'glass-view-part-2', 'glass-view-part-3', 'root']
+      .filter(name => getComputedStyle(root, `::view-transition-group(${name})`).width.endsWith('px'));
+  };
+  /** What a transition must not leave behind. */
+  const leftovers = () => [
+    ...root.getAttributeNames().filter(name => name === 'style' || name.startsWith('data-glass-view')),
+    ...[...document.querySelectorAll('*')].filter(el => /view/.test(el.getAttribute('style'))
+      || el.getAttributeNames().some(name => name.startsWith('data-glass-view'))).map(el => el.id || el.localName),
+  ];
+  showList();
+</script>
+</body>
+</html>

@@ -29,7 +29,8 @@ npm test
 ## Where things are
 
 - `src/` is the source. `dist/` is built from it and committed; the release fails when the two differ.
-- `test/` holds the tests in the browser, a page and its specs: so far for the swiped rows. They are not in the package and not on the website.
+- `test/` holds the tests in the browser, two pages and their specs: `swipe` for the swiped rows, `views` for views that move, menus at a point and what a finger feels. They are not in the package and not on the website.
+- `site/` holds what the website needs, and is not in the package: styles, scripts, photos, and the example apps in `site/demo/`, which run in the devices of the start page. `site.css`, `site.js`, `search.js`, `glass.js`, `docs.css`, `docs.js` and `showcase.css` lie in GlassKit as well; keep the two alike. The samples of `elements.html` are in `site/samples.js`: a new element gets one there.
 - Every change of behaviour goes into `README.md`, `SKILL.md` (the reference for AI assistants), `docs.html` and `CHANGELOG.md`; a new element also into `showcase.html`. The German pages in `de/` follow the English ones.
 - Markdown has no fixed line width.
 - A release is a tag, `vX.Y.Z`, pushed with its commit; the workflow publishes to npm. GlassKit is released first, with the same minor version, and its package has to be on npm before the elements are built against it.

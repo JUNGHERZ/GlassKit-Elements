@@ -1,8 +1,9 @@
 import { GlkElement } from './base.js';
-import { a as attachSortable, s as sortMessages } from './shared/sortable-SV7O3Jbm.js';
+import { a as attachSortable, s as sortMessages } from './shared/sortable-CTftcgRC.js';
 import { k as keepFocus } from './shared/keep-focus-G4BvcQC6.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
+import './haptics.js';
 
 // A tree with levels that open and close (since 1.32.0) — GlassKit's
 // .glass-tree: the structure of an app, menus with submenus. The levels

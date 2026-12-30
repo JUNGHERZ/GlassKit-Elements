@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>GlassKit Elements, the example apps</title>
+<!-- Seven small apps made of GlassKit Elements. They run in the devices of the
+     website, at the real width of each: ?scene=, ?nav=, ?theme=, ?lang= say
+     what is shown, and the page around tells them the rest by postMessage. -->
+<script>
+  {
+    const asked = new URLSearchParams(location.search), root = document.documentElement;
+    root.lang = asked.get('lang') === 'de' ? 'de' : 'en';
+    root.dataset.theme = asked.get('theme') === 'dark' ? 'dark' : 'light';
+    root.dataset.nav = asked.get('nav') || '';
+    root.dataset.scene = asked.get('scene') || 'mail';
+  }
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.52/glasskit.min.css">
+<link rel="stylesheet" href="demo.css">
+<script src="../../dist/glasskit-elements.min.js"></script>
+<script>
+  // The elements' own words in German: "Close", "Previous month"
+  if (document.documentElement.lang === 'de') document.head.append(Object.assign(document.createElement('script'), { src: '../../de/words.js' }));
+</script>
+</head>
+<body>
+<div class="glass-bg app" id="app"></div>
+<glk-menu id="mail-menu"></glk-menu>
+<glk-toast id="toast"></glk-toast>
+<script src="scenes.js"></script>
+<script src="demo.js"></script>
+<script src="xray.js"></script>
+</body>
+</html>

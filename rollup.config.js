@@ -25,6 +25,10 @@ componentEntries.base = 'src/base.js';
 // words.js as well: setWords() without the elements, for a page that sets
 // its words before it imports them (the `./words.js` export).
 componentEntries.words = 'src/words.js';
+// transition.js and haptics.js too (since 1.52.0): neither defines an element,
+// and a page may want them alone.
+componentEntries.transition = 'src/transition.js';
+componentEntries.haptics = 'src/haptics.js';
 
 export default [
   // Full bundle (IIFE) — for CDN <script> usage

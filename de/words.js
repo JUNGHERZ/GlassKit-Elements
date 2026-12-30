@@ -1,7 +1,7 @@
 // The elements' own words in German, for the German pages of this site.
 // docs.html shows the same list; the elements' English words are in src/words.js.
 GlassKitElements.setWords('de', {
-  close: 'Schließen', copy: 'Kopieren', copied: 'Kopiert', reveal: 'Passwort anzeigen', current: 'aktuell',
+  actions: 'Aktionen', close: 'Schließen', copy: 'Kopieren', copied: 'Kopiert', reveal: 'Passwort anzeigen', current: 'aktuell',
   done: 'erledigt', other: 'Andere', denied: 'verweigert', inherited: 'geerbt', more: '{count} weitere',
   breadcrumbs: { label: 'Pfad', more: '{count} weitere Ebenen', moreOne: '{count} weitere Ebene' },
   calendar: { prev: 'Voriger Monat', next: 'Nächster Monat' },
@@ -17,6 +17,8 @@ GlassKitElements.setWords('de', {
   filePicker: {
     label: 'Datei hierher ziehen', choose: 'Datei wählen', retry: 'Andere Datei wählen',
     wrong: 'Dateien dieser Art können hier nicht angenommen werden.',
+    labelMany: 'Dateien hierher ziehen', chooseMany: 'Dateien wählen', retryMany: 'Andere Dateien wählen',
+    wrongMany: 'Dateien dieser Art können hier nicht angenommen werden.', files: '{count} Dateien', skipped: 'Nicht übernommen: {names}',
   },
   imagePicker: { choose: 'Auswählen', change: 'Ändern', remove: 'Entfernen', wrong: 'Dateien dieser Art können hier nicht angenommen werden.' },
   month: {   // die Schlüssel von labels

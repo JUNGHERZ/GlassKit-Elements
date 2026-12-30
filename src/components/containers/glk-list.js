@@ -76,12 +76,15 @@ import { setText } from '../../patch.js';
 //
 // Items with a <glk-swipe-action> uncover it when they are swiped (since
 // 1.51.0, #134), see <glk-list-item>. mouse and actions="menu" here hold for
-// all of them.
+// all of them, and so does menu="<id>" (since 1.52.0): one <glk-menu> of the
+// page's own that every row opens, on a right click, on the context menu key
+// and under a finger that rests on it; its source is the row. Meanwhile the
+// other rows step back.
 //
 // Attributes: flush, bare, header, sortable, group, handle, grid,
 //             collapsible, collapsed, count; since 1.43.0 cards,
 //             stack-below, drop, drop-label; since 1.50.0 pill; since
-//             1.51.0 mouse, actions (menu)
+//             1.51.0 mouse, actions (menu); since 1.52.0 menu
 // Parts:      header, list, fold (the header's button), count, drop-label
 // Events:     glk-toggle { collapsed } (since 1.42.0); glk-sort-start,
 //             glk-sort-over, glk-sort, glk-sort-cancel (see sortable.js)
@@ -96,7 +99,7 @@ const within = (node, host) => {
 
 class GlkList extends GlkElement {
   static get observedAttributes() {
-    return ['flush', 'bare', 'header', 'sortable', 'group', 'handle', 'grid', 'collapsible', 'collapsed', 'count', 'cards', 'stack-below', 'drop', 'drop-label', 'pill'];
+    return ['flush', 'bare', 'header', 'sortable', 'group', 'handle', 'grid', 'collapsible', 'collapsed', 'count', 'cards', 'stack-below', 'drop', 'drop-label', 'pill', 'menu'];
   }
 
   render() {
@@ -149,6 +152,14 @@ class GlkList extends GlkElement {
       this._someSelected = some;
       for (const item of this.querySelectorAll(':scope > glk-list-item')) item._applyTile?.();
     });
+  }
+
+  /** While the menu of a row is open under a finger, the others in sight step back (since 1.52.0). */
+  _stepBack(row) {
+    for (const item of this.querySelectorAll(':scope > glk-list-item')) {
+      const box = row && item !== row ? item.getBoundingClientRect() : null;
+      item._item?.classList.toggle('is-behind', Boolean(box) && box.bottom > 0 && box.top < innerHeight);
+    }
   }
 
   /** stack-below: whether the list is narrower than that width (since 1.43.0). */
@@ -350,6 +361,9 @@ class GlkList extends GlkElement {
         this._ul.classList.toggle('glass-list--pill', this.pill);
         for (const item of this.querySelectorAll(':scope > glk-list-item')) item._applyTile?.();
         break;
+      case 'menu':
+        for (const item of this.querySelectorAll(':scope > glk-list-item')) item._applySwipe?.();
+        break;
       case 'stack-below':
         this._applyStackObserver();
         break;
@@ -431,6 +445,10 @@ class GlkList extends GlkElement {
   /** "menu" (since 1.51.0): the swipe actions of all items lie in a menu as well. */
   get actions() { return this.getAttribute('actions') === 'menu' ? 'menu' : null; }
   set actions(v) { if (v === 'menu') this.setAttribute('actions', 'menu'); else this.removeAttribute('actions'); }
+
+  /** The id of the <glk-menu> that every row opens (since 1.52.0). */
+  get menu() { return this.getAttribute('menu') || ''; }
+  set menu(v) { if (v) this.setAttribute('menu', v); else this.removeAttribute('menu'); }
 
   get group() { return this.getAttribute('group') || ''; }
   set group(v) {

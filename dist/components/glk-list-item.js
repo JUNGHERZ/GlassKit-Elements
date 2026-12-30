@@ -1,8 +1,10 @@
 import { GlkElement } from './base.js';
 import { s as setText } from './shared/patch-DwCYIpay.js';
-import { a as actionOf, b as attachSwipe } from './shared/swipe-DeVU1o5n.js';
+import { a as actionOf, b as attachSwipe, m as menuOf } from './shared/swipe-BsdDiD-i.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
+import './haptics.js';
+import './shared/overlay-Dck7iRK4.js';
 
 // Module-level override sheet — shared by all instances.
 // Suppresses the auto-divider when glk-list marks this item as the
@@ -46,10 +48,15 @@ const VARIANTS = ['danger', 'accent'];
 // hold for all its items. In a sortable list a finger that rests lifts the
 // row, so the menu comes with the mouse and the keyboard only. Tiles are not
 // swiped.
+//
+// Since 1.52.0 menu="<id>" opens a <glk-menu> of the page's own on a right
+// click, on the context menu key and under a finger that rests on the row,
+// with swipe actions or without; menu.source is the row. On the <glk-list> it
+// is one menu for all its items.
 
 class GlkListItem extends GlkElement {
   static get observedAttributes() {
-    return ['title', 'subtitle', 'interactive', 'center', 'leading-lg', 'wrap', 'detail', 'variant', 'data-last', 'no-drag', 'selected', 'handle'];
+    return ['title', 'subtitle', 'interactive', 'center', 'leading-lg', 'wrap', 'detail', 'variant', 'data-last', 'no-drag', 'selected', 'handle', 'menu'];
   }
 
   constructor() {
@@ -145,7 +152,10 @@ class GlkListItem extends GlkElement {
   setupEvents() {
     // Reveal leading/trailing wrappers only when slotted content exists.
     this._onLeadingSlotChange = () => {
-      this._leading.hidden = this._leadingSlot.assignedNodes().length === 0;
+      const nodes = this._leadingSlot.assignedNodes();
+      this._leading.hidden = nodes.length === 0;
+      // Its shadow is round, and the box would cut it off square (since 1.52.0).
+      this._leading.classList.toggle('glass-list__leading--avatar', nodes.some(n => n.localName === 'glk-avatar'));
     };
     this._onTrailingSlotChange = () => {
       const hasSlotted = this._trailingSlot.assignedNodes().length > 0;
@@ -270,31 +280,31 @@ class GlkListItem extends GlkElement {
     });
   }
 
-  /** Whether the row can be swiped: with an action, but not as a tile. */
+  /** Whether the row can be swiped: with an action, but not as a tile. A menu alone needs no place for the swipe. */
   _swipes() {
     if (!this.isConnected) return;
     const list = this._list;
     const on = Boolean(actionOf(this, 'start') || actionOf(this, 'end')) && !list?.hasAttribute('grid');
-    if (!on && !this._swipe) return;
+    const wanted = on || this.hasAttribute('menu') || Boolean(list?.hasAttribute('menu'));
+    if (!wanted && !this._swipe) return;
     // Beside a card the action is as high as the card; in a pane it has the
     // place of the chosen row's pill.
     this._place.classList.toggle('glass-swipe', on);
     this._place.classList.toggle('glass-swipe--inset', on && !this._item.classList.contains('glass-list__item--card'));
-    if (on && !this._swipe) {
-      const has = name => this.hasAttribute(name) || Boolean(list?.hasAttribute(name));
-      this._place.style.display = 'block';
-      this._item.classList.add('glass-swipe__row');
+    this._place.style.display = on ? 'block' : 'contents';
+    this._item.classList.toggle('glass-swipe__row', on);
+    if (wanted && !this._swipe) {
+      const of = name => this.getAttribute(name) ?? this._list?.getAttribute(name) ?? null;
       this._swipe = attachSwipe(this, {
         place: this._place,
         row: this._item,
-        mouse: () => has('mouse') && !list?.hasAttribute('sortable'),
-        menu: () => (this.getAttribute('actions') ?? list?.getAttribute('actions')) === 'menu',
+        mouse: () => of('mouse') !== null && !this._list?.hasAttribute('sortable'),
+        menu: () => menuOf(this, of('menu')) ?? of('actions') === 'menu',
+        aside: on => this._list?._stepBack(on ? this : null),
         taken: () => Boolean(this._list?._sort?.dragging),
         sorts: () => Boolean(this._sortable),
       });
-    } else if (!on) {
-      this._place.style.display = 'contents';
-      this._item.classList.remove('glass-swipe__row');
+    } else if (!wanted) {
       this._swipe.destroy();
       this._swipe = null;
     }
@@ -371,6 +381,9 @@ class GlkListItem extends GlkElement {
       case 'handle':
         this._applyHandle();
         break;
+      case 'menu':
+        this._applySwipe();
+        break;
     }
   }
 
@@ -410,6 +423,10 @@ class GlkListItem extends GlkElement {
   /** "menu" (since 1.51.0): the actions lie in a menu as well; on the <glk-list> for all of them. */
   get actions() { return this.getAttribute('actions') === 'menu' ? 'menu' : null; }
   set actions(v) { if (v === 'menu') this.setAttribute('actions', 'menu'); else this.removeAttribute('actions'); }
+
+  /** The id of the <glk-menu> the row opens (since 1.52.0); on the <glk-list> for all of them. */
+  get menu() { return this.getAttribute('menu') || ''; }
+  set menu(v) { if (v) this.setAttribute('menu', v); else this.removeAttribute('menu'); }
 
   get selected() { return this.getBoolAttr('selected'); }
   set selected(v) { this.setBoolAttr('selected', v); }

@@ -11,6 +11,13 @@ export { GlkElement, GlkFormElement } from './base.js';
 // themselves as '@jungherz-de/glasskit-elements/words.js'.
 export { setWords } from './words.js';
 
+// Views that change with motion, and what a finger feels (since 1.52.0). By
+// themselves they are '@jungherz-de/glasskit-elements/transition.js', with
+// prepare() for a framework that starts its transitions itself, and
+// '@jungherz-de/glasskit-elements/haptics.js'.
+export { transition } from './transition.js';
+export { setHaptics } from './haptics.js';
+
 // Navigation
 export { GlkNav } from './components/navigation/glk-nav.js';
 export { GlkPill } from './components/navigation/glk-pill.js';

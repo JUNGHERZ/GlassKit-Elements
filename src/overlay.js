@@ -17,6 +17,10 @@ import { namedControl } from './base.js';
 // neither side of its anchor stays in the window and lies over the anchor;
 // before, its end was cut off. It still leaves with an anchor that scrolls
 // away.
+//
+// Next to a point as well as next to an element (since 1.52.0): pointOn()
+// is an anchor without a size, somewhere on an element, and goes along when
+// that scrolls.
 
 const EDGE = 8;   // distance kept from the viewport's edges
 
@@ -50,6 +54,27 @@ function kindOf(panel, kind) {
   return panel.popover;
 }
 
+/** The element of an anchor: itself, or the one its point lies on. */
+const elementOf = anchor => (anchor instanceof Element ? anchor : anchor.el);
+
+/**
+ * A point of the window as an anchor for openPanel(), held on to by the
+ * element it lies on. Without y it is a line down the element: the panel
+ * opens above or below it and leaves it in sight.
+ */
+export function pointOn(el, x, y = null) {
+  const at = el.getBoundingClientRect();
+  const dx = x - at.left, dy = y === null ? 0 : y - at.top;
+  return {
+    el,
+    get isConnected() { return el.isConnected; },
+    getBoundingClientRect() {
+      const now = el.getBoundingClientRect();
+      return new DOMRect(now.left + dx, now.top + dy, 0, y === null ? now.height : 0);
+    },
+  };
+}
+
 /**
  * Where a panel goes. side: top, bottom, start or end (start and end follow
  * the anchor's writing direction); align: center, start or end along it.
@@ -58,7 +83,7 @@ function position(panel, anchor, { side, align, offset }) {
   const a = anchor.getBoundingClientRect();
   const w = panel.offsetWidth, h = panel.offsetHeight;
   const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
-  const rtl = getComputedStyle(anchor).direction === 'rtl';
+  const rtl = getComputedStyle(elementOf(anchor)).direction === 'rtl';
   // The larger of the two at each edge: the distance, or the safe area there.
   const own = getComputedStyle(panel);
   const edge = Object.fromEntries(SIDES.map(at => [at, Math.max(EDGE, parseFloat(own.getPropertyValue(`--glk-safe-${at}`)) || 0)]));
@@ -90,6 +115,11 @@ function position(panel, anchor, { side, align, offset }) {
   panel.style.left = `${Math.round(x)}px`;
   panel.style.top = `${Math.round(y)}px`;
   panel.dataset.side = s;
+  // Where the anchor is, seen from the panel: a menu grows from there.
+  const within = (v, size) => `${Math.round(Math.max(0, Math.min(v, size)))}px`;
+  panel.style.setProperty('--gl-float-origin', s === 'top' || s === 'bottom'
+    ? `${within(a.left + a.width / 2 - x, w)} ${s === 'top' ? '100%' : '0%'}`
+    : `${s === 'left' ? '100%' : '0%'} ${within(a.top + a.height / 2 - y, h)}`);
 }
 
 /**
@@ -104,16 +134,22 @@ export function openPanel(panel, anchor, { side = 'bottom', align = 'center', of
   for (const at of SIDES) panel.style.setProperty(`--glk-safe-${at}`, `env(safe-area-inset-${at}, 0px)`);
   if (!panel.matches(':popover-open')) panel.showPopover();
   let frame = 0;
+  const place = () => {
+    if (openPanels.has(panel) && panel.isConnected && anchor.isConnected) position(panel, anchor, { side, align, offset });
+  };
   const update = () => {
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => {
-      if (panel.isConnected && anchor.isConnected) position(panel, anchor, { side, align, offset });
-    });
+    frame = requestAnimationFrame(place);
   };
   position(panel, anchor, { side, align, offset });
+  // A menu that comes into the page open is measured before its button is
+  // built, and lay elsewhere for one frame (since 1.52.0, #135): once more
+  // when the page's turn is over, and right before the first paint.
+  queueMicrotask(place);
+  update();
   const ro = new ResizeObserver(update);
   ro.observe(panel);
-  ro.observe(anchor);
+  ro.observe(elementOf(anchor));
   window.addEventListener('scroll', update, { capture: true, passive: true });
   window.addEventListener('resize', update, { passive: true });
   openPanels.add(panel);
@@ -127,6 +163,51 @@ export function openPanel(panel, anchor, { side = 'bottom', align = 'center', of
       window.removeEventListener('resize', update);
       if (panel.matches(':popover-open')) panel.hidePopover();
     },
+  };
+}
+
+/**
+ * Waits until a panel has left: what it does on its way out, its own
+ * transitions and animations, a moment later at the latest. At once where
+ * nothing moves.
+ */
+export async function hasLeft(panel) {
+  const motions = document.hidden ? [] : panel.getAnimations?.() ?? [];
+  if (!motions.length) return;
+  let clock = 0;
+  await Promise.race([
+    Promise.allSettled(motions.map(motion => motion.finished)),
+    new Promise(done => { clock = setTimeout(done, 800); }),
+  ]);
+  clearTimeout(clock);
+}
+
+/**
+ * Tells when the focus goes into a frame outside of host (since 1.52.0,
+ * #135): a click in there reaches no listener of the page, and neither does
+ * Escape afterwards, so a menu stayed open. Another window in front is
+ * something else, and closes nothing. Firefox does not always say that the
+ * page has lost the focus, so it is asked as well. Returns what ends it.
+ */
+export function onFrameFocus(host, done) {
+  const active = () => {
+    let el = document.activeElement;
+    while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+    return el;
+  };
+  const before = active();
+  const look = lost => {
+    const el = active();
+    if (!['iframe', 'frame', 'object', 'embed'].includes(el?.localName) || (el === before && !lost)) return;
+    for (let node = el; node; node = flatParent(node)) if (node === host) return;
+    done();
+  };
+  const onBlur = () => setTimeout(() => look(true));   // the focus arrives after the event
+  window.addEventListener('blur', onBlur);
+  const clock = setInterval(() => look(false), 250);
+  return () => {
+    window.removeEventListener('blur', onBlur);
+    clearInterval(clock);
   };
 }
 

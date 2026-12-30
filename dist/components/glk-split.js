@@ -3,7 +3,7 @@ import './glk-popover.js';
 import './glk-sheet.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
-import './shared/overlay-CzbVsm1O.js';
+import './shared/overlay-Dck7iRK4.js';
 import './shared/scroll-lock-CPPPbHHK.js';
 import './shared/top-dialog-D-LcvBZN.js';
 

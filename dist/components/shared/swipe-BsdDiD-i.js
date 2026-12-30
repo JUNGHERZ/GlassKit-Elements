@@ -1,3 +1,6 @@
+import { tick } from '../haptics.js';
+import { p as pointOn } from './overlay-Dck7iRK4.js';
+
 // A row that uncovers an action when it is swiped (since 1.51.0, #134), as in
 // mail and task lists: one way archives, the other deletes. Shared by
 // <glk-swipe>, which wraps any row, and <glk-list-item>; the two actions are
@@ -32,12 +35,21 @@
 //
 // actions="menu" puts the same actions in a menu too, for whoever cannot
 // swipe or has no finger to do it with: on a right click, on the context menu
-// key and under a finger that rests on the row.
+// key and under a finger that rests on the row. menu="<id>" opens a
+// <glk-menu> of the page's own instead (since 1.52.0), for rows with more to
+// do than two swipes, or none.
+//
+// A finger that rests feels what is coming (since 1.52.0, #135): the row
+// gives way under it, and once the menu opens it springs back and lies on
+// top, while the other rows of its list step back. Not in the first 90 ms:
+// the whole list would twitch whenever somebody scrolls.
+
 
 const DECIDES = 10;                 // px until a finger swipes or scrolls
 const EDGE = 24;                    // px at the screen's edge that belong to the browser
 const GIVES = 18;                   // px a side without an action gives way
 const ROOM = 6;                     // px beside the word in the field
+const GIVES_WAY = 90;               // ms a finger rests before the row gives way under it
 const LONG_PRESS = 500;             // ms a finger rests before the menu opens
 const AWAY = 150;                   // ms the page has to take the row out
 const LATE = 150;                   // ms a motion may take longer than it should
@@ -51,8 +63,6 @@ const OWN = '[role="slider"], [droplet], textarea, [contenteditable], input:not(
 
 /** A time from the stylesheet in ms: "220ms", "0.22s", 220. */
 const inMs = value => parseFloat(value) * (/[\d.]s$/.test(value) ? 1000 : 1);
-/** A tick under the finger, on a phone that has one and allows it already. */
-const tick = ms => { if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(ms); };
 /** How far a row of this width goes until letting go counts. */
 const reachOf = width => Math.min(Math.max(width * 0.3, 84), 132);
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -79,6 +89,13 @@ function actionOf(host, side) {
   return null;
 }
 
+/** The <glk-menu> that menu="<id>" names, in the page around the row, or null. */
+function menuOf(host, id) {
+  if (!id) return null;
+  const menu = host.getRootNode().getElementById?.(id) ?? document.getElementById(id);
+  return menu?.localName === 'glk-menu' ? menu : null;
+}
+
 // Zoomed in, a finger pans the page sideways too, wherever it lands. Nothing
 // is swiped then, and the rows leave the finger to the browser: said once for
 // all of them, on <html>.
@@ -103,7 +120,9 @@ function watchZoom() {
  *   place   the box in its shadow root that holds the row (.glass-swipe)
  *   row     what the finger moves
  *   mouse() whether the mouse swipes too
- *   menu()  whether the actions lie in a menu as well
+ *   menu()  the menu of the row: true for one of its actions, a <glk-menu>
+ *           of the page's own, or nothing
+ *   aside(on) lets the other rows step back while the row's menu is open
  *   taken() whether something else has the pointer: a drag that sorts
  *   sorts() whether a resting finger lifts the row, in a list that sorts
  * Returns { swipe(side), destroy() }. A thousand rows cost next to nothing:
@@ -126,16 +145,16 @@ function attachSwipe(host, adapter) {
   };
 }
 
-function makeSwipe(host, { place, row, mouse, menu, taken = () => false, sorts = () => false }) {
+function makeSwipe(host, { place, row, mouse, menu, aside = () => {}, taken = () => false, sorts = () => false }) {
   let hold = null;              // the pointer that is down
   let field = null;             // the action beside the row, drawn when it comes to light
   let offset = 0;               // px the row is away from its place
   let turn = 0;                 // counts the motions: a later one ends an earlier one
   let motions = [];
   let leaving = null;           // what to say once the row is out: { side, value }
-  let eatClick = false, pressTimer = 0, awayTimer = 0;
+  let eatClick = false, giveTimer = 0, pressTimer = 0, awayTimer = 0;
   let lastInput = '';           // what the row was touched with last: a pointer's type, or nothing
-  let menuBox = null, menuPoint = null, menuPressed = false;
+  let menuBox = null, menuPressed = false;
 
   /** The element puts GlassKit's class on the place while there is something to swipe. */
   const able = () => place.classList.contains('glass-swipe');
@@ -192,7 +211,7 @@ function makeSwipe(host, { place, row, mouse, menu, taken = () => false, sorts =
     if (ready === field.ready) return;
     field.ready = ready;
     box.classList.toggle('is-ready', ready);
-    if (ready && hold?.touch) tick(8);
+    if (ready && hold?.touch) tick('threshold');
   };
 
   // ── Motion ──
@@ -327,11 +346,18 @@ function makeSwipe(host, { place, row, mouse, menu, taken = () => false, sorts =
     if (e?.type === 'pointerup') swallow();
   };
 
+  /** The row lies on top as long as its menu is open under a finger, and the others step back. */
+  const raise = on => {
+    row.classList.toggle('is-lifted', on);
+    host.toggleAttribute('data-lifted', on);
+    aside(on);
+  };
+
   const pointerdown = e => {
     eatClick = menuPressed = false;                            // a new press: the click of the last one is past
     lifted();
     lastInput = e.pointerType;
-    if (!able() || hold || leaving || zoomed || !e.isPrimary || e.button !== 0 || e.defaultPrevented) return;
+    if (!(able() || menu()) || hold || leaving || zoomed || !e.isPrimary || e.button !== 0 || e.defaultPrevented) return;
     if (e.pointerType === 'mouse' ? !mouse() : e.clientX < EDGE || e.clientX > innerWidth - EDGE) return;
     const path = e.composedPath();
     if (!path.includes(place) || path.some(n => n.matches?.(OWN))) return;
@@ -343,21 +369,33 @@ function makeSwipe(host, { place, row, mouse, menu, taken = () => false, sorts =
       for (const root of hold.roots) for (const type of ['selectstart', 'dragstart']) root.addEventListener(type, quiet);
     } else if (menu() && !sorts()) {
       marks(false);
-      pressTimer = setTimeout(() => {
-        if (!hold || hold.on || taken()) return;
-        const { x, y } = hold;
+      giveTimer = setTimeout(() => row.classList.add('is-pressed'), GIVES_WAY);
+      const mine = hold;
+      // One frame later it looks once more: on a busy phone the finger may be
+      // up already and its event on the way, and a tap would open the menu.
+      pressTimer = setTimeout(() => requestAnimationFrame(() => {
+        if (hold !== mine || hold.on || taken()) return;
+        const { x } = hold;
         release();
+        if (!openMenu(x)) return;
         marks(false);
         menuPressed = eatClick = true;
         for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, lifted, true);
-        tick(10);
-        openMenu(x, y);
-      }, LONG_PRESS);
+        tick('press');
+        raise(true);
+      }), LONG_PRESS);
     }
   };
 
-  const release = () => {
+  /** The row comes up again under the finger, and nothing opens. */
+  const letGo = () => {
+    clearTimeout(giveTimer);
     clearTimeout(pressTimer);
+    row.classList.remove('is-pressed');
+  };
+
+  const release = () => {
+    letGo();
     if (!hold) return;
     for (const type of ['pointermove', 'pointerup', 'pointercancel']) window.removeEventListener(type, follow);
     for (const root of hold.roots) for (const type of ['selectstart', 'dragstart']) root.removeEventListener(type, quiet);
@@ -375,8 +413,8 @@ function makeSwipe(host, { place, row, mouse, menu, taken = () => false, sorts =
     if (!hold.on) {
       const aside = Math.abs(e.clientX - hold.x), along = Math.abs(e.clientY - hold.y);
       if (aside < DECIDES && along < DECIDES) return;
-      if (aside <= along || taken()) { release(); return; }
-      clearTimeout(pressTimer);
+      if (aside <= along || taken() || !able()) { release(); return; }
+      letGo();
       const at = whereabouts();                                // caught on its way back
       rest();
       Object.assign(hold, { on: true, x: e.clientX - at, reach: reachOf(place.offsetWidth), rtl: rtl() });
@@ -415,9 +453,21 @@ function makeSwipe(host, { place, row, mouse, menu, taken = () => false, sorts =
   host.addEventListener('keydown', keydown, true);
 
   // ── The same actions in a menu ──
+  /**
+   * Opens the row's menu, the page's own or one of the row's actions: at a
+   * point, or for a finger, without y, beside the row, which stays in sight.
+   */
   const openMenu = (x, y) => {
+    if (offset || leaving) return false;
+    const own = menu();
+    const how = { label: host._word('actions'), back: activeElement(), first: !lastInput, source: host };
+    if (own?.showAt) {
+      own._openAt(pointOn(host, x, y), how);
+      own.addEventListener('glk-close', () => raise(false), { once: true });
+      return true;
+    }
     const usable = ['start', 'end'].map(side => [side, actionOf(host, side)]).filter(([, action]) => action);
-    if (!usable.length || offset || leaving) return false;
+    if (!own || !usable.length) return false;
     menuBox?.remove();
     menuBox = document.createElement('div');
     menuBox.style.display = 'contents';
@@ -445,24 +495,21 @@ function makeSwipe(host, { place, row, mouse, menu, taken = () => false, sorts =
       const action = actionOf(host, e.detail.value);
       if (action) run(e.detail.value, action);
     });
+    list.addEventListener('glk-close', () => raise(false));
     menuBox.append(list);
     host._wrapper.append(menuBox);
-    menuPoint ??= document.createElement('span');
-    const at = place.getBoundingClientRect();
-    menuPoint.style.cssText = `position:absolute;width:0;height:0;pointer-events:none;left:${x - at.left}px;top:${y - at.top}px`;
-    place.append(menuPoint);
-    list._openAt(menuPoint, { label: host._word('actions'), back: activeElement(), first: !lastInput });
+    list._openAt(pointOn(host, x, y), how);
     return true;
   };
 
   const contextmenu = e => {
     if (menuPressed) { e.preventDefault(); return; }           // the finger that rests has opened it
-    if (!able() || !menu() || e.defaultPrevented || (lastInput === 'touch' && sorts())) return;
+    if (!menu() || e.defaultPrevented || (lastInput === 'touch' && sorts())) return;
     const path = e.composedPath();
     if (!path.includes(place) || path.some(n => n.matches?.(OWN))) return;
     release();
     // From the keyboard it comes from wherever the browser thinks fit.
-    const at = place.getBoundingClientRect();
+    const at = row.getBoundingClientRect();
     const [x, y] = lastInput ? [e.clientX, e.clientY] : [rtl() ? at.right - 32 : at.left + 32, at.top + at.height / 2];
     if (openMenu(x, y)) e.preventDefault();
   };
@@ -482,7 +529,7 @@ function makeSwipe(host, { place, row, mouse, menu, taken = () => false, sorts =
       host.removeEventListener('click', click, true);
       host.removeEventListener('keydown', keydown, true);
       menuBox?.remove();
-      menuPoint?.remove();
+      if (row.classList.contains('is-lifted')) raise(false);
       const said = leaving;
       rest();
       // Moved to another place in the page on its way out: what somebody did
@@ -492,4 +539,4 @@ function makeSwipe(host, { place, row, mouse, menu, taken = () => false, sorts =
   };
 }
 
-export { actionOf as a, attachSwipe as b };
+export { actionOf as a, attachSwipe as b, menuOf as m };

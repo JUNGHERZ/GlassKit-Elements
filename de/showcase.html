@@ -1,18 +1,19 @@
 <!DOCTYPE html>
-<html lang="de" data-theme="dark">
+<html lang="de" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>
-    // The stored choice of <glk-theme-toggle>, set before the page is drawn
-    try {
-      const mode = localStorage.getItem('glk-theme');
-      if (['light', 'dark', 'auto'].includes(mode)) {
-        document.documentElement.dataset.themeMode = mode;
-        document.documentElement.dataset.theme = mode === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : mode;
-      }
-    } catch {}
+    // The stored choice, or the system's: set before the page is drawn
+    {
+      let mode = 'auto';
+      try { mode = localStorage.getItem('glk-theme') || 'auto'; } catch {}
+      const { dataset } = document.documentElement;
+      dataset.theme = ['light', 'dark'].includes(mode) ? mode : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      dataset.themeMode = mode;
+    }
   </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 28 9.5 16 16 4 9.5Z' fill='%23d6f1fb'/%3E%3Cpath d='M4 9.5 16 16v13L4 22.5Z' fill='%239fd8ee'/%3E%3Cpath d='M28 9.5 16 16v13l12-6.5Z' fill='%233f96c4'/%3E%3C/svg%3E">
   <title>GlassKit Elements — Showcase</title>
   <meta name="description" content="Interaktive Vorschau aller 58 GlassKit Elements Web Components. Buttons, Toggles, Karten, Modals und mehr im Glassmorphism-Stil.">
   <meta name="author" content="Jungherz GmbH">
@@ -24,50 +25,24 @@
   <meta property="og:title" content="GlassKit Elements — Showcase">
   <meta property="og:description" content="Interaktive Vorschau aller 58 GlassKit Elements Web Components im Glassmorphism-Stil.">
   <meta property="og:url" content="https://glasskit-elements.jungherz.com/de/showcase.html">
+  <meta property="og:image" content="https://glasskit-elements.jungherz.com/site/social-de.jpg">
   <meta property="og:site_name" content="GlassKit Elements">
   <meta property="og:locale" content="de_DE">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GlassKit Elements — Showcase">
   <meta name="twitter:description" content="Interaktive Vorschau aller 58 GlassKit Elements Web Components im Glassmorphism-Stil.">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.51/glasskit.min.css">
+  <meta name="twitter:image" content="https://glasskit-elements.jungherz.com/site/social-de.jpg">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@jungherz-de/glasskit@1.52/glasskit.min.css">
   <script src="/dist/glasskit-elements.min.js"></script>
   <script src="words.js"></script>
+  <link rel="stylesheet" href="../site/showcase.css">
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      background: #1a1a2e;
-      display: flex;
-      justify-content: center;
-    }
-    .preview-frame {
-      width: 375px;
-      max-width: 100%;   /* in a narrower frame (the landing page's phone) it fits */
-      min-height: 100vh;
-      box-shadow: 0 0 60px rgba(0,0,0,0.15);
-      position: relative;
-    }
-    .demo-section {
-      padding: 16px 20px 16px;
-    }
-    .demo-nav-area {
-      padding: 50px 20px 0;
-    }
     .demo-nav-area glk-nav {
       margin-bottom: 16px;
     }
     .demo-nav-area glk-pill svg {
       width: 20px; height: 20px; fill: none; stroke: currentColor;
       stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
-    }
-    .demo-section h2 {
-      color: var(--gl-color-text-muted);
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin: 24px 0 12px;
     }
     .demo-row {
       display: flex;
@@ -88,6 +63,11 @@
 </head>
 <body>
 
+<nav class="show-bar" aria-label="Seite">
+  <a href="./"><svg class="cube" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="cube-1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9f3fb"/><stop offset="1" stop-color="#7cc6e6"/></linearGradient><linearGradient id="cube-2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8fd0ea"/><stop offset="1" stop-color="#3f96c4"/></linearGradient></defs><path d="M16 3 28 9.5 16 16 4 9.5Z" fill="#eefaff"/><path d="M4 9.5 16 16v13L4 22.5Z" fill="url(#cube-1)"/><path d="M28 9.5 16 16v13l12-6.5Z" fill="url(#cube-2)"/><path d="M7.5 13.5v5.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></svg>GlassKit Elements</a>
+  <a href="docs.html">Doku</a>
+  <a href="../showcase.html" hreflang="en" lang="en" title="English version">EN</a>
+</nav>
   <div class="preview-frame">
   <div class="glass-bg glass-bg--has-tab-bar-floating">
 
@@ -101,10 +81,12 @@
       <glk-theme-toggle label="Darstellung" light-label="Hell" dark-label="Dunkel" auto-label="Automatisch"></glk-theme-toggle>
     </glk-nav>
 
-    <glk-title>Component Showcase v1.51.0</glk-title>
+    <glk-title>Component Showcase v1.52.0</glk-title>
   </div>
 
   <div class="demo-section">
+    <div class="show-col">
+    <div class="show-part">
 
     <!-- Badges -->
     <h2>Badges</h2>
@@ -184,6 +166,8 @@
       <option value="3">Option 3</option>
     </glk-select>
 
+    </div>
+    <div class="show-part">
     <h2>Suche</h2>
     <glk-search placeholder="Search components..."></glk-search>
 
@@ -296,6 +280,10 @@
 
     <glk-divider></glk-divider>
 
+    </div>
+    </div>
+    <div class="show-col">
+    <div class="show-part">
     <!-- Liste -->
     <h2>Liste</h2>
     <glk-list header="Empfehlungen">
@@ -460,6 +448,8 @@
 
     <glk-divider></glk-divider>
 
+    </div>
+    <div class="show-part">
     <!-- Swipe: glk-swipe-action in a list item, and glk-swipe around a row of its own -->
     <h2>Wischen</h2>
     <glk-list id="demo-swipe" header="Posteingang" mouse actions="menu">
@@ -564,6 +554,10 @@
       });
     </script>
 
+    </div>
+    </div>
+    <div class="show-col">
+    <div class="show-part">
     <!-- Geteilte Fläche -->
     <h2>Geteilte Fläche</h2>
     <div style="height:460px">
@@ -680,6 +674,8 @@
     <h2>Wochenstreifen</h2>
     <div class="demo-row"><glk-date-strip style="width:100%" start="2026-09-22" days="29" value="2026-10-11" today="2026-09-22" locale="de" label="Tag wählen" marks='{"2026-09-22":"success","2026-09-24":"warning","2026-09-25":{"tone":"error","disabled":true},"2026-10-11":"primary"}'></glk-date-strip></div>
 
+    </div>
+    <div class="show-part">
     <!-- Calendar -->
     <h2>Monatskalender</h2>
     <div class="demo-row"><glk-calendar style="width:100%;max-width:360px" value="2026-09-22" today="2026-09-22" min="2026-09-22" locale="de" label="Tag wählen" prev-label="Vormonat" next-label="Folgemonat" marks='{"2026-09-24":["error"],"2026-09-25":["warning"],"2026-09-27":["success","warning","primary"],"2026-10-02":"primary"}'></glk-calendar></div>
@@ -754,7 +750,8 @@
     <h2>Status</h2>
     <glk-status message="Keine Ergebnisse gefunden"></glk-status>
 
-    <div style="height:80px;"></div>
+    </div>
+    </div>
   </div>
 
   <!-- Tab Bar – Floating + Akzent-Accessory -->

@@ -1,7 +1,44 @@
 import { GlkElement } from './base.js';
-import { f as focusTarget, o as openPanel } from './shared/overlay-CzbVsm1O.js';
+import { f as focusTarget, p as pointOn, a as onFrameFocus, o as openPanel, h as hasLeft } from './shared/overlay-Dck7iRK4.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
+
+// The click that belongs to a finger that did something else (since 1.52.0,
+// #135): a long press opens a menu, and where the menu has no room beside the
+// row it lies under the finger; letting go chose an item. That one click does
+// not count, wherever it lands. The next finger counts again, and without a
+// click it is over 300 ms after the lift: a keyboard and assistive technology
+// click without a finger.
+
+const TYPES = ['pointerdown', 'pointerup', 'pointercancel'];
+const LATE = 300;                         // ms a click may come after the lift
+
+let down = false, watching = false;
+
+/** Keeps an eye on whether a finger or a pen is on the screen. */
+function watchFinger() {
+  if (watching) return;
+  watching = true;
+  for (const type of TYPES) addEventListener(type, e => { if (e.isPrimary) down = type === 'pointerdown' && e.pointerType !== 'mouse'; }, { capture: true, passive: true });
+}
+
+/** With a finger on the screen: the click it leads to is ignored. */
+function ignoreClick() {
+  if (!down) return;
+  let timer = 0;
+  const end = () => {
+    clearTimeout(timer);
+    removeEventListener('click', stop, true);
+    for (const type of TYPES) removeEventListener(type, watch, true);
+  };
+  const stop = e => { e.stopPropagation(); e.preventDefault(); end(); };
+  const watch = e => {
+    if (e.type !== 'pointerdown') { clearTimeout(timer); timer = setTimeout(end, LATE); }
+    else if (e.isPrimary) end();
+  };
+  addEventListener('click', stop, true);
+  for (const type of TYPES) addEventListener(type, watch, true);
+}
 
 // A menu button (since 1.32.0) — GlassKit's .glass-menu: the overflow menu
 // of a header, the actions of a table row. The button is the element in
@@ -43,18 +80,37 @@ import './words.js';
 // a column, on into the next or the previous one at its end; Left and
 // Right across a row. Home, End and typing keep the order of the items.
 //
-// The menu of a swiped row's actions (actions="menu" on <glk-swipe> and
-// <glk-list-item>, since 1.51.0) has no button: _openAt() opens it at a
-// point, names it, and gives the focus back to what had it.
+// showAt() opens it elsewhere than at its button (since 1.52.0, #135), for a
+// context menu; one without a button is nothing else:
+//
+//   canvas.addEventListener('contextmenu', e => { e.preventDefault(); menu.showAt(e); });
+//
+// where is an event with a place, an { x, y } of the window, or an element.
+// The menu grows from there, its items one after the other, goes along when
+// the page scrolls, and gives the focus back to what had it. source is the
+// element it was opened at, until glk-close is over. The rows of a <glk-list>
+// open one by themselves, on a right click, on the context menu key and
+// under a finger that rests on them: menu="<id>" on the list, the item or a
+// <glk-swipe>, and source is the row.
 //
 // Attributes: open, placement (bottom | top | start | end), columns
 // Slots:      trigger, default (items)
-// Events:     glk-select, glk-open, glk-close
+// Events:     glk-select, glk-open, glk-close; glk-closed (since 1.52.0),
+//             once it has faded out, for a page that takes a closed menu away
 // Part:       menu
-// Methods:    show(), close(), toggle()
+// Methods:    show(), close(), toggle(), showAt(where, { label, first })
+// Property:   source (since 1.52.0)
 
 const PLACEMENTS = ['bottom', 'top', 'start', 'end'];
 const ITEM = 'glk-menu-item';
+const STEP = 17, STEPS = 7;                // ms between two items that come in, and how many of them wait
+
+/** The innermost element that has the focus, through shadow roots. */
+const activeElement = () => {
+  let el = document.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  return el;
+};
 
 // A group and a separator span the columns; the group lays its items out
 // in them itself (see <glk-menu-group>).
@@ -100,18 +156,56 @@ class GlkMenu extends GlkElement {
 
   get _trigger() { return this._triggerSlot?.assignedElements()[0] ?? null; }
 
-  /** What has the focus while the menu is closed: its button, or with _openAt() what had it before. */
+  /** What has the focus while the menu is closed: its button, or with showAt() what had it before. */
   get _home() { return this._at ? this._back : focusTarget(this._trigger); }
 
-  /** Opens at an element that marks a point, with the focus in the menu: on its first item, or on none yet. */
-  _openAt(point, { label, back = null, first = false }) {
-    this._at = point;
+  /**
+   * Opens at a point, or at an element, instead of at its button (since
+   * 1.52.0). where is an event with clientX and clientY, an { x, y } of the
+   * window, or an element. label names the menu ("Actions" in the page's
+   * language without one and without a button); first puts the focus on the
+   * first item, as an event from the keyboard does by itself.
+   */
+  showAt(where, { label, first } = {}) {
+    if (!this.isConnected || !where) return;
+    const isEvent = where instanceof Event;
+    const [x, y] = isEvent ? [where.clientX, where.clientY] : [where.x, where.y];
+    const on = where instanceof Element ? where
+      : (isEvent && (where.composedPath().find(n => n instanceof Element) ?? where.target)) || document.elementFromPoint(x, y) || document.documentElement;
+    this._openAt(where instanceof Element ? focusTarget(where) : pointOn(on, x, y), {
+      label: label ?? this.getAttribute('aria-label') ?? this._word('actions'),
+      back: activeElement(),
+      // The context menu key: a right click has a button, a finger a type.
+      first: first ?? (isEvent && where.type === 'contextmenu' && where.button !== 2 && !where.ctrlKey && !where.pointerType),
+      source: on,
+    });
+  }
+
+  /** Opens at an anchor of openPanel(), with the focus in the menu: on its first item, or on none yet. */
+  _openAt(anchor, { label, back = null, first = false, source = null }) {
+    if (this._handle) this._hide();
+    ignoreClick();                             // a finger that rests has opened it: letting go chooses nothing
+    this._at = anchor;
     this._back = back;
-    this._panel.setAttribute('aria-label', label);
+    this._source = source;
+    if (!this._trigger) this._panel.setAttribute('aria-label', label);
     this._panel.tabIndex = -1;
     this._panel.style.outline = 'none';
     this._open(first ? 'first' : null);
     if (!first) this._panel.focus({ preventScroll: true });
+  }
+
+  /** The element showAt() or a row opened the menu at (since 1.52.0), until glk-close is over; null at its button. */
+  get source() { return this._source ?? null; }
+
+  /** At a point the items come in one after the other, but so fast that nobody waits. */
+  _comeIn() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const from = this._panel.dataset.side === 'top' ? '0 7px' : '0 -7px';
+    const items = [...this.children].filter(el => el.slot !== 'trigger' && !el.hidden);
+    items.forEach((el, i) => el.animate?.([{ opacity: 0, translate: from }, {}], {
+      duration: 260, delay: 30 + Math.min(i, STEPS) * STEP, easing: 'cubic-bezier(.2, .9, .3, 1)', fill: 'backwards',
+    }));
   }
 
   /**
@@ -135,6 +229,7 @@ class GlkMenu extends GlkElement {
   }
 
   setupEvents() {
+    watchFinger();
     this._onSlotChange = () => this._applyTrigger();
     this._triggerSlot.addEventListener('slotchange', this._onSlotChange);
     this._applyTrigger();
@@ -191,6 +286,7 @@ class GlkMenu extends GlkElement {
     document.removeEventListener('keydown', this._onDocKeydown);
     this.removeEventListener('pointermove', this._onPointerMove);
     document.removeEventListener('pointerdown', this._onOutside, true);
+    this._offFrame?.();
     this._handle?.close();
     this._handle = null;
   }
@@ -212,6 +308,9 @@ class GlkMenu extends GlkElement {
     if (!this.isConnected) return;
     const trigger = this._trigger;
     if (!this._handle) {
+      this._leaves = null;
+      this._offFrame = onFrameFocus(this, () => this.close());
+      this._panel.classList.toggle('glass-menu--context', Boolean(this._at));
       const placement = PLACEMENTS.includes(this.getAttribute('placement')) ? this.getAttribute('placement') : 'bottom';
       this._handle = openPanel(this._panel, this._at ?? (trigger ? focusTarget(trigger) : this), {
         side: placement === 'top' ? 'top' : 'bottom',
@@ -229,6 +328,7 @@ class GlkMenu extends GlkElement {
       }
       if (!this.open) this.setAttribute('open', '');
       this._applyTrigger();
+      if (this._at) this._comeIn();
       this.emit('glk-open', null, { bubbles: false });
     }
     const items = this._items();
@@ -239,9 +339,20 @@ class GlkMenu extends GlkElement {
   _hide() {
     this._handle?.close();
     this._handle = null;
+    this._offFrame?.();
     if (this.open) this.removeAttribute('open');
     this._applyTrigger();
     this.emit('glk-close', null, { bubbles: false });
+    this._gone();
+    // Next time at its button again, unless a listener has opened it elsewhere.
+    if (!this._handle) this._at = this._back = this._source = null;
+  }
+
+  /** glk-closed, once it has faded out, unless it is open again. */
+  async _gone() {
+    const turn = this._leaves = {};
+    await hasLeft(this._panel);
+    if (this._leaves === turn && this.isConnected) this.emit('glk-closed', null, { bubbles: false });
   }
 
   /** Closes; with focus, gives it back to the button, before glk-close. */

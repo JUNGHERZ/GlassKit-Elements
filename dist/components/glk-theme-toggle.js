@@ -1,4 +1,5 @@
 import { GlkElement } from './base.js';
+import { transition } from './transition.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
 import './words.js';
 
@@ -17,7 +18,11 @@ import './words.js';
 //
 // Each press moves on: from auto to the theme the system does not show, then
 // to the other one, and back to auto — so the first press always changes
-// what one sees.
+// what one sees. The page blends over from one theme to the other (since
+// 1.52.0, #135; transition('fade') of transition.js), where the browser can
+// and nobody asked for less motion. glk-change comes once data-theme has
+// changed, as before, now in the next frame. mode set by the page changes it
+// at once.
 //
 // The button is named by label and the state, "Theme: Auto"; light-label,
 // dark-label and auto-label word the states.
@@ -51,8 +56,10 @@ function pageMode() {
   return html.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
 }
 
+const themeOf = mode => (mode === 'auto' ? systemTheme() : mode);
+
 function applyMode(mode) {
-  const theme = mode === 'auto' ? systemTheme() : mode;
+  const theme = themeOf(mode);
   html.setAttribute('data-theme-mode', mode);
   if (html.getAttribute('data-theme') !== theme) html.setAttribute('data-theme', theme);
 }
@@ -103,10 +110,15 @@ class GlkThemeToggle extends GlkElement {
     this._sync();
     this._onClick = () => {
       if (this._btn.disabled) return;
-      const mode = nextMode(pageMode());
-      applyMode(mode);
-      store(this.storageKey, mode);
-      this.emit('glk-change', { mode, theme: html.getAttribute('data-theme') });
+      const change = () => {
+        const mode = nextMode(pageMode());
+        applyMode(mode);
+        store(this.storageKey, mode);
+        this.emit('glk-change', { mode, theme: html.getAttribute('data-theme') });
+      };
+      // On to auto, where the system shows the same theme, only the icon changes.
+      if (themeOf(nextMode(pageMode())) === html.getAttribute('data-theme')) change();
+      else transition('fade', change);
     };
     this._btn.addEventListener('click', this._onClick);
   }

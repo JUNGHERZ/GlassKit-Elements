@@ -1,0 +1,20 @@
+/* The devices of the website (device.js): a frame, and an app in it at its
+   real width, --w by --h, scaled by --s. */
+.device {
+  position: relative; flex: none; --b: 13px;
+  width: calc(var(--w) * var(--s) * 1px + 2 * var(--b)); height: calc(var(--h) * var(--s) * 1px + 2 * var(--b)); padding: var(--b);
+  border-radius: calc(var(--r) * var(--s) * 1px + var(--b));
+  background: #101214;
+  box-shadow: 0 0 0 1px #000, 0 0 0 2.5px #56595f, 0 0 0 3.5px #17181a, 0 50px 90px -30px rgba(9, 26, 38, .55), 0 22px 40px -22px rgba(9, 26, 38, .45);
+  transition: width .6s cubic-bezier(.3, .9, .25, 1), height .6s cubic-bezier(.3, .9, .25, 1), border-radius .6s cubic-bezier(.3, .9, .25, 1);
+}
+[data-theme="light"] .device { box-shadow: 0 0 0 1px #0b0c0d, 0 0 0 2.5px #a9adb4, 0 0 0 3.5px #6d7178, 0 60px 90px -34px rgba(40, 66, 90, .50), 0 24px 40px -24px rgba(40, 66, 90, .40); }
+.device > div { width: 100%; height: 100%; overflow: clip; border-radius: calc(var(--r) * var(--s) * 1px); background: var(--gl-color-bg-mid) var(--rest, none) center / cover no-repeat; }
+.device iframe { display: block; width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); border: 0; transform: scale(var(--s)); transform-origin: 0 0; transition: opacity .2s; }
+.device.is-changing iframe { opacity: 0; }
+.device[data-kind="tablet"] { --r: 22; }
+.device[data-kind="phone"] { --r: 52; --b: 10px; }
+.device[data-kind="phone"]::after { content: ''; position: absolute; top: calc(var(--b) + 11px * var(--s)); left: 50%; width: calc(118px * var(--s)); height: calc(34px * var(--s)); translate: -50% 0; border-radius: 99px; background: #000; pointer-events: none; }
+.device.is-android[data-kind="phone"] { --r: 34; }
+.device.is-android[data-kind="phone"]::after { width: calc(22px * var(--s)); height: calc(22px * var(--s)); top: calc(var(--b) + 15px * var(--s)); }
+@media (prefers-reduced-motion: reduce) { .device, .device iframe { transition: none; } }

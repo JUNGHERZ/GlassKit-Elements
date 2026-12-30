@@ -1,5 +1,5 @@
 import { GlkElement } from '../../base.js';
-import { actionOf, attachSwipe } from '../../swipe.js';
+import { actionOf, attachSwipe, menuOf } from '../../swipe.js';
 import './glk-swipe-action.js';
 
 // A row that uncovers an action when it is swiped (since 1.51.0, #134), as
@@ -19,13 +19,16 @@ import './glk-swipe-action.js';
 // rows elsewhere and marks their text. disabled lets nothing be swiped.
 // actions="menu" puts the same actions in a menu as well, on a right click,
 // on the context menu key and under a finger that rests on the row. A
-// gesture must not be the only way to anything.
+// gesture must not be the only way to anything. menu="<id>" opens a
+// <glk-menu> of the page's own there instead (since 1.52.0), with actions or
+// without; menu.source is this element. While it is open under a finger the
+// element carries data-lifted, for a page that lets the other rows step back.
 //
 // The row slides out of the element's box, as far as the page lets it be
 // seen, to the edge of the screen or of the pane it lies in, and gives
 // nothing around it a scroll range.
 //
-// Attributes: disabled, mouse, actions (menu)
+// Attributes: disabled, mouse, actions (menu), menu (since 1.52.0)
 // Slots:      default (the row), start, end (one <glk-swipe-action> each)
 // Events:     glk-swipe { side, value }, cancelable, on letting go;
 //             glk-swiped { side, value }, once the row is out and its place
@@ -49,7 +52,7 @@ class GlkSwipe extends GlkElement {
       place: this._place,
       row: this._row,
       mouse: () => this.mouse,
-      menu: () => this.actions === 'menu',
+      menu: () => !this.disabled && (menuOf(this, this.menu) ?? this.actions === 'menu'),
     });
     this._applySwipe();
   }
@@ -76,6 +79,10 @@ class GlkSwipe extends GlkElement {
 
   get disabled() { return this.getBoolAttr('disabled'); }
   set disabled(v) { this.setBoolAttr('disabled', v); }
+
+  /** The id of the <glk-menu> the row opens (since 1.52.0). */
+  get menu() { return this.getAttribute('menu') || ''; }
+  set menu(v) { if (v) this.setAttribute('menu', v); else this.removeAttribute('menu'); }
 
   get mouse() { return this.getBoolAttr('mouse'); }
   set mouse(v) { this.setBoolAttr('mouse', v); }

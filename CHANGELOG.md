@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.52.0] – 2026-12-30
+
+Versions stay aligned with GlassKit at 1.52.0, which this release is built against (peer dependency `>=1.52.0`).
+
+### Added
+
+- **`transition()`, views that move, in one line and whatever draws the page.** `transition(kind, update, options)` changes a view with the browser's View Transitions: `rise` for another area, `forward` and `back` for in and out again, `open` and `close` for a row that grows into what it opens and folds back into its place, `resize` for a layout whose parts change, a sidebar that folds, a pane that comes and goes, `fade` for another theme. What carries the same `data-glk-part` in both views, an avatar, a heading, travels along, and the title of a `<glk-list-item>` does so by itself. `area` takes several at once, a list and the letter beside it. An entry of its own, `@jungherz-de/glasskit-elements/transition.js`, 6 KB packed and without an element; in the bundles it is `transition`. ([#135](https://github.com/JUNGHERZ/GlassKit-Elements/issues/135))
+  - **It takes care of what goes wrong with the plain call.** Only what moves becomes a picture, so the rest of the page stands still and takes clicks. Whoever is faster than the motion gets the next view at once, and the last word stays the last. A finger that lands while the list comes back ends the motion, and the tap hits. The motion is held until the browser has painted both views, 50 to 150ms on a phone, else it has lost its beginning. Where a row is gone by then or out of sight, the view leaves sideways. Nothing stays behind, no name, no style, no attribute.
+  - **The glass stays glass.** In the pictures of a transition glass sees only what is in the picture with it, and turned clear for a third of a second. What moves takes the ground of the page along now, `.glass-bg` around it with its colours or its photo, and layers with the class `glass-ground`.
+  - **`prepare()` is its first half,** for a framework that starts the transition itself. With the router of Hybrids the way in and the way back need no line at all, only the class `glass-view`; for rows that grow and sidebars that fold the docs have the twenty lines that connect the two.
+  - **Without View Transitions** (before Chrome 111, Safari 18 and Firefox 144), with `prefers-reduced-motion` and in a tab nobody sees the page changes at once.
+- **`menu.showAt(where, { label, first })` opens a `<glk-menu>` at a point,** at an event, an `{ x, y }` of the window or an element: a context menu. It grows from there, stays in the window, goes along when the page scrolls, and gives the focus back to what had it. `menu.source` is what it was opened at. Such a menu needs no button.
+- **`menu="<id>"` on a `<glk-list>`, a `<glk-list-item>` or a `<glk-swipe>`** opens a menu of the page's own for a row: on a right click, on the context menu key and under a finger that rests on it, beside swipe actions or without them.
+- **A row gives way under a finger that rests on it,** comes up again with its menu, and the rows beside it step back. Until now nothing told whoever rested on a row that something was coming. `<glk-swipe>` carries `data-lifted` meanwhile, for a page that lets its other rows step back.
+- **`setHaptics()`: what a finger feels.** A long press that takes hold and a swipe that counts from now on give a tick, on Android, where the browser can. A page in a container hands in the phone's own haptics, on an iPhone too. An entry of its own, `/haptics.js`.
+- **`glk-closed` on `<glk-menu>`, `<glk-popover>` and `<glk-toast>`,** once one has faded out, however it was closed, as `<glk-modal>` and `<glk-sheet>` have it: a page that draws from its state takes it away then, without a timer.
+- **`<glk-toast placement="bottom">`,** for a page whose tools lie at the top, where a toast with an action covered them. `--gl-toast-bottom` is the distance.
+- **`<glk-theme-toggle>` blends the page over** from one theme to the other. `glk-change` comes once `data-theme` has changed, as before, now in the next frame.
+- **A new website:** the start page plays one app on every device, has a workbench with seven example apps, their code and their events, and a page to try all 58 elements. The docs read in the light theme as in the dark one, have a search (<kbd>⌘K</kbd>) and a section on motion to try. `SKILL.md` begins with how to build an application: with Hybrids, and with views that move, and has a whole one to start from.
+- **Tests in the browser** for all of this, `test/views.spec.js`, 40 in each of Chromium, WebKit and Firefox.
+
+### Changed
+
+- **A click into an `<iframe>` closes an open `<glk-menu>`, a `<glk-popover>` and the "+2" list of a `<glk-month>`,** as a click elsewhere on the page does. The page never hears of such a click, and a menu stayed open over a preview or a mail.
+
+### Fixed
+
+- **A menu or a popover that comes into the page already open is in its place with the first frame.** It was placed before it had its size, and stood wrong for a moment.
+- **The shadow of an avatar in a list row is round.** The large leading box cut it off square.
+- **After a long press the click of the finger that lets go chooses nothing** in the menu that has just opened under it.
+
+### Compatibility
+
+- **`<glk-theme-toggle>` changes `data-theme` in the next frame,** no longer within the click. A test that reads it right after waits for `glk-change`, or asks for less motion.
+- **In a test that emulates `prefers-reduced-motion` every view changes at once.** With motion, wait until `<html>` has no `data-glass-view`.
+- **Where a project has view transitions of its own,** `transition()` leaves them alone and changes the page at once while one runs.
+- **No element looks different** in any state it had before.
+
 ## [1.51.0] – 2026-12-30
 
 Versions stay aligned with GlassKit at 1.51.0, which this release is built against (peer dependency `>=1.51.0`).
@@ -2347,6 +2385,7 @@ Starting with this release, GlassKit Elements version numbers are aligned with G
 ---
 
 [Unreleased]: https://github.com/JUNGHERZ/GlassKit-Elements/compare/v1.33.1...HEAD
+[1.52.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.52.0
 [1.51.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.51.0
 [1.50.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.50.0
 [1.49.0]: https://github.com/JUNGHERZ/GlassKit-Elements/releases/tag/v1.49.0

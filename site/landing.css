@@ -1,0 +1,114 @@
+/* The start page of GlassKit Elements: the headline, the show, the clock and
+   the workbench. */
+.hero { display: grid; justify-items: center; gap: 20px; padding-block: clamp(48px, 8vh, 96px) clamp(30px, 5vh, 54px); text-align: center; }
+/* As wide and as high as its letters: with the tight type a g hangs out of the
+   line and a b out of its end, and Safari cuts both off while they fade in. */
+.hero h1 { font-size: clamp(42px, 7.2vw, 104px); font-weight: 740; letter-spacing: -.045em; line-height: 1; padding: .12em .08em .22em; margin: -.12em -.08em -.22em; }
+.hero .lead { max-width: 32em; font-size: clamp(18px, 1.7vw, 23px); }
+.hero .line { justify-content: center; }
+.hero .glass-btn { min-height: 52px; text-decoration: none; }
+@keyframes rise-in { from { opacity: 0; translate: 0 34px; filter: blur(14px); } }
+.hero > * { animation: rise-in .9s cubic-bezier(.2, .8, .2, 1) backwards; }
+.hero > :nth-child(2) { animation-delay: .1s; }
+.hero > :nth-child(3) { animation-delay: .18s; }
+
+/* ---------- The show: one app on every device, played by the scroll ---------- */
+#show { position: relative; height: 620vh; margin-top: -6vh; }
+.show__stage { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: clip; animation: come-up 1.2s .22s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes come-up { from { opacity: 0; translate: 0 130px; } }
+#first, #second { position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: var(--below, 0px); pointer-events: none; }
+#first { transform: scale(var(--zoom, 1)); transition: padding .7s cubic-bezier(.3, .9, .25, 1), translate .8s cubic-bezier(.3, .9, .25, 1); }
+#second { opacity: 0; translate: 46vw 4vh; rotate: 5deg; transition: opacity .7s, translate .9s cubic-bezier(.2, .9, .25, 1), rotate .9s cubic-bezier(.2, .9, .25, 1); }
+#first, #second { --aside: max(13.5vw, var(--device, 0px) / 2 + 16px); }
+#show[data-act="phone"] #first { translate: calc(-1 * var(--aside)) 0; }
+#show[data-act="phone"] #second { opacity: 1; translate: var(--aside) 0; rotate: 0deg; }
+.device[data-kind="wide"] { --b: 0px; --r: var(--round, 0); background: none; }
+.device[data-kind="wide"], [data-theme="light"] .device[data-kind="wide"] { box-shadow: 0 0 0 1px var(--line), 0 60px 120px -40px rgba(45, 30, 15, .42); }
+/* A streak of light runs over the glass, once. */
+.device[data-kind="wide"]::before { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .55) 49%, rgba(255, 255, 255, .16) 53%, transparent 60%) no-repeat 0 0 / 260% 100%; animation: streak 1.7s 1s cubic-bezier(.4, 0, .3, 1) both; }
+@keyframes streak { from { background-position: 130% 0; } to { background-position: -60% 0; } }
+.show__words { position: absolute; inset: auto 0 max(18px, env(safe-area-inset-bottom)); z-index: 5; display: grid; justify-items: center; gap: 12px; padding-inline: 14px; }
+.show__words glk-tab-bar { --gl-tab-bar-label-size: 12.5px; }
+.caption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 12px; max-width: min(860px, 100%); padding: 10px 20px 11px; border-radius: 20px; font-size: 16.5px; line-height: 1.4; color: var(--gl-color-text-heading); }
+.caption b { font-weight: 700; }
+.caption code { font: 500 14px/1.4 var(--mono); color: var(--gl-ctx-primary-text, var(--accent)); }
+.caption > span { animation: word-in .5s backwards; }
+@keyframes word-in { from { opacity: 0; translate: 0 8px; } }
+/* Meanwhile the bar at the top makes room. */
+.bar { transition: translate .5s cubic-bezier(.3, .9, .25, 1), opacity .3s; }
+body.is-showing .bar:not(:focus-within) { translate: 0 -96px; opacity: 0; pointer-events: none; }
+
+/* ---------- Turn the clock ---------- */
+.clock { position: relative; width: min(1480px, 100% - 32px); height: clamp(540px, 78vh, 760px); margin: clamp(80px, 12vh, 150px) auto 0; border-radius: 36px; overflow: clip; isolation: isolate; box-shadow: 0 0 0 1px var(--line), 0 50px 110px -50px rgba(30, 20, 10, .55); }
+.clock > i { position: absolute; inset: 0; z-index: -1; background: url(photos/hills-day.webp) center 16% / cover no-repeat; }
+.clock > i + i { background-image: url(photos/hills-night.webp); opacity: var(--night, 0); }
+.clock header { position: absolute; top: clamp(26px, 4vw, 54px); left: clamp(24px, 4vw, 60px); display: grid; gap: 10px; max-width: 24em; }
+.clock header :is(h2, p) { color: color-mix(in srgb, #1d2630, #fff calc(var(--night, 0) * 100%)); }
+.clock header p { font-size: 18px; line-height: 1.5; }
+.dial { color: var(--gl-color-text); position: absolute; left: 50%; bottom: clamp(20px, 3.5vw, 44px); translate: -50% 0; display: grid; gap: 14px; width: min(640px, 100% - 32px); padding: 20px 24px 22px; border-radius: 30px; }
+.dial__time { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+.dial__time b { font-size: 54px; font-weight: 640; letter-spacing: -.045em; line-height: 1; color: var(--gl-color-text-heading); font-variant-numeric: tabular-nums; }
+.dial__time span { font-size: 15px; color: var(--gl-color-text); text-align: end; }
+.dial__time output { font: 600 15px/1.4 var(--mono); }
+
+/* ---------- The workbench ---------- */
+.bench-head { display: grid; gap: 10px; width: min(1480px, 100% - 32px); margin: clamp(80px, 12vh, 150px) auto 24px; }
+.bench { display: grid; grid-template: auto minmax(0, 1fr) 190px / minmax(0, .74fr) minmax(0, 1fr); width: min(1480px, 100% - 32px); height: clamp(620px, 100vh - 170px, 860px); margin-inline: auto; border-radius: 28px; overflow: clip; }
+.bench__tabs { grid-column: 1 / -1; display: flex; align-items: center; gap: 4px; padding: 8px 10px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.bench__tabs .chip { flex: none; min-height: 38px; border-radius: 12px; font: 500 14px/1 var(--mono); color: var(--gl-color-text-muted); }
+.bench__tabs .chip[aria-pressed="true"] { color: var(--gl-color-text-heading); }
+.bench__tabs .icon { width: 17px; height: 17px; }
+.bench__code { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-inline-end: 1px solid var(--line); background: color-mix(in srgb, var(--code-ground) 60%, transparent); }
+.bench__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 12px; }
+.source { flex: 1; min-height: 0; margin: 0; padding: 6px 18px 20px 0; overflow: auto; font: 14px/1.72 var(--mono); color: var(--code-ink); counter-reset: line; }
+.source span { display: block; position: relative; padding-inline-start: 58px; white-space: pre; }
+.source span::before { counter-increment: line; content: counter(line); position: absolute; left: 0; width: 38px; text-align: end; color: var(--gl-color-text-muted); opacity: .75; }
+.tokens { flex: 1; min-height: 0; overflow: auto; display: grid; align-content: start; gap: 20px; padding: 8px 22px 22px; font: 14px/1.6 var(--mono); color: var(--code-ink); }
+.tokens :is(label, div) { display: grid; gap: 6px; }
+.tokens em { font-style: normal; color: var(--code-attr); }
+.tokens u { text-decoration: none; color: var(--code-str); }
+.tokens input { width: 100%; height: 26px; accent-color: #b9540f; }
+.tokens .dots { display: flex; gap: 10px; }
+.dots button { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--gl-surface-5); background: var(--c); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+.dots button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--accent); }
+.bench__app { grid-area: 2 / 2 / 4 / 3; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: radial-gradient(circle, color-mix(in srgb, var(--gl-color-text) 20%, transparent) 1px, transparent 1.5px) 0 0 / 20px 20px; }
+#bench-place { flex: 1; min-height: 0; display: grid; place-items: center; padding-bottom: 14px; }
+.console { grid-area: 3 / 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-top: 1px solid var(--line); border-inline-end: 1px solid var(--line); background: var(--code-ground); font: 13.5px/1.65 var(--mono); color: var(--code-ink); }
+.console header { display: flex; align-items: center; gap: 12px; padding: 9px 18px 5px; font-weight: 600; }
+.console header span { font-weight: 500; color: var(--gl-color-text-muted); }
+.console header button { margin-inline-start: auto; padding: 6px; border: 0; background: none; color: var(--accent); font: inherit; cursor: pointer; }
+.console ol { flex: 1; min-height: 0; margin: 0; padding: 0 18px 12px; overflow: auto; list-style: none; }
+.console li { display: flex; gap: 14px; white-space: nowrap; }
+.console li b { min-width: 11.5em; font-weight: 600; color: var(--code-attr); }
+.console li i { min-width: 11em; font-style: normal; color: var(--code-tag); }
+.console li.is-note { color: var(--code-note); }
+
+/* ---------- Views that move ---------- */
+.motion { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 32px clamp(32px, 6vw, 88px); }
+.motion__words { display: grid; gap: 18px; min-width: 0; }
+.motion__app { display: grid; place-items: center; min-width: 0; }
+
+@media (max-width: 900px) {
+  .motion { grid-template-columns: minmax(0, 1fr); }
+  .bench { display: flex; flex-direction: column; height: auto; }
+  .bench__app { order: 2; }
+  #bench-place { min-height: 300px; padding-inline: 10px; }
+  .bench__code { order: 3; max-height: 420px; border: 0; }
+  .console { order: 4; height: 170px; }
+}
+@media (max-width: 760px) {
+  #show { height: 520vh; margin-top: 0; }
+  #show[data-act="phone"] #first { translate: none; }
+  #second { display: none; }
+  .show__words { gap: 9px; }
+  .caption { padding: 8px 16px 9px; font-size: 15px; text-align: center; }
+  .caption code { display: none; }
+  .clock header { right: 24px; }
+  .clock header p { font-size: 16.5px; }
+  .dial__time span { font-size: 13.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #first, #second, .bar { transition: none; }
+  .hero > *, .show__stage, .caption > span { animation: none; }
+  .device[data-kind="wide"]::before { content: none; }
+}

@@ -30,7 +30,7 @@ const PEER = peerMatch[1];
 const PEER_PIN = PEER.split('.').slice(0, 2).join('.');   // CDN URLs pin major.minor
 
 const html = f => existsSync(f) ? readdirSync(f).filter(n => n.endsWith('.html')).map(n => `${f}/${n}`) : [];
-const FILES = ['README.md', 'SKILL.md', ...html('.'), ...html('de')];
+const FILES = ['README.md', 'SKILL.md', ...html('.'), ...html('de'), ...html('site/demo')];
 
 // Each pattern anchors on the surrounding markup rather than on a bare number,
 // so prose like "since 1.10.0" stays untouched — those references are history

@@ -1,4 +1,5 @@
 import { GlkElement } from '../../base.js';
+import { hasLeft } from '../../overlay.js';
 import { topDialog, insideOf, followDialogs } from '../../top-dialog.js';
 
 // A short message at the top of the screen that hides itself — and, since
@@ -8,7 +9,9 @@ import { topDialog, insideOf, followDialogs } from '../../top-dialog.js';
 //             0 keeps it up), visible, action-label, action-value (reported
 //             in glk-action; the label when missing), dismissible (an ×
 //             without an action), close-label (name of the ×, "Close" by
-//             default)
+//             default), placement="bottom" (since 1.52.0: it comes up from the
+//             bottom, --gl-toast-bottom away from it, where a page has its
+//             tools at the top)
 // Slot:       icon — replaces the built-in icon; leave its stroke unset and
 //             it takes the variant colour
 // Methods:    show(message, variant, duration)
@@ -19,6 +22,8 @@ import { topDialog, insideOf, followDialogs } from '../../top-dialog.js';
 //             closes unless a listener calls preventDefault() or shows the
 //             next message from the handler
 //             glk-close — closed with the × or Escape
+//             glk-closed — it has faded out, however it was closed (since
+//             1.52.0): a page may take the element away now
 //
 // A toast with an action brings an × and stays until one of them is used,
 // unless a duration is set; while the pointer or the focus is on a toast
@@ -59,7 +64,7 @@ const ICONS = {
   warning: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
 };
 // What a page may set on the element, or on an ancestor of it, for the toast.
-const TOKENS = ['--gl-toast-top', '--gl-toast-bg', '--gl-toast-ground', '--gl-float-ground'];
+const TOKENS = ['--gl-toast-top', '--gl-toast-bottom', '--gl-toast-bg', '--gl-toast-ground', '--gl-float-ground'];
 // What its text inherits from the page, so that a dialog with centred or
 // small text of its own does not change it.
 const TEXT = ['color', 'font-family', 'font-size', 'font-style', 'font-weight', 'line-height', 'letter-spacing', 'word-spacing', 'text-align', 'text-indent', 'text-transform', 'white-space'];
@@ -72,7 +77,7 @@ const CLOSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12
 
 class GlkToast extends GlkElement {
   static get observedAttributes() {
-    return ['message', 'variant', 'duration', 'visible', 'action-label', 'action-value', 'dismissible', 'close-label'];
+    return ['message', 'variant', 'placement', 'duration', 'visible', 'action-label', 'action-value', 'dismissible', 'close-label'];
   }
 
   render() {
@@ -219,6 +224,9 @@ class GlkToast extends GlkElement {
         this._toast.className = this._computeClasses().join(' ');
         this._updateIcon();
         break;
+      case 'placement':
+        this._toast.className = this._computeClasses().join(' ');
+        break;
       case 'visible':
         if (this.getBoolAttr('visible')) this._show();
         else this._hide();
@@ -238,6 +246,7 @@ class GlkToast extends GlkElement {
     const classes = ['glass-toast'];
     const variant = this.getAttribute('variant');
     if (variant && VARIANTS.includes(variant)) classes.push(`glass-toast--${variant}`);
+    if (this.getAttribute('placement') === 'bottom') classes.push('glass-toast--bottom');
     if (this.getBoolAttr('visible')) classes.push('is-visible');
     return classes;
   }
@@ -306,6 +315,7 @@ class GlkToast extends GlkElement {
   }
 
   _show() {
+    this._leaves = null;
     this._raise();
     this._toast.classList.add('is-visible');
     this._syncInert();
@@ -325,6 +335,14 @@ class GlkToast extends GlkElement {
     }
     this._returnFocus = null;
     this._syncInert();
+    this._gone();
+  }
+
+  /** glk-closed, once it has faded out, unless it shows again. */
+  async _gone() {
+    const turn = this._leaves = {};
+    await hasLeft(this._toast);
+    if (this._leaves === turn && this.isConnected) this.emit('glk-closed', null, { bubbles: false });
   }
 
   _close() {

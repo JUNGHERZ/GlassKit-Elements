@@ -4,7 +4,7 @@ import { resolveLocale } from './words.js';
 import './glk-menu.js';
 import './glk-menu-item.js';
 import '@jungherz-de/glasskit/glasskit-styles.js';
-import './shared/overlay-CzbVsm1O.js';
+import './shared/overlay-Dck7iRK4.js';
 
 // A pager (since 1.44.0) — GlassKit's .glass-pager: the foot of a long
 // list or table that says where the user is and moves them on. The page

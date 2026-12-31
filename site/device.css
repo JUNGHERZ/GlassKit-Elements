@@ -9,7 +9,14 @@
   transition: width .6s cubic-bezier(.3, .9, .25, 1), height .6s cubic-bezier(.3, .9, .25, 1), border-radius .6s cubic-bezier(.3, .9, .25, 1);
 }
 [data-theme="light"] .device { box-shadow: 0 0 0 1px #0b0c0d, 0 0 0 2.5px #a9adb4, 0 0 0 3.5px #6d7178, 0 60px 90px -34px rgba(40, 66, 90, .50), 0 24px 40px -24px rgba(40, 66, 90, .40); }
-.device > div { width: 100%; height: 100%; overflow: clip; border-radius: calc(var(--r) * var(--s) * 1px); background: var(--gl-color-bg-mid) var(--rest, none) center / cover no-repeat; }
+/* The screen. Glass that reaches into its corners stayed square there in
+   Chrome wherever a box around the device is rounded and clips as well, as the
+   workbench does: of two such boxes only the outer one cuts what glass shows.
+   With will-change: opacity the screen is one picture, cut as a whole. */
+.device > div { width: 100%; height: 100%; overflow: clip; border-radius: calc(var(--r) * var(--s) * 1px); background: var(--gl-color-bg-mid) var(--rest, none) center / cover no-repeat; will-change: opacity; }
+/* The frame once more, on top: the app is made of several layers, and each of
+   them left a trace of light along the rounded edge. */
+.device:not([data-kind="wide"])::before { content: ''; position: absolute; inset: 0; z-index: 1; border: var(--b) solid #101214; border-radius: inherit; forced-color-adjust: none; pointer-events: none; }
 .device iframe { display: block; width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); border: 0; transform: scale(var(--s)); transform-origin: 0 0; transition: opacity .2s; }
 .device.is-changing iframe { opacity: 0; }
 .device[data-kind="tablet"] { --r: 22; }
